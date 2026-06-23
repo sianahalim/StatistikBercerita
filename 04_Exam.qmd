@@ -1,0 +1,692 @@
+---
+title: "Exam: A Mixed-Effects Model"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Pada akhir tahun ajaran di Inggris, ribuan siswa sekolah menengah mengikuti ujian nasional sebagai bagian dari evaluasi capaian akademik mereka. Nilai ujian ini tidak hanya menjadi tolok ukur kemampuan individu, tetapi juga sering digunakan untuk menilai kualitas sekolah secara keseluruhan.
+
+Di balik proses tersebut, para peneliti pendidikan mengumpulkan data dari berbagai sekolah untuk memahami bagaimana performa siswa terbentuk. Salah satu hasil dari upaya ini adalah dataset *Exam*, yang kini tersedia dalam paket mlmRev @goldstein1993multilevel.
+
+Dataset ini mencerminkan kondisi nyata di lapangan, terdiri dari 4059 siswa-siswa (level individu) berasal dari 65 sekolah (level kelompok) di Inner London. Informasi yang dikumpulkan mencakup @bristolcmmdata:
+
+- School ID - a factor
+
+- normexam - normalized exam score
+
+- schgend - School gender - faktor dengan levels: mixed, boys dan girls
+
+- vr - Student level Verbal Reasoning (VR) score band at intake - faktor dengan levels: bottom 25%, mid 50% dan top 25%
+
+- intake - Score intake - faktor dengan levels: bottom 25%, mid 50% dan top 25%
+
+- standLRT: standardised LR test score
+
+- sex - jenis kelamin siswa - faktor dengan level: F dan M
+
+- type - jenis sekolah - faktor dengan level: Mxd dan Sngl
+
+- student - Student id (dalam sekolah) - faktor
+
+Dengan struktur seperti ini, data tersebut memungkinkan peneliti untuk menjawab pertanyaan yang lebih mendalam—misalnya, seberapa besar pengaruh sekolah terhadap prestasi siswa dibandingkan dengan faktor individu.
+
+## Tujuan Analisis
+
+Bayangkan seorang siswa yang belajar dengan tekun, namun berada di lingkungan sekolah dengan keterbatasan fasilitas. Di sisi lain, ada siswa lain dengan kemampuan serupa, tetapi belajar di sekolah dengan dukungan sumber daya yang lebih baik. Data seperti *Exam* memungkinkan kita untuk tidak sekadar membandingkan nilai mereka, tetapi juga memahami peran lingkungan dalam membentuk hasil tersebut.
+
+Dalam analisis statistika tradisional, setiap siswa sering kali dianggap sebagai observasi yang independen. Namun dalam kenyataannya, siswa dalam satu sekolah berbagi banyak kesamaan—kurikulum, guru, bahkan budaya belajar. Mengabaikan struktur ini dapat menghasilkan kesimpulan yang bias. Oleh karena itu, dataset *Exam* menjadi sangat penting sebagai contoh nyata bagaimana pendekatan statistika modern, khususnya model hierarchical, digunakan untuk menangkap kompleksitas dunia nyata.
+
+## Exploratory Data Analysis (EDA)
+
+Untuk memahami pola, kejanggalan dan cerita yang tersembunyi dibalik data Exam, kita akan melalukan exploratory data analysis terlebih dahulu. Data Exam dapat diakses dari paket berikut:
+
+```{r warning = FALSE, message = FALSE}
+library(mlmRev)
+data(Exam)
+
+head(Exam)
+```
+
+Dari struktur data terlihat bahwa setiap baris merepresentasikan seorang siswa. Namun, siswa-siswa ini tidak berdiri sendiri. Mereka tergabung dalam kelompok yang lebih besar, yaitu sekolah. Di sinilah cerita mulai berkembang: data ini bukan sekadar kumpulan individu, melainkan sebuah sistem bertingkat - hierarchical (multilevel) dengan:
+
+- Level 1: siswa dan
+
+- Level 2 adalah sekolah (school atau schoolid).
+
+Variabel utama dari data adalah:
+
+- normexam: nilai ujian (response)
+
+- standLRT: kemampuan awal siswa dan
+
+- school: grouping
+
+Hal ini menunjukkan bahwa nilai ujian siswa tidak hanya bervariasi secara individu, tetapi juga menunjukkan pola yang berbeda antar sekolah.
+
+### Statistik Deskriptif
+
+Gambaran umum performa siswa tercermin melalui statistik deskriptif. Rata-rata nilai ujian memberikan gambaran kemampuan umum, sementara variasinya menunjukkan bahwa tidak semua siswa memiliki performa yang sama. Beberapa siswa berada jauh di atas rata-rata, sementara yang lain tertinggal. Perbedaan ini wajar—namun pertanyaannya adalah: apakah variasi ini hanya terjadi di tingkat individu? Untuk itu distribusi nilai ujian siswa perlu divisualisasikan.
+
+```{r warning = FALSE, message = FALSE}
+library(dplyr)
+library(ggplot2)
+summary(Exam)
+
+Exam %>%
+  summarise(
+    mean_score = mean(normexam, na.rm = TRUE),
+    sd_score   = sd(normexam, na.rm = TRUE),
+    min_score  = min(normexam, na.rm = TRUE),
+    max_score  = max(normexam, na.rm = TRUE)
+  )
+
+ggplot(Exam, aes(x = normexam)) +
+  geom_histogram(fill = "steelblue",bins = 30) +
+  theme_minimal() +
+  labs(title = "Distribusi Nilai Ujian")
+```
+
+Terlihat bahwa bentuk distribusi nilai ujian siswa ini mendekati normal. Hal ini mengindikasikan bahwa sebagian besar nilai ujian siswa berada disekitar nilai rata-rata, dengan sedikit siswa yang memiliki nilai ujian ekstrem.
+
+```{r}
+ggplot(Exam, aes(x = standLRT, y = normexam)) +
+  geom_point(color="darkblue", alpha = 0.4) +
+  geom_smooth(method = "lm", color = "red") +
+  theme_minimal()
+```
+
+Namun, cerita menjadi lebih menarik ketika hubungan antara kemampuan awal siswa (misalnya skor *standLRT*) dan nilai ujian dianalisis. Terlihat adanya hubungan positif—siswa dengan kemampuan awal lebih tinggi cenderung memperoleh nilai ujian yang lebih baik. Ini adalah temuan yang intuitif, tetapi penting sebagai dasar bahwa variabel individu memang memiliki pengaruh nyata.
+
+Akan tetapi, kejutan sebenarnya muncul saat data dipisahkan berdasarkan sekolah. Ketika nilai siswa divisualisasikan dalam bentuk boxplot per sekolah, terlihat bahwa setiap sekolah memiliki “karakteristik” sendiri. Ada sekolah dengan rata-rata nilai tinggi, ada pula yang cenderung rendah. Bahkan, variasi di dalam sekolah tertentu tampak lebih besar dibandingkan sekolah lainnya.
+
+```{r}
+ggplot(Exam, aes(x = school, y = normexam)) +
+  geom_boxplot() +
+  theme_minimal() +
+  theme(axis.text.x = element_blank())
+
+school_mean <- Exam %>%
+  group_by(school) %>%
+  summarise(mean_score = mean(normexam))
+
+ggplot(school_mean, aes(x = mean_score)) +
+  geom_histogram(fill = "steelblue", bins = 20) +
+  theme_minimal()+
+  labs(title = "Distribusi rata-rata nilai ujian antar sekolah")
+```
+
+Selain itu dari distribusi performa antar sekolah, terlihat terdapat ketimpangan pendidikan antar sekolah.
+
+Di titik ini, sebuah kesadaran penting muncul: Siswa yang berasal dari sekolah yang sama cenderung memiliki pola nilai yang mirip. Mereka berbagi lingkungan belajar yang sama—guru, kurikulum, fasilitas, bahkan budaya akademik. Artinya, asumsi bahwa setiap observasi bersifat independen mulai diragukan.
+
+### Interclass Correlation Coefficient
+
+Untuk mengukur fenomena ini secara lebih formal, dilakukan perhitungan *Intraclass Correlation Coefficient* (ICC) @koo2016guideline. Dalam konteks multilevel modeling, *Intraclass Correlation Coefficient* (ICC) adalah konsep kunci untuk memahami seberapa besar pengaruh kelompok (misalnya sekolah) terhadap variasi data. ICC membantu menjawab pertanyaan sederhana tetapi penting:
+
+*“Seberapa mirip individu yang berada dalam kelompok yang sama?”*
+
+Pada kasus nilai ujian ini, bayangkan dua siswa dari sekolah yang sama dan dua siswa dari sekolah yang berbeda:
+
+- Jika siswa dalam sekolah yang sama memiliki nilai yang sangat mirip, maka ICC nya tinggi.
+
+- Jika tidak ada pola kesamaan dalam sekolah, maka ICC rendah.
+
+Dengan kata lain:
+
+- ICC mengukur derajat homogenitas dalam sekelompok
+
+- Sekaligus heterogenitas antar kelompok.
+
+ICC didefinisikan sebagai proporsi variasi total yang berasal dari level kolompok @goldstein2011multilevel; @hox2010multilevel
+
+$$ICC = \frac{\sigma^2_{between}}{\sigma^2_{between}+\sigma^2_{within}}$$
+
+dimana $\sigma^2_{between}$ adalah variasi antar kelompok (misalnya antar sekolah) dan $\sigma^2_{within}$ adalah variasi dalam kelompok (antar siswa dalam sekolah).
+
+ICC biasanya dihitung dari model tanpa prediktor sebagai berikut:
+
+$$y_{ij} = \gamma_{00} + u_{oj} + e_{ij}$$
+
+dimana: $u_{oj} \sim  N(0,\sigma^2_{between})$ ; $e_{ij} \sim N(0, \sigma^2_{within})$
+
+Nilai ICC dapat diinterpretasikan sebagai berikut:
+
+| Nilai ICC     | Interpretasi                   |
+|---------------|--------------------------------|
+| $\approx 0$   | Hampir tidak ada efek kelompok |
+| $0.05 - 0.10$ | Efek kecil tapi mulai penting  |
+| $0.10 - 0.25$ | Efek sedang                    |
+| $> 0.25$      | Efek kelompok kuat             |
+
+: Interpretasi ICC
+
+*"Apakah sekolah benar-benar berpengaruh terhadap nilai siswa?"*
+
+Jika nilai ICC cukup besar, berarti nilai siswa dalam satu sekolah yang sama tidak independen. Dengan demikian model regresi biasa tidak valid untuk digunakan, dan untuk memodelkan data ini perlu dilakukan dengan menggukana multilevel model @gelman2007data.
+
+Pada data berhierarchy (multilevel), ICC perlu dilakukan untuk:
+
+1.  Validasi kebutuhan multilevel model. Bila nilai ICC $\approx 0$ berarti data cukup dimodelkan dengan regresi biasa saja. Namun demikian jika nilai ICC signifikan, maka data wajid dimodelkan dengan menggunakan hierachical model.
+2.  Menghindari bias estimasi. Apabila kita mengabaikan struktur kelompok dalam data, hal ini akan menyebabkan standard error yang salah dan kesimpulan yang menyimpang.
+3.  Memberikan insight substantif. Pada kasus data Exam, ICC memiliki makna praktis: bahwa ada pengaruh sekolah terhadap pendidikan.
+4.  ICC juga dapat dipahami sebagai: Probabilitas bahwa dua individu dalam kelompok yang sama lebih mirip bila dibandingkan dengan dua individu acak dari populasi. Secara praktis kita bisa mengatakan: Seberapa besar konteks (group) membentuk outcome"
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+
+model_null <- lmer(normexam ~ 1 + (1 | school), data = Exam)
+
+var_comp <- as.data.frame(VarCorr(model_null))
+icc <- var_comp$vcov[1] / sum(var_comp$vcov)
+icc
+```
+
+Hasil dari fitting linear mixed-effects models menggunakan lme4 @bates2015fitting menunjukkan bahwa nilai ICC = 0.168. Hal ini menunjukkan bahwa sebagian variasi nilai memang dapat dijelaskan oleh perbedaan antar sekolah. Dengan kata lain, sekolah bukan sekadar latar belakang, melainkan faktor yang berkontribusi terhadap hasil belajar siswa.
+
+Temuan ini menjadi titik balik dalam analisis. Jika variasi antar sekolah cukup signifikan, maka pendekatan regresi biasa tidak lagi memadai. Diperlukan model yang mampu menangkap struktur bertingkat dalam data—model yang tidak hanya melihat siswa sebagai individu, tetapi juga sebagai bagian dari kelompok.
+
+Dengan demikian, EDA tidak hanya berfungsi sebagai tahap awal analisis, tetapi juga sebagai jembatan menuju pemilihan metode yang tepat. Dari sekadar melihat angka, kita mulai memahami cerita yang lebih besar: bahwa performa siswa adalah hasil dari interaksi antara kemampuan individu dan lingkungan tempat mereka belajar.
+
+## Multilevel Modelling
+
+Berdasarkan temuan dari tahap eksplorasi, terlihat bahwa struktur data yang bersifat hierarkis tidak dapat diabaikan. Oleh karena itu, pada bagian berikutnya akan diperkenalkan pendekatan *multilevel modeling*, yang secara eksplisit dirancang untuk menangkap variasi pada berbagai tingkat analisis.
+
+### Model Dasar: Empty Model (Null Model)
+
+Sebelum memahami faktor-faktor yang memengaruhi nilai ujian siswa, langkah pertama yang perlu dilakukan adalah memahami bagaimana variasi data tersebut terbentuk. Apakah perbedaan nilai terutama disebabkan oleh perbedaan antar siswa, atau justru oleh perbedaan antar sekolah?
+
+Untuk menjawab pertanyaan ini, digunakan *empty model*, yaitu model paling sederhana dalam [multilevel modeling]{.underline} yang tidak memasukkan variabel penjelas apa pun. Model ini hanya memisahkan variasi menjadi dua komponen: variasi dalam sekolah dan variasi antar sekolah.
+
+Dengan kata lain, *empty model* berfungsi sebagai “titik awal” analisis—memberikan gambaran dasar tentang struktur data dan menjadi fondasi untuk model yang lebih kompleks. Dari model ini pula diperoleh ukuran penting seperti *Intraclass Correlation Coefficient* (ICC), yang menunjukkan seberapa besar pengaruh sekolah terhadap nilai siswa.
+
+Model tanpa prediktor (empty model) dapat dituliskan sebagai berikut:
+
+$$y_{ij} = \gamma_{00} + u_{0j} + e_{ij}$$
+
+dimana $y_{ij}$ adalan nilai ujian siswa ke- $i$ di sekolah ke- $j$ ; $\gamma_{00}$ adalah rata-rata global; $u_{0j}$ adalah efek acak sekolah dan $e_{ij}$ adalah error individu.
+
+Model ini digunakan untuk menghitung ICC dan memisahkan variasi antar sekolah dan dalam sekolah.
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+library(ggplot2)
+
+
+model0 <- lmer(normexam ~ 1 + (1 | school), data = Exam)
+summary(model0)
+
+
+```
+
+Hasil estimasi menunjukkan bahwa nilai rata-rata ujian siswa adalah -0.013 (nilai intercept). Secara umum performa siswa berada sedikit di bawah rata-rata populasi.
+
+Komponen variansi menunjukkan bahwa variansi antar sekolah adalah 0. 1716 dengan standar deviasi sebesar 0.4142. Hal ini menunjukkan bahwa terdapat perbedaan nyata antar sekolah dalam hal rata-rata nilai siswa. Setiap sekolah memiliki "baseline" performa yang berbeda.
+
+Variansi dalam sekolah (residual) adalah 0.8478 dengan standar deviasi 0.9207. Terlihat bahwa variasi antar siswa dalam sekolah cukup besar bila dibandingkan dengan variansi antar sekolah. Artinya, faktor individu tetap memainkan peran dominan.
+
+Dari hasil variansi, dapat dihitung nilai ICC:
+
+$$ICC = \frac{0.1716}{0.1716+0.8478} \approx 0.168$$
+
+Nilai ini menunjukkan bahwa sekitar 16.8% variasi nilai dijelaskan oleh perbedaan antar sekolah, dan sisanya ( $\approx$ 83.25%) berasal dari perbedaan individu.
+
+**Caterpillar plot**
+
+Caterpillar plot menampilkan nilai rata-rata dan confindence interval dari setiap sekolah terhadap rata-rata globalnya (garis vertikal di nol).
+
+```{r}
+re <- ranef(model0, condVar = TRUE)$school
+se <- attr(ranef(model0, condVar = TRUE)$school, "postVar")[1,1,]
+
+re_df <- data.frame(
+  school = rownames(re),
+  intercept = re[,1],
+  se = sqrt(se)
+)
+
+re_df$lower <- re_df$intercept - 1.96 * re_df$se
+re_df$upper <- re_df$intercept + 1.96 * re_df$se
+
+ggplot(re_df, aes(x = reorder(school, intercept), y = intercept)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
+  coord_flip() +
+  theme_minimal() +
+  labs(title = "Random Intercept per School",
+       x = "School",
+       y = "Effect")
+
+```
+
+Pada plot terlihat bahwa ada sekolah dengan nilai positif (performa siswa lebih tinggi dari rata-rata) dan dengan nilai negatif (performa siswa lebih rendah dari rata-rata) . Hal ini berarti sekolah memiliki baseline performa yang berbeda-beda terhadap rata-rata keseluruhan. Rentang variasi untuk sekolah terbaik berkisar di +1.1 sedangkan untuk sekolah terendah di -1.1. Perbedaan rentang variasi ini menunjukkan adanya gap performa yang cukup besar.
+
+Caterpillar plot disusun dari bawah ke atas yang secara implisit menunjukkan ranking sekolah. Namun perlu dicatat bahwa ranking ini bukan ranking absolut karena confidence intervalnya saling tumpang tindih (overlap). Secara statistik confidence interval yang saling tumpang-tindih ini menunjukkan bahwa perbedaan antar beberapa sekolah tidak signifikan secara statistik.
+
+Dapat disimpulkan visualisasi efek acak melalui caterpillar plot menunjukkan bahwa setiap sekolah memiliki deviasi yang berbeda terhadap rata-rata global. Beberapa sekolah secara konsisten berada di atas rata-rata, sementara yang lain berada di bawahnya. Meskipun terdapat overlap pada interval kepercayaan antar sekolah, pola umum menunjukkan adanya heterogenitas yang signifikan antar kelompok. Temuan ini memperkuat hasil sebelumnya bahwa faktor sekolah berkontribusi terhadap variasi performa siswa.
+
+```{r}
+# sekolah signifikan (CI tidak melewati 0)
+significant <- re_df[re_df$lower > 0 | re_df$upper < 0, ]
+```
+
+Terdapat `r nrow(significant)` sekolah dengan performa positif ataupun negativ secara signifikan. Lima diantaranya dapat ditunjukkan sebagai berikut:
+
+```{r}
+significant[1:5,]
+```
+
+Sedangkan sekolah-sekolah yang berada pada Top 5 dan Bottom 5 dapat dilihat sebagai berikut:
+
+```{r}
+# top 5 
+head(re_df[order(-re_df$intercept), ], 5)  
+# bottom 5 
+head(re_df[order(re_df$intercept), ], 5)
+```
+
+**Diagnostic Check**
+
+```{r warning = FALSE, message = FALSE}
+library(performance)
+check_model(model0)
+```
+
+1.  Posterior predictive check: Kurva observed data dan model-predicted data hampir tumpang tindih. Hal ini menandakan bahwa model mampu merepresentasikan distribusi data dengan cukup baik. Tidak ada indikasi bahwa model gagal menangkap pola umum pada variabel normexam.
+2.  Linearity (Residual vs Fitted): Titik tersebar acak di sekitar garis horizontal dan tidak ada pola kurva atau tren sistematis. Hal ini menunjukkan tidak ada pelanggaran asumsi linearitas. Meskipun model ini tidak memiliki prediktor, pola residual menunjukkan tidak ada struktur yang tidak terjelaskan.
+3.  Homogenity of variance (Homoskedastisitas): Sebaran residual relatif konsisten di selutuh nilai fitted. Tidak terlihat pola funner (mengerucut/melebar). Hal ini menandakan bahwa residual dapat dianggap homogen dan error tidak tergantung pada nilai prediksi.
+4.  Influential Observations: Hampir semua titik berada dalam batas kontur. Tidak ada leverage ekstrem yang mencolok. Hal ini menunjukkan tidak ada observasi yang sangat berpengaruh (influential outliers) yang dapat mendistorsi hasil model.
+5.  Normality of Residuals: Titik tidak sepenuhnya mengikuti garis diagonal. Ada sedikit deviasi di bagian ekor. Hal ini dapat diartikan asumsi normalitas residual cukup terpenuhi, tetapi terdapat sedikit penyimpangan pada ekor distribusi (mild non-normality). Ini umum terjadi pada data besar (n = 4059)
+6.  Normality of Random Effects (School): Titik mengikuti garis diagonal dengan cukup baik. Hal ini dapat diinterpretasikan bahwa asumsi normalitas efek acak (random intercept sekolah) terpenuhi.
+
+Secara keseluruhan, hasil diagnostic check menunjukkan bahwa model multilevel yang dibangun memenuhi sebagian besar asumsi dasar, termasuk linearitas, homoskedastisitas, serta normalitas efek acak. Meskipun terdapat sedikit deviasi dari normalitas pada residual, hal ini tidak bersifat serius dan masih dapat diterima, terutama mengingat ukuran sampel yang besar. Dengan demikian, model dapat dianggap layak sebagai dasar untuk analisis lebih lanjut.
+
+### Random Intercept Model
+
+Setelah diketahui bahwa terdapat perbedaan antar sekolah, langkah berikutnya adalah memasukkan variabel individu, seperti kemampuan awal siswa. Namun, dalam kenyataannya, setiap sekolah memiliki kondisi yang berbeda—baik dari segi fasilitas, kualitas pengajaran, maupun lingkungan belajar.
+
+*Random intercept model* dikembangkan untuk menangkap fenomena ini. Model ini mengasumsikan bahwa meskipun hubungan antara kemampuan siswa dan nilai ujian bersifat konsisten, setiap sekolah memiliki titik awal (intercept) yang berbeda @raudenbush2002hierarchical.
+
+Secara umum model random intercept dapat dituliskan sebagai berikut:
+
+$$y_{ij} = \beta_0 + \beta_1 x_{ij} + u_{0j} + e_{ij}$$
+
+dimana
+
+$y_{ij}$ : respon individu $i$ dalam kelompok ke- $j$
+
+$\beta_0$ : intercept rata-rata (global mean)
+
+$\beta_1$ : efek variabel prediktor (misalnya kemampuan siswa)
+
+$x_{ij}$ : variabel individu
+
+$u_{0j}$ : random intercept (efek antar kelompok); $u_{0j} \sim N(0,\sigma^2_{between})$
+
+$e_{ij}$ : error individu (dalam kelompok); $e_{ij} \sim N(0,\sigma^2_{within})$
+
+Random intercept model mengasumsikan bahwa hubungan antara variabel independen dan dependen bersifat konsisten di seluruh kelompok, tetapi tingkat dasar (baseline) dari variabel dependen dapat berbeda antar kelompok.
+
+Model ini dapat ditulis ulang sebagai berikut
+
+$$y_{ij} = (\beta_0 + u_{0j})+ \beta_1 x_{ij}  + e_{ij}$$
+
+Artinya, setiap kelompok memiliki intercept sendiri-sendiri tetapi memiliki slope $\beta_1$ yang sama untuk semua kelompok.
+
+Dengan pendekatan ini, kita tidak lagi memaksakan satu garis regresi untuk seluruh data, melainkan mengizinkan setiap sekolah memiliki garisnya sendiri yang sejajar. Hal ini memberikan representasi yang lebih realistis terhadap variasi performa antar sekolah.
+
+Pada model1 ini kita menambahkan variabel kemampuan awal siswa (standLRT) ke dalam model. Hubungan antara nilai ujian (Exam) dan kemampuan awal siswa ini dapat digambarkan sebagai berikut:
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+ggplot(Exam, aes(x = standLRT, y = normexam)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() +
+  labs(
+    title = "Hubungan standLRT dan normexam",
+    x = "Kemampuan Awal Siswa (standLRT)",
+    y = "Nilai Ujian (normexam)"
+  )
+```
+
+Terlihat bahwa terdapat hubungan positive antara kemampuan awal dan nilai ujian. Hal ini tentu saja tidak mengejutkan. Bahwa siswa yang memiliki kemampuan awal yang baik, akan memiliki nilai ujian lebih tinggi bila dibandingkan dengan siswa yang memiliki kemampuan awal kurang baik.
+
+Model1 selain mempertimbangkan kemampuan awal siswa juga tetap mempertahankan perbedaan antar sekolah, sehingga pada model ini intercept dari tiap sekolah akan berbeda-beda.
+
+```{r}
+model1 <- lmer(normexam ~ standLRT + (1 | school), data = Exam)
+summary(model1)
+```
+
+Model yang digunakan adalah:
+
+$$normexam_{ij} = \gamma_{00} + \gamma_{10} standLRT_{ij} + u_{0j}+e_{ij}$$
+
+Model ini menghasilkan nilai:
+
+- Fixed effect (pengaruh variabel individu)
+
+  - standLRT sebesar 0.563. Hal ini berarti setiap kenaikan 1 unit kemampuan awal siswa dapat meningkatkan nilai ujian sekitar 0.563 poin. Efek ini positif dan signifikan. Dari sini dapat disimpulkan bahwa kemampuan awal siswa adalah faktor utama yang mempengaruhi hasil ujian.
+
+  - Nilai intercept $\approx 0.002$ (mendekati nol). Hal ini menunjukkan bahwa ketika standLRT = 0, maka nilai ujian mendekati nilai rata-rata.
+
+- Random effect (Variasi antar sekolah)
+
+  - Pada model0 variance model adalah 0.1716, sedangkan pada model1, variancenya = 0.0938. Variasi antar sekolah menurun secara signifikan setelah memasukkan variabel standLRT ke dalam model. Hal ini menandakan bahwa perbedaan antar sekolah ternyata disebabkan oleh perbedaan kemampuan siswa.
+
+  - Variasi dalam sekolah menurun. Residual variance turun dari 0.8478 menjadi 0.5659. Model1 menjelaskan lebih banyak variasi individu dibandingkan model0.
+
+    $$ ICC = \frac{0.0938}{0.0938+0.5659} \approx 0.142 $$
+
+    Nilai ICC turun dari 16.8% menjadi 14.2%. Setelah mengontrol kemampuan siswa, pengaruh sekolah masih ada tetapi berkurang. Model Fit (REML) menurun dari 11014.7 menjadi 9368.6. Hal ini menandakan model1 jauh lebih baik dari model0.
+
+Random intercept untuk setiap sekolah dapat digambarkan sebagai berikut:
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+library(ggplot2)
+
+re <- ranef(model1)$school
+
+re_df <- data.frame(
+  school = rownames(re),
+  intercept = re[,1]
+)
+
+ggplot(re_df, aes(x = reorder(school, intercept), y = intercept)) +
+  geom_point(size = 2) +
+  coord_flip() +
+  theme_minimal() +
+  labs(
+    title = "Random Intercept setiap Sekolah",
+    x = "School",
+    y = "Random Effect"
+  )
+```
+
+Secara keseluruhan hasil estimasi menunjukkan bahwa kemampuan awal siswa memiliki pengaruh yang sangat signifikan terhadap nilai ujian. Setiap peningkatan kemampuan awal diikuti oleh peningkatan performa akademik yang substansial. Selain itu, variasi antar sekolah mengalami penurunan setelah variabel individu dimasukkan ke dalam model, yang mengindikasikan bahwa sebagian perbedaan antar sekolah disebabkan oleh komposisi kemampuan siswa. Meskipun demikian, efek sekolah tetap signifikan, menunjukkan bahwa faktor kontekstual masih berperan dalam menentukan hasil belajar. Hubungan ini terlihat pada regresi sekolah dapat digambarkan sebagai berikut (10 sekolah saja):
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+sample_school <- unique(Exam$school)[1:10]
+plot_data <- subset(Exam, school %in% sample_school)
+
+
+ggplot(plot_data,
+       aes(x = standLRT,
+           y = normexam,
+           color = school)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() +
+  labs(
+    title = "Regresi pada Beberapa Sekolah",
+    x = "standLRT",
+    y = "normexam"
+  )
+```
+
+Caterpillar plot pada model awal menunjukkan variasi total antar sekolah tanpa mempertimbangkan karakteristik siswa. Setelah variabel kemampuan awal dimasukkan ke dalam model, variasi antar sekolah menurun secara signifikan. Hal ini menunjukkan bahwa sebagian perbedaan performa sekolah sebenarnya disebabkan oleh komposisi kemampuan siswa yang berbeda antar sekolah. Dengan demikian, caterpillar plot pada model1 merepresentasikan efek sekolah yang telah dikontrol terhadap faktor individu. Secara substantif, model0 menjawab "Sekolah mana yang tampak lebih baik", sedangkan model1 menjawab "Sekolah mana yang tetap lebih baik setelah mempertimbangkan kemampuan siswa"
+
+```{r warning = FALSE, message = FALSE}
+library(lattice)
+
+dotplot(ranef(model1, condVar = TRUE))
+```
+
+Variance decomposition menunjukkan bahwa variasi nilai ujian siswa tidak hanya berasal dari perbedaan individu, tetapi juga dari perbedaan antar sekolah. Pada model awal, proporsi variasi antar sekolah relatif cukup besar, yang mengindikasikan adanya pengaruh kontekstual. Namun setelah kemampuan awal siswa dimasukkan ke dalam model, variansi antar sekolah menurun secara signifikan. Hal ini menunjukkan bahwa sebagian perbedaan performa sekolah sebenarnya disebabkan oleh komposisi kemampuan siswa yang berbeda antar sekolah.
+
+```{r}
+var_comp <- as.data.frame(VarCorr(model1))
+
+barplot(var_comp$vcov,
+        names.arg = c("School", "Individual"),
+        main = "Variance Decomposition")
+```
+
+**Proportion Reduction in Variance (PRV)**
+
+PRV digunakan untuk mengukur seberapa banyak variansi berkurang setelah prediktor dimasukkan ke dalam model. PRV memiliki konsep seperti $R^2$ pada regresi biasa, tetapi perhitungan PRV dilakukan secara terpisah untuk setiap level. Rumus PRV untuk:
+
+Level Sekolah (Between)
+
+$$PRV_{between} = \frac{\sigma^2_{between(null)}-\sigma^2_{between(model)}}{\sigma^2_{between(null)}}$$
+
+Level Individu (Within)
+
+$$PRV_{within} = \frac{\sigma^2_{within(null)}-\sigma^2_{within(model)}}{\sigma^2_{within(null)}}$$
+
+Menggunakan model0 dan model1
+
+| Model  | Komponen       | Variance |
+|--------|----------------|----------|
+| model0 | Antar sekolah  | 0.1716   |
+|        | Antar individu | 0.8478   |
+| model1 | Antar sekolah  | 0.0938   |
+|        | Antar individu | 0.5659   |
+
+PRV antar sekolah:
+
+$$PRV_{between} = \frac{0.1716-0.0938}{0.1716} \approx 0.453$$
+
+Hal ini berarti sekitar 45.3% variasi antar sekolah berhasil dijelaskan setelah memasukkan variabel standLRT.
+
+PRV antar individu
+
+$$PRV_{within} = \frac{0.8478-0.5659}{0.8478} \approx 0.333$$
+
+Sekitar 33.3% variasi individu berhasil dijelaskan oleh model.
+
+Analisis *proportion reduction in variance* menunjukkan bahwa penambahan variabel kemampuan awal siswa standLRT mampu menjelaskan sekitar 45.3% variasi antar sekolah dan 33.3% variasi antar individu. Temuan ini mengindikasikan bahwa sebagian besar perbedaan performa sekolah berkaitan dengan komposisi kemampuan siswa yang dimiliki oleh masing-masing sekolah. Dengan demikian, efek sekolah yang terlihat pada model awal tidak sepenuhnya mencerminkan pengaruh kontekstual sekolah, tetapi juga dipengaruhi oleh karakteristik siswa yang berada di dalamnya.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+df <- data.frame(
+  Level = rep(c("School", "Individual"), 2),
+  Variance = c(0.1716, 0.8478, 0.0938, 0.5659),
+  Model = rep(c("Model0", "Model1"), each = 2)
+)
+
+ggplot(df, aes(x = Level, y = Variance, fill = Model)) +
+  geom_bar(stat = "identity",
+           position = position_dodge(width = 0.7),
+           width = 0.6) +
+  scale_fill_manual(values = c("steelblue", "tomato")) +
+  theme_minimal() +
+  labs(
+    title = "Proportion Reduction in Variance",
+    x = "Level",
+    y = "Variance"
+  )
+```
+
+visualisasi PRV menunjukkan bahwa penambahan variabel kemampuan awal siswa menyebabkan penurunan variansi baik pada level sekolah maupun level individu. Penurunan terbesar terjadi pada level sekolah, yang mengindikasikan bahwa sebagian perbedaan antar sekolah dapat dijelaskan oleh komposisi kemampuan siswa yang berbeda pada masing-masing sekolah.
+
+Hasil *random intercept model* menunjukkan bahwa performa akademik siswa tidak hanya dipengaruhi oleh karakteristik individu, tetapi juga oleh konteks sekolah tempat mereka belajar. Setelah kemampuan awal siswa dimasukkan ke dalam model, variasi antar sekolah memang mengalami penurunan, namun tidak sepenuhnya hilang. Temuan ini mengindikasikan bahwa faktor sekolah tetap memiliki kontribusi terhadap hasil belajar siswa.
+
+Pada tahap ini, model telah berhasil menangkap satu bentuk heterogenitas penting, yaitu perbedaan *baseline* performa antar sekolah. Dengan kata lain, setiap sekolah memiliki titik awal yang berbeda dalam rata-rata capaian akademik siswanya. Namun demikian, model masih mengasumsikan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian bersifat sama di seluruh sekolah.
+
+Asumsi tersebut menimbulkan pertanyaan lanjutan yang lebih mendalam. Apakah peningkatan kemampuan awal siswa selalu memberikan dampak yang identik pada setiap sekolah? Ataukah terdapat sekolah tertentu yang lebih efektif dalam mengoptimalkan potensi siswanya dibandingkan sekolah lain?
+
+Untuk menjawab pertanyaan tersebut, diperlukan pendekatan yang lebih fleksibel, yaitu *random slope model*. Model ini tidak hanya mengakomodasi perbedaan rata-rata antar sekolah, tetapi juga memungkinkan hubungan antara kemampuan siswa dan hasil belajar berubah pada setiap kelompok. Dengan demikian, analisis dapat bergerak dari sekadar memahami perbedaan antar sekolah menuju pemahaman tentang bagaimana sekolah memengaruhi proses pembelajaran itu sendiri.
+
+### Random Slope Model
+
+Meskipun *random intercept model* sudah mengakomodasi perbedaan antar sekolah, masih ada pertanyaan lanjutan: apakah pengaruh kemampuan siswa terhadap nilai ujian selalu sama di setiap sekolah?
+
+Dalam praktiknya, jawabannya sering kali tidak. Ada sekolah yang mampu “mengoptimalkan” potensi siswa, sehingga peningkatan kemampuan awal berdampak besar pada nilai akhir. Sebaliknya, ada pula sekolah di mana pengaruh tersebut relatif lebih kecil.
+
+Untuk menangkap fenomena ini, digunakan *random slope model*, yang memungkinkan kemiringan (slope) hubungan antara variabel individu dan hasil belajar berbeda antar sekolah. Dengan demikian, model ini tidak hanya memperhatikan perbedaan level awal, tetapi juga perbedaan dalam *mekanisme pengaruh*.
+
+Secara umum Random Slope Model dapat dituliskan sebagai berikut:
+
+$$y_{ij} = \beta_0 + \beta_1 x_{ij} +u_{oj}+u_{1j}x_{ij}+e_{ij}$$
+
+Pada model ini terdapat penambahan komponen $u_{1j}$ yang menunjukkan tentang efek acak slope.
+
+```{r}
+model2 <- lmer(normexam ~ standLRT + (standLRT | school), data = Exam)
+summary(model2)
+```
+
+Model yang diestimasi adalah
+
+$$normexam_{ij} = \beta_0 + \beta_1 standLRT_{ij} + u_{0j}+u_{1j} standLRT_{ij} + e_{ij}$$
+
+model ini memungkinkan tiap sekolah memilikin intercept dan slope yang berbeda.
+
+Dibandingkan model sebelumnya (*random intercept model*), model ini memberikan fleksibilitas lebih besar karena pengaruh kemampuan awal siswa (standLRT) tidak lagi diasumsikan sama di seluruh sekolah. Dengan demikian, model tidak hanya mempelajari: perbedaan rata-rata antar sekolah, tetapi juga perbedaan efektivitas sekolah dalam memengaruhi performa siswa.
+
+- Fixed Effect.
+
+  - Estimasi pada koefisien standLRT = 0.5565 (t-value = 27.67). Secara rata-rata peningkatan satu unit kemampuan awal siswa meningkatkan nilai u jian sekitar 0.557 point. Efek ini positif dan sangat signifikan.
+
+  - Estimasi pada intercept adalah - 0.0117. Nilai ini mendekati nol dan konsisten dengan data yang telah dinormalisasi.
+
+- Random Effect
+
+  - Random intercept variance. Variansi intercept sekolah = 0.09212. Setelah mengontrol kemampuan siswa, masih terdapat perbedaan baseline performa antar sekolah. Namun nilainya lebih kecil bila dibandingkan dengan model0. Hal ini menunjukkan sebagian variasi sekolah telah dijelaskan oleh standLRT.
+
+  - Random slope variance. Variansi slope = 0.01497. Hal ini menunjukkan bahwa kemampuan awal siswa berbeda antar sekolah. Ada sekolah yang sangat responsif terhadap kemampuan siswa, namun juga terdapat sekolah yang kurang responsif terhadap kemampuan siswa.
+
+  - Kedua hal ini menunjukkan bahwa sekolah tidak hanya berbeda dalam rata-rata performa, tetapi juga berbeda dalam cara "mengolah" kemampuan awal siswa menjadi hasil akademik.
+
+  - Korelasi intercept-slope = 0.49. Hal ini berarti sekolah dengan baseline performa tinggi cenderung juga memiliki slope yang lebih besar. Sekolah yang sudah bagus juga lebih efektif memaksimalkan potensi siswa.
+
+  - Residual variance sedikit menurun bila dibandingkan dengan model1 (=0.56587), model2 (=0.55364). Random slope memberikan penjelasan tambahan terhadap variasi data.
+
+  - REML criterion: model1 = 9368.8; model2 = 9327.6; Penurunan REML menunjukkan model2 memberikan fit yang lebih baik.
+
+Hasil random slope model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam di seluruh sekolah. Variansi slope yang diperoleh mengindikasikan adanya perbedaan efektivitas antar sekolah dalam menerjemahkan kemampuan siswa menjadi performa akademik. Selain itu, korelasi positif antara intercept dan slope menunjukkan bahwa sekolah dengan performa rata-rata lebih tinggi cenderung juga memiliki pengaruh yang lebih kuat terhadap peningkatan hasil belajar siswa. Dengan demikian, sekolah tidak hanya berbeda dalam tingkat capaian akademik, tetapi juga berbeda dalam mekanisme pembelajaran yang terjadi di dalamnya.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+# ambil beberapa sekolah agar plot tidak terlalu penuh
+sample_school <- unique(Exam$school)[1:10]
+
+plot_data <- subset(Exam, school %in% sample_school)
+
+ggplot(plot_data,
+       aes(x = standLRT,
+           y = normexam,
+           color = school)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() +
+  labs(
+    title = "Random Slope per School",
+    x = "Kemampuan Awal Siswa (standLRT)",
+    y = "Nilai Ujian (normexam)"
+  )
+```
+
+Plot garis regresi antar sekolah menunjukkan bahwa hubungan antara kemampuan awal siswa dan nilai ujian berbeda pada setiap sekolah. Perbedaan kemiringan garis mengindikasikan bahwa pengaruh kemampuan siswa terhadap hasil ujian tidak bersifat seragam. Beberapa sekolah memiliki slope yang lebih curam, yang menunjukkan bahwa peningkatan kemampuan siswa memberikan dampak lebih besar terhadap nilai ujian, sedangkan sekolah lain memiliki slope yang lebih landai. Temuan ini menunjukkan bahwa setiap sekolah memiliki efektivitas yang berbeda dalam mendukung perkembangan akademik siswa.
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+library(ggplot2)
+
+re <- ranef(model2)$school
+
+re_df <- data.frame(
+  school = rownames(re),
+  intercept = re[,1],
+  slope = re[,2]
+)
+
+ggplot(re_df,
+       aes(x = reorder(school, slope),
+           y = slope)) +
+  geom_point(size = 2, color = "tomato") +
+  coord_flip() +
+  theme_minimal() +
+  labs(
+    title = "Random Slope untuk tiap Sekolah",
+    x = "Sekolah",
+    y = "Slope Effect"
+  )
+```
+
+Plot *Random Slope per School* menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian berbeda pada setiap sekolah. Nilai slope yang tersebar dari negatif hingga positif menunjukkan adanya variasi efektivitas antar sekolah dalam menerjemahkan kemampuan siswa menjadi performa akademik.
+
+Sekolah dengan slope yang lebih tinggi menunjukkan bahwa peningkatan kemampuan awal siswa diikuti oleh peningkatan nilai ujian yang lebih besar. Sebaliknya, sekolah dengan slope yang lebih rendah atau mendekati nol menunjukkan hubungan yang lebih lemah antara kemampuan awal dan hasil ujian.
+
+Selain itu, terlihat bahwa sebagian besar sekolah memiliki slope positif, yang mengindikasikan bahwa kemampuan awal siswa secara umum tetap berpengaruh positif terhadap nilai ujian. Namun, tingkat pengaruh tersebut tidak seragam antar sekolah, sehingga menunjukkan adanya heterogenitas dalam proses pembelajaran dan efektivitas akademik di masing-masing sekolah.
+
+```{r warning = FALSE, message = FALSE}
+ggplot(re_df,
+       aes(x = intercept,
+           y = slope)) +
+  geom_point(size = 2, color = "steelblue") +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() +
+  labs(
+    title = "Hubungan antara Intercept dan Slope",
+    x = "Random Intercept",
+    y = "Random Slope"
+  )
+```
+
+Plot hubungan antara *random intercept* dan *random slope* menunjukkan adanya kecenderungan hubungan positif antar keduanya. Hal ini terlihat dari garis tren yang meningkat, yang mengindikasikan bahwa sekolah dengan nilai intercept lebih tinggi cenderung juga memiliki slope yang lebih besar.
+
+Secara substantif, temuan ini menunjukkan bahwa sekolah dengan rata-rata performa akademik yang lebih baik juga cenderung lebih efektif dalam meningkatkan hasil belajar siswa berdasarkan kemampuan awal mereka. Dengan kata lain, sekolah yang memiliki baseline performa tinggi tidak hanya unggul dalam rata-rata nilai, tetapi juga lebih responsif dalam mengoptimalkan potensi akademik siswa.
+
+Sebaliknya, sekolah dengan intercept yang lebih rendah cenderung memiliki slope yang lebih kecil, yang menunjukkan hubungan yang lebih lemah antara kemampuan awal siswa dan nilai ujian. Temuan ini memperlihatkan bahwa kualitas sekolah tidak hanya tercermin dari rata-rata performa siswa, tetapi juga dari efektivitas proses pembelajaran yang terjadi di dalam sekolah tersebut.
+
+## Diskusi
+
+Hasil analisis menunjukkan bahwa struktur hierarkis pada data pendidikan memberikan pengaruh yang signifikan terhadap performa akademik siswa. Pada model awal (*empty model*), diperoleh nilai ICC sebesar 16.8%, yang menunjukkan bahwa sebagian variasi nilai ujian dapat dijelaskan oleh perbedaan antar sekolah. Temuan ini mengindikasikan bahwa asumsi independensi pada regresi linear biasa tidak terpenuhi, sehingga pendekatan multilevel menjadi lebih sesuai untuk digunakan.
+
+Pada *random intercept model*, kemampuan awal siswa terbukti memiliki pengaruh positif yang sangat kuat terhadap nilai ujian. Variansi antar sekolah juga mengalami penurunan yang cukup besar dibandingkan model awal. Hal ini menunjukkan bahwa sebagian perbedaan performa sekolah dipengaruhi oleh komposisi kemampuan siswa yang berbeda pada masing-masing sekolah. Dengan kata lain, sekolah yang tampak memiliki performa lebih baik belum tentu sepenuhnya disebabkan oleh kualitas sekolah itu sendiri, tetapi juga oleh karakteristik siswa yang dimiliki.
+
+Meskipun demikian, efek sekolah tetap signifikan setelah variabel individu dimasukkan ke dalam model. Temuan ini menunjukkan bahwa faktor kontekstual sekolah masih memainkan peran penting dalam membentuk hasil belajar siswa. Dengan demikian, performa akademik tidak hanya ditentukan oleh kemampuan individu, tetapi juga oleh lingkungan pendidikan tempat siswa belajar.
+
+Tabel Ringkasan Model Multilevel
+
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Komponen                 | Model0                       | Model1                                                | Model2                                         |
+|                          |                              |                                                       |                                                |
+|                          | (Empty Model)                | (Random Intercept)                                    | (Random Slope)                                 |
++==========================+==============================+=======================================================+================================================+
+| Formula                  | normexam \~ 1 + (1\| school) | normexam\~standLRT+(1\|school)                        | normexam \~ standLRT + (standLRT\|school)      |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Fixed Effect (StandLRT)  | \-                           | 0.5633                                                | 0.5565                                         |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Variance Antar Sekolah   | 0.1716                       | 0.0938                                                | 0.0921                                         |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Variance Antar Individu  | 0.8478                       | 0.5659                                                | 0.5536                                         |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Variance Slope           | \-                           | \-                                                    | 0.0150                                         |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Korelasi Intercept–Slope | \-                           | \-                                                    | 0.49                                           |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| ICC                      | 0.168                        | 0.142                                                 | 0.143                                          |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| REML                     | 11014.7                      | 9368.8                                                | 9327.6                                         |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+| Interpretasi Utama       | Ada perbedaan antar sekolah  | Kemampuan siswa signifikan, sekolah tetap berpengaruh | Pengaruh kemampuan siswa berbeda antar sekolah |
++--------------------------+------------------------------+-------------------------------------------------------+------------------------------------------------+
+
+Analisis kemudian dilanjutkan menggunakan *random slope model*, yang memberikan pemahaman lebih mendalam mengenai heterogenitas antar sekolah. Hasil model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian berbeda pada setiap sekolah. Variasi slope yang ditemukan mengindikasikan bahwa sekolah memiliki tingkat efektivitas yang berbeda dalam mendukung perkembangan akademik siswa.
+
+Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan rata-rata performa lebih tinggi cenderung juga memiliki pengaruh yang lebih kuat terhadap peningkatan hasil belajar siswa. Temuan ini memperlihatkan bahwa sekolah yang baik tidak hanya menghasilkan rata-rata nilai yang tinggi, tetapi juga lebih efektif dalam mengoptimalkan potensi akademik siswanya.
+
+Berbagai visualisasi yang digunakan, seperti caterpillar plot, variance decomposition, dan random slope plot, semakin memperjelas adanya heterogenitas antar sekolah. Visualisasi tersebut menunjukkan bahwa perbedaan antar sekolah tidak hanya terjadi pada baseline performa, tetapi juga pada mekanisme hubungan antara kemampuan awal siswa dan hasil belajar.
+
+Secara keseluruhan, hasil analisis menegaskan bahwa multilevel modeling mampu memberikan representasi yang lebih realistis terhadap data pendidikan dibandingkan pendekatan regresi konvensional. Model ini tidak hanya mempertimbangkan faktor individu, tetapi juga menangkap pengaruh konteks kelompok yang menjadi bagian penting dalam fenomena pendidikan.
+
+## Kesimpulan
+
+Bab ini membahas penerapan multilevel modeling pada dataset *Exam* untuk memahami pengaruh faktor individu dan sekolah terhadap performa akademik siswa. Melalui tahapan eksplorasi data dan pengembangan model bertingkat, terlihat bahwa struktur hierarkis dalam data memiliki pengaruh yang signifikan terhadap hasil analisis.
+
+Model awal menunjukkan adanya variasi antar sekolah yang cukup besar, sehingga penggunaan pendekatan multilevel menjadi relevan. Setelah variabel kemampuan awal siswa dimasukkan ke dalam model, diperoleh bahwa kemampuan individu memiliki pengaruh positif yang sangat kuat terhadap nilai ujian. Namun demikian, efek sekolah tetap muncul meskipun sebagian variasinya berhasil dijelaskan oleh karakteristik siswa.
+
+Pengembangan model menuju random slope model menunjukkan bahwa pengaruh kemampuan awal siswa tidak bersifat seragam pada setiap sekolah. Temuan ini mengindikasikan bahwa sekolah tidak hanya berbeda dalam rata-rata performa akademik, tetapi juga berbeda dalam efektivitas proses pembelajaran yang terjadi di dalamnya.
+
+Secara umum, hasil analisis memperlihatkan bahwa performa akademik siswa merupakan hasil interaksi antara kemampuan individu dan konteks sekolah. Oleh karena itu, multilevel modeling menjadi pendekatan yang lebih tepat dalam menganalisis data bertingkat karena mampu menangkap kompleksitas hubungan antar level secara lebih komprehensif dan realistis.

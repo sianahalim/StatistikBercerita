@@ -1,0 +1,568 @@
+---
+title: "German Credit: Regresi Logistik"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Pada bab sebelumnya telah dibahas mengenai penerapan *multivariate multivariable mixed-effect model* untuk menganalisis data dengan struktur hierarkis dan hubungan antar respons yang saling berkorelasi. Model tersebut sangat bermanfaat ketika data memiliki pengelompokan, pengukuran berulang, maupun kombinasi efek tetap (*fixed effects*) dan efek acak (*random effects*). Namun, dalam banyak kasus nyata, variabel respons tidak selalu berbentuk kontinu, melainkan kategorik, khususnya biner. Pada kondisi tersebut, model regresi linear klasik menjadi kurang sesuai karena asumsi normalitas dan homogenitas varians sering kali tidak terpenuhi serta hasil prediksi dapat berada di luar rentang probabilitas yang valid.
+
+Salah satu metode yang paling umum digunakan untuk memodelkan variabel respons kategorik adalah regresi logistik (*logistic regression*). Regresi logistik merupakan bagian dari *generalized linear model* yang digunakan untuk menganalisis hubungan antara sekumpulan variabel prediktor dengan probabilitas terjadinya suatu kejadian biner melalui fungsi penghubung logit (*logit link function*). Berbeda dengan regresi linear, regresi logistik dirancang khusus untuk menangani variabel respons dikotomik, seperti ya/tidak, berhasil/gagal, sehat/sakit, atau risiko kredit baik/buruk. Model ini memungkinkan estimasi peluang kejadian sekaligus memberikan interpretasi statistik melalui nilai *odds* dan *odds ratio*.
+
+Pada bab ini, regresi logistik diperkenalkan menggunakan *German Credit Dataset* @hofmann1994statlog, yaitu salah satu dataset benchmark yang banyak digunakan dalam literatur statistik, ekonometrika, dan *machine learning* untuk kasus klasifikasi biner. Dataset ini berisi informasi mengenai 1.000 pemohon kredit yang memiliki karakteristik demografis, finansial, dan riwayat kredit yang beragam. Setiap pemohon diklasifikasikan ke dalam dua kategori, yaitu risiko kredit baik (*good credit risk*) dan risiko kredit buruk (*bad credit risk*). Dataset ini terdiri atas kombinasi variabel numerik dan kategorik sehingga sangat sesuai untuk menjelaskan konsep-konsep penting dalam regresi logistik.
+
+## Tujuan Analisis
+
+Tujuan dari bab ini adalah untuk memahami konsep dasar regresi logistik sebagai metode statistika yang digunakan untuk memodelkan variabel respon kategorik, khususnya pada kasus klasifikasi biner. Analisis dilakukan menggunakan *German Credit Dataset* untuk mengidentifikasi faktor-faktor yang memengaruhi risiko kredit berdasarkan karakteristik finansial dan demografis pemohon kredit. Selain itu, bab ini bertujuan untuk membangun model regresi logistik, menginterpretasikan koefisien model melalui *odds ratio*, serta mengevaluasi performa model menggunakan berbagai ukuran evaluasi klasifikasi seperti confusion matrix, ROC curve, dan AUC. Melalui pendekatan ini, diharapkan diperoleh pemahaman mengenai bagaimana regresi logistik digunakan dalam pengambilan keputusan berbasis probabilitas pada kasus risiko kredit.
+
+Selain itu juga akan dibahas tentang permasalahan *imbalanced classification* yang muncul akibat proporsi kelas risiko kredit yang tidak seimbang antara kategori *good credit* dan *bad credit*. Oleh karena itu, dilakukan penerapan teknik penyeimbangan data seperti *Synthetic Minority Oversampling Technique* (SMOTE) untuk meningkatkan kemampuan model dalam mengenali kelas minoritas dan menghasilkan performa klasifikasi yang lebih baik. Melalui pendekatan ini, diharapkan diperoleh pemahaman mengenai penggunaan regresi logistik dalam pengambilan keputusan berbasis probabilitas pada kasus risiko kredit dengan mempertimbangkan tantangan ketidakseimbangan data.
+
+## Konsep Dasar Regresi Logistik
+
+Regresi logistik merupakan metode statistik yang digunakan untuk memodelkan hubungan antara satu variabel respons kategorik dengan satu atau lebih variabel prediktor. Pada regresi logistik biner, variabel respons hanya memiliki dua kemungkinan kategori, misalnya berhasil atau gagal, ya atau tidak, serta risiko kredit baik atau buruk. Tujuan utama regresi logistik adalah mengestimasi probabilitas terjadinya suatu kejadian berdasarkan nilai variabel prediktor yang diamati.
+
+Berbeda dengan regresi linear yang memodelkan hubungan langsung antara variabel respons dan prediktor, untuk binary response, conditional mean dari model regresi dapat dituliskan sebagai berikut @hosmer2013applied :
+
+$$E(y|X) = 1P(y=1|X) + 0P(y=0|X) = P(y=1|X)$$
+
+Persamaan di atas menunjukkan bahwa conditional mean atau nilai harapan (ekspektasi) untuk binary response adalah nilai probabilitas bahwa response tersebut akan sukses jika variable-variabel prediktor diketahui.  Hal ini berarti nilai harapan tersebut akan selalu berada antara 0 hingga 1. Berarti, kita tidak dapat menggunakan fungsi regresi linear, yang kita inginkan adalah sebuah model
+
+$$p = P(y=1|X) = f(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)$$
+
+sedemikian hingga $0\leq p \leq 1$
+
+Model regresi logistik, menghubungkan variabel prediktor dengan probabilitas melalui persamaan berikut:
+
+$$p = f(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k) = \frac{exp(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)}{1+exp(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)}$$
+
+Logaritmakan persamaan di atas, maka akan diperoleh
+
+$$log\Big(\frac{p}{1-p}\Big) = \beta_0 + \beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k$$
+
+dengan:
+
+$p$ adalah probabilitas terjadinya suatu kejadian,
+
+$\frac{p}{1-p}$ merupakan *odds*,
+
+$log(\frac{p}{1-p})$ merupakan fungsi logit dari $p$,
+
+$\beta_0$ adalah intersep model,
+
+$\beta_1, \beta_2, \ldots, \beta_k$ merupakan parameter regresi,
+
+$X_1, X_2, \ldots, X_k$ adalah variabel prediktor.
+
+Dalam regresi logistik, parameter model umumnya diestimasi menggunakan metode *Maximum Likelihood Estimation* (MLE). Metode ini bertujuan mencari nilai parameter yang memaksimalkan kemungkinan diperolehnya data yang diamati. Berbeda dengan metode kuadrat terkecil pada regresi linear, estimasi MLE dilakukan secara iteratif menggunakan algoritma numerik.
+
+### Interpretasi dari Koefisien Regresi pada Model Regresi Logistik
+
+Interpretasi koefisien regresi logistik dilakukan melalui nilai *odds ratio* @james2021introduction. Jika koefisien regresi ($\beta_j$) bernilai positif, maka peningkatan variabel prediktor ($X_j$) akan meningkatkan peluang terjadinya kejadian. Sebaliknya, koefisien negatif menunjukkan penurunan peluang kejadian. Nilai *odds ratio* diperoleh melalui transformasi eksponensial:
+
+$OR=e^{\beta_j}$
+
+Nilai (OR \> 1) menunjukkan bahwa variabel prediktor meningkatkan peluang kejadian, sedangkan (OR \< 1) menunjukkan penurunan peluang kejadian.
+
+Misalkan seluruh variabel yang lain tetap (tidak diubah), perubahan 1 unit saja pada variabel $X_1$ akan mengubah log odds sukses sebanyak $\beta_1$ unit. Hal ini berarti bahwa odd sukses diubah sebanyak faktor pengali $exp(\beta_1)$ , yang kita sebut sebagai odd ratio. Misalnya
+
+- $\beta_1 = -0,2$ dan $exp(0,2) = 0,82$ hal ini berarti perubahan dari $X_1$ menjadi $X_1+1$ akan mengubah odd sukses sebanyak 0,82. Hal ini juga berarti mengurangi odd kegagalan sebesar 100(1-0,82) = 18%.
+
+- Bila $\beta_1=0$ maka $exp(0)=1$, hal ini berarti variabel tersebut tidak memiliki efek terhadap odds of occurrence.
+
+- Nilai $\beta_1=1,5$ dan $exp(1,5) = 4,48$ dapat diartikan sebagai perubahan dari $X_1$ menjadi $X_1+1$ akan mengubah peluang terjadinya variable $X_1$ sebesar factor multiplikatif 4,48. Hal ini juga berarti mengurangi odd kegagalan sebesar 100(4,48-1) = 348%.
+
+Pada kasus *German Credit Dataset* (Hofmann, 1994), regresi logistik digunakan untuk memodelkan probabilitas seorang pemohon termasuk ke dalam kategori risiko kredit buruk berdasarkan karakteristik finansial dan demografisnya. Variabel-variabel seperti lama kredit, jumlah pinjaman, status tabungan, pekerjaan, dan usia dapat digunakan sebagai prediktor untuk menjelaskan tingkat risiko kredit. Dengan demikian, model regresi logistik dapat membantu institusi keuangan dalam mendukung proses pengambilan keputusan kredit secara lebih objektif dan terukur.
+
+## Explorasi Data Awal (EDA)
+
+Sebelum membangun model regresi logistik, perlu dilakukan *Exploratory Data Analysis* (EDA) untuk memahami karakteristik dataset, distribusi variabel, pola hubungan antar variabel, serta mendeteksi kemungkinan adanya data yang tidak normal, ketidakseimbangan kelas, maupun nilai pencilan (*outlier*). Tahap EDA sangat penting karena dapat membantu menentukan strategi pemodelan yang sesuai dan meningkatkan interpretabilitas model.
+
+*German Credit Dataset* yang terdiri atas 1.000 observasi dengan variabel respons berupa klasifikasi risiko kredit, yaitu *good credit risk* dan *bad credit risk*. Dataset ini memiliki kombinasi variabel numerik dan kategorik yang merepresentasikan kondisi finansial dan demografis pemohon kredit.
+
+### Struktur Dataset
+
+Langkah awal EDA dilakukan dengan memeriksa struktur data untuk mengetahui tipe masing-masing variabel.
+
+Output tersebut menunjukkan bahwa dataset terdiri atas:
+
+- variabel numerik: Duration, Credit_amount, Installment_rate, Resident_since, Age, Existing_credits dan People_maintenance_for
+
+- variabel kategorik: Account_status, Credit_history, Purpose, Savings_bonds, Present_employment_since, Other_deptors_quarantors, Property, Other_installment_plans, Housing, Job, Telephone dan Foreign_worker
+
+- serta variabel respons Credit_risk yang berisi kategori *Good* dan *Bad*.
+
+```{r warning = FALSE, message = FALSE}
+# Install package
+# install.packages("fairml")
+
+# Load dataset
+library(fairml)
+library(dplyr)
+
+data(german.credit)
+credit <- german.credit
+data.frame(
+  Variable = names(credit),
+  Type = sapply(credit, class)
+)
+
+# head(credit)
+```
+
+Struktur dan data awal tidak ditampilkan pada buku ini. Pembaca dipersilahkan untuk membaca detailnya pada Harmann(1994); serta menjalankan perintah head(credit) pada R-studio.
+
+### Statistik Deskriptif
+
+Analisis deskriptif digunakan untuk memberikan gambaran umum mengenai karakteristik data numerik.
+
+```{r}
+summary(credit[, c("Duration", "Credit_amount", "Age")])
+```
+
+Variabel Duration menunjukkan lama kredit yang diajukan oleh pemohon, sedangkan Amount merepresentasikan jumlah pinjaman yang diminta. Variabel Age menggambarkan distribusi usia pemohon kredit. Statistik seperti nilai minimum, maksimum, median, dan rata-rata dapat digunakan untuk memahami sebaran data dan mendeteksi kemungkinan adanya nilai ekstrem.
+
+### Distribusi Variabel Respons
+
+Distribusi variabel respons perlu diperiksa untuk mengetahui apakah dataset memiliki ketidakseimbangan kelas (*class imbalance*).
+
+```{r}
+table(credit$Credit_risk) 
+prop.table(table(credit$Credit_risk))
+
+barplot(table(credit$Credit_risk), 
+        main = "Distribusi Risiko Kredit", 
+        xlab = "Class", ylab = "Frekuensi")
+```
+
+Terlihat bahwa proporsi credit yang "Good" jauh lebih banyak bila dibandingkan dengan "Bad". Hal ini menunjukkan bahwa dataset memiliki *imbalance class*.
+
+### Distribusi Variabel Numerik
+
+Distribusi variabel numerik dapat dianalisis menggunakan histogram.
+
+```{r}
+hist(credit$Credit_amount, main = "Distribusi Jumlah Kredit",
+     xlab = "Amount") 
+
+hist(credit$Age, main = "Distribusi Usia", xlab = "Age")
+```
+
+Terlihat bahwa histogram usia (Age), maupun jumlah kredit (Amount) tidak simetri. Keduanya miring ke kanan (right skew).
+
+### Hubungan Variabel Prediktor dengan Variabel Respons
+
+Untuk memahami hubungan awal antara variabel prediktor dan risiko kredit, dapat digunakan boxplot maupun tabel kontingensi.
+
+```{r}
+table(credit$Housing, credit$Credit_risk)
+
+boxplot(Credit_amount ~ Credit_risk, 
+        data = german.credit, 
+        main = "Jumlah Kredit berdasarkan Risiko Kredit", 
+        xlab = "Class", 
+        ylab = "Amount")
+```
+
+### Korelasi Variabel Numerik
+
+Untuk variabel numerik, hubungan antar prediktor dapat diperiksa menggunakan matriks korelasi.
+
+```{r}
+numeric_data <- credit[, c("Duration", "Credit_amount", "Age")] 
+cor(numeric_data)
+```
+
+Terlihat bahwa Duration dan Credit_amount memiliki korelasi yang tinggi hal ini mengindikasikan adanya multikolinearitas yang berpotensi memengaruhi stabilitas estimasi parameter regresi logistik.
+
+## Pemodelan Regresi Logistik
+
+Setelah dilakukan *Exploratory Data Analysis* (EDA), tahap selanjutnya adalah membangun model regresi logistik untuk menganalisis faktor-faktor yang memengaruhi risiko kredit pada *German Credit Dataset*. Pada regresi logistik biner, variabel respons memiliki dua kategori, yaitu risiko kredit baik (*good credit*) dan risiko kredit buruk (*bad credit*). Tujuan pemodelan adalah mengestimasi probabilitas seorang pemohon termasuk ke dalam kategori risiko kredit tertentu berdasarkan karakteristik finansial dan demografis yang dimiliki.
+
+### Persiapan Data
+
+Sebelum membangun model, variabel respons perlu dipastikan telah berbentuk faktor (*factor*). Selain itu, kategori referensi dapat ditentukan agar interpretasi parameter menjadi lebih jelas.
+
+```{r}
+credit$Credit_risk <- as.factor(credit$Credit_risk) 
+levels(credit$Credit_risk)
+credit$Credit_risk <- relevel(credit$Credit_risk, ref = "GOOD")
+```
+
+Pada contoh ini, kategori *good credit* digunakan sebagai kategori referensi sehingga model akan memprediksi peluang terjadinya risiko kredit buruk.
+
+Berdasarkan hasil EDA dan pertimbangan teoritis, beberapa variabel dipilih sebagai prediktor dalam model regresi logistik, yaitu: Duration, Credit_amount, Age, Account_status, Savings_bonds, Present_employment_since, Housing, Purpose dan Gender.
+
+Variabel-variabel ini dipilih karena secara teoritis berkaitan dengan kemampuan pembayaran kredit dan tingkat risiko finansial pemohon.\
+
+```{r warning = FALSE, message = FALSE}
+#install.packages("gtsummary")
+library(gtsummary)
+
+model_logit <- glm(Credit_risk ~ Duration + Credit_amount + Age + 
+                   Account_status + Savings_bonds + 
+                   Present_employment_since + Housing + 
+                   Purpose + Gender, 
+                   data = credit, family = binomial) 
+Coef_Logit    <- round(coef(summary(model_logit)), 3)
+ExpCoef_Logit <- tbl_regression(model_logit, exponentiate = TRUE)
+```
+
+Untuk mempermudah interpretasi hasil regresi logistik, koefisien model selanjutnya ditransformasikan ke dalam bentuk *odds ratio* menggunakan fungsi eksponensial. Nilai *odds ratio* memberikan interpretasi yang lebih intuitif mengenai pengaruh masing-masing variabel prediktor terhadap peluang terjadinya risiko kredit buruk. Selain itu, Tabel 7.1 menyajikan nilai koefisien regresi ($\beta$), nilai *p-value*, serta interpretasi singkat dari masing-masing variabel dalam model. Variabel dengan nilai *p-value* kurang dari 0,05 dianggap memiliki pengaruh signifikan terhadap risiko kredit.
+
+**Tabel 7.1** Interpretasi hasil regresi logistik
+
+| Variabel | Koefisien | Odds Ratio | p-value | Interpretasi |
+|----|----|----|----|----|
+| Intercept | 0.227 | 1.255 | 0.641 | Tidak signifikan |
+| Duration | 0.039 | 1.040 | \<0.001 | Semakin lama durasi kredit, peluang risiko kredit buruk meningkat sekitar 4,0% |
+| Credit_amount | 0.000 | 1.000 | 0.107 | Jumlah kredit tidak berpengaruh signifikan terhadap risiko kredit |
+| Age | -0.015 | 0.985 | 0.065 | Usia yang lebih tinggi cenderung menurunkan risiko kredit buruk |
+| Account_status \>= 200 DM | -1.074 | 0.342 | 0.002 | Pemohon dengan saldo rekening ≥ 200 DM memiliki risiko kredit buruk lebih rendah |
+| Account_status 0 \< ... \< 200 DM | -0.462 | 0.630 | 0.021 | Pemohon dengan saldo rekening menengah memiliki risiko kredit buruk lebih rendah |
+| Account_status no checking account | -1.811 | 0.163 | \<0.001 | Pemohon tanpa rekening giro memiliki risiko kredit buruk jauh lebih rendah dibanding kategori referensi |
+| Savings_bonds \>= 1000 DM | -1.011 | 0.364 | 0.033 | Tabungan ≥ 1000 DM menurunkan peluang risiko kredit buruk |
+| Savings_bonds 100 \<= ... \< 500 DM | -0.130 | 0.878 | 0.622 | Tidak signifikan |
+| Savings_bonds 500 \<= ... \< 1000 DM | -0.360 | 0.698 | 0.347 | Tidak signifikan |
+| Savings_bonds unknown / no savings account | -0.826 | 0.438 | 0.001 | Tidak memiliki tabungan atau status tidak diketahui berkaitan dengan risiko kredit lebih rendah |
+| Present_employment_since \>= 7 years | -0.272 | 0.762 | 0.306 | Tidak signifikan |
+| Present_employment_since 1 \<= ... \< 4 years | -0.263 | 0.769 | 0.241 | Tidak signifikan |
+| Present_employment_since 4 \<= ... \< 7 years | -0.918 | 0.399 | 0.001 | Masa kerja yang lebih stabil menurunkan risiko kredit buruk |
+| Present_employment_since unemployed | -0.157 | 0.855 | 0.666 | Tidak signifikan |
+| Housing own | -0.390 | 0.677 | 0.064 | Kepemilikan rumah sendiri cenderung menurunkan risiko kredit buruk |
+| Housing for free | -0.004 | 0.996 | 0.991 | Tidak signifikan |
+| Purpose car (new) | 0.356 | 1.428 | 0.235 | Tidak signifikan |
+| Purpose car (used) | -1.240 | 0.289 | 0.002 | Kredit untuk mobil bekas menurunkan risiko kredit buruk |
+| Purpose domestic appliances | 0.082 | 1.085 | 0.913 | Tidak signifikan |
+| Purpose education | 0.571 | 1.770 | 0.184 | Tidak signifikan |
+| Purpose furniture / equipment | -0.278 | 0.757 | 0.382 | Tidak signifikan |
+| Purpose others | -0.763 | 0.466 | 0.290 | Tidak signifikan |
+| Purpose radio / television | -0.391 | 0.676 | 0.192 | Tidak signifikan |
+| Purpose repairs | 0.299 | 1.349 | 0.593 | Tidak signifikan |
+| Purpose retrainin | -0.624 | 0.536 | 0.582 | Tidak signifikan |
+| GenderMale | 0.312 | 1.366 | 0.079 | Laki-laki cenderung memiliki risiko kredit buruk lebih tinggi dibanding perempuan |
+
+Berdasarkan hasil estimasi model awal, tidak seluruh variabel prediktor menunjukkan pengaruh signifikan terhadap risiko kredit. Oleh karena itu, dilakukan penyederhanaan model dengan mempertahankan variabel-variabel yang signifikan secara statistik dan relevan secara teoritis. Pendekatan ini bertujuan menghasilkan model yang lebih parsimonious, lebih stabil, dan lebih mudah diinterpretasikan.
+
+Variabel yang dipertahankan dalam model final meliputi: Duration, Account_status, Savings_bond, Present_employment_since, Purpose
+
+```{r}
+model_final <- glm (Credit_risk ~ Duration + Account_status +
+                    Savings_bonds + Present_employment_since +
+                    Purpose, data = credit, family = binomial) 
+
+CoefFinal    <- round(coef(summary(model_final)), 3)
+ExpCoefFinal <- tbl_regression(model_final, exponentiate = TRUE)
+
+```
+
+Untuk mengevaluasi apakah model final memberikan performa yang lebih baik dibandingkan model awal, dapat digunakan nilai Akaike Information Criterion (AIC).
+
+```{r}
+AIC(model_logit, model_final)
+anova(model_final, model_logit, test = "Chisq")
+```
+
+Model perbandingan ini model_logit memiliki keseimbangan lebih baik, namun tidak praktis untuk digunakan (AIC model logit lebih kecil dari model final). Namun demikian, uji anova membuktikan bahw kedua model ini sama. Untuk sebab itu untuk analisa selanjutnya akan digunakan model final karena lebih sederhana dan lebih mudah diinterpretasikan. Tabel 7.2 merangkum penyebab kredit buruk yang signifikan.
+
+**Tabel 7.2** Interpretasi Variabel Signifikan pada Model Final
+
+| Variabel | Koefisien | Odds Ratio | p-value | Interpretasi |
+|----|----|----|----|----|
+| Duration | 0.041 | 1.042 | \<0.001 | Semakin lama durasi kredit, peluang risiko kredit buruk meningkat sekitar 4,2% |
+| Account_status \>= 200 DM | -1.062 | 0.346 | 0.002 | Pemohon dengan saldo rekening ≥ 200 DM memiliki peluang risiko kredit buruk lebih rendah dibanding kategori referensi |
+| Account_status 0 \< ... \< 200 DM | -0.451 | 0.637 | 0.024 | Saldo rekening yang lebih baik menurunkan peluang risiko kredit buruk |
+| Account_status no checking account | -1.785 | 0.168 | \<0.001 | Pemohon tanpa rekening giro memiliki peluang risiko kredit buruk jauh lebih rendah dibanding kategori referensi |
+| Savings_bonds \>= 1000 DM | -0.982 | 0.375 | 0.036 | Tabungan ≥ 1000 DM menurunkan peluang risiko kredit buruk |
+| Savings_bonds unknown / no savings account | -0.801 | 0.449 | 0.001 | Status tabungan yang lebih baik berkaitan dengan penurunan risiko kredit buruk |
+| Present_employment_since 4 \<= ... \< 7 years | -0.894 | 0.409 | 0.001 | Masa kerja yang stabil menurunkan peluang risiko kredit buruk |
+| Purpose car (used) | -1.221 | 0.295 | 0.003 | Kredit untuk pembelian mobil bekas memiliki risiko kredit buruk lebih rendah dibanding kategori referensi |
+
+Ket. (OR \> 1) variabel meningkatkan peluang risiko kredit buruk, (OR \<1) - variabel menurunkan peluang risiko kredit buruk, (OR = 1) tidak terdapat pengaruh terhadap risiko kredit.
+
+### Penentuan Cut-off Optimal pada Regresi Logistik
+
+Pada regresi logistik, hasil prediksi model berupa probabilitas kejadian, yaitu peluang seorang pemohon termasuk ke dalam kategori risiko kredit buruk. Untuk mengubah probabilitas tersebut menjadi klasifikasi kategorik (*GOOD* atau *BAD*), diperlukan suatu nilai ambang (*cut-off threshold*) @hastie2009elements. Secara umum, nilai *cut-off* default yang sering digunakan adalah 0,5. Namun, nilai tersebut belum tentu memberikan performa klasifikasi terbaik untuk seluruh dataset.
+
+Penentuan *cut-off* optimal bertujuan memperoleh keseimbangan terbaik antara kemampuan model dalam mendeteksi kategori positif dan negatif. Salah satu metode yang paling umum digunakan adalah analisis *Receiver Operating Characteristic* (ROC) @fawcett2006introduction dan nilai *Youden Index*. Nilai *cut-off* optimal dipilih berdasarkan kombinasi sensitivitas (*sensitivity*) dan spesifisitas (*specificity*) terbaik.
+
+### Prediksi Probabilitas
+
+Model regresi logistik dapat digunakan untuk memprediksi probabilitas risiko kredit
+
+```{r}
+pred_prob <- predict(model_final, type = "response")
+pred_class0 <- ifelse(pred_prob > 0.5, "BAD", "GOOD") 
+table(Predicted = pred_class0, Actual = credit$Credit_risk)
+```
+
+### Menentukan Cut-off Optimal
+
+Nilai *cut-off* optimal dapat diperoleh menggunakan metode *Youden Index* @youden1950index. Metode *Youden Index* memilih nilai *cut-off* yang memaksimalkan:
+
+$$J = Sensitivity + Specificity - 1$$
+
+Nilai *cut-off* dengan nilai (J) terbesar dianggap memberikan keseimbangan terbaik antara sensitivitas dan spesifisitas @fluss2005estimation, @ruopp2008youden.
+
+```{r warning = FALSE, message = FALSE}
+#install.packages("pROC")
+library(pROC) 
+
+roc_obj <- roc(credit$Credit_risk, pred_prob)
+opt_cutoff <- coords(roc_obj, "best", 
+       ret = c("threshold", "sensitivity", "specificity"))
+cut_off = as.numeric(opt_cutoff[1])
+cut_off
+pred_class <- ifelse(pred_prob > 0.31, "BAD", "GOOD") 
+```
+
+## Evaluasi dan Pemilihan Model Prediksi yang Baik
+
+Setelah model regresi logistik dibangun, langkah berikutnya adalah mengevaluasi kemampuan model dalam melakukan prediksi. Model prediksi yang baik tidak hanya mampu memberikan akurasi tinggi, tetapi juga mampu membedakan secara tepat antara kategori risiko kredit baik (*GOOD*) dan risiko kredit buruk (*BAD*). Oleh karena itu, evaluasi model perlu dilakukan menggunakan beberapa ukuran performa klasifikasi @kuhn2013applied.
+
+### Confusion Matrix
+
+Confusion matrix adalah tabel yang merangkum hasil prediksi model klasifikasi ke dalam kategori True Positive (TP), True Negative (TN), False Positive (FP) dan False Negative (FN) @fawcett2006introduction. *Confusion matrix* digunakan untuk membandingkan hasil prediksi model dengan kategori aktual.
+
+```{r}
+table(Predicted = pred_class, Actual = credit$Credit_risk)
+```
+
+Dari tabel ini diperoleh:
+
+- **True Positive (TP)** : kredit buruk yang diprediksi buruk,
+
+- **True Negative (TN)** : kredit baik yang diprediksi baik,
+
+- **False Positive (FP)** : kredit baik tetapi diprediksi buruk,
+
+- **False Negative (FN)** : kredit buruk tetapi diprediksi baik.
+
+Berbagai metrik evaluasi seperti accuracy, precision, recall (sensitivity), specificity dan F1-score diturunkan langsung dari komponen confusion matrix @powers2011evaluation; @fawcett2006introduction.
+
+### Accuracy
+
+Accuracy menunjukkan proporsi prediksi yang benar terhadap seluruh observasi
+
+$$Accuracy=\frac{TP+TN}{TP+TN+FP+FN}$$
+
+```{r}
+mean(pred_class0 == credit$Credit_risk)
+mean(pred_class  == credit$Credit_risk)
+```
+
+Nilai accuracy yang tinggi menunjukkan model memiliki kemampuan klasifikasi yang baik. Namun, accuracy saja belum cukup terutama jika data tidak seimbang (*imbalanced dataset*).
+
+### Precision
+
+Precision mengukur proporsi prediksi positif yang benar-benar positif
+
+$$Precision = \frac{TP}{TP+FP}$$
+
+Precision dapat diinterpretasikan sebagai berikut: Dari seluruh observasi yang diprediksi positif oleh model, berapa persen yang benar-benar positif.
+
+#### Recall (Sensitivity)
+
+Recall atau Sensitivity mengukur kemampuan model dalam mengidentifikasikan seluruh kasus positif. Dalam kasus German Credit, recall menunjukkan kemampuan model mendeteksi risiko kredit buruk secara benar.
+
+$$Sensitivity=\frac{TP}{TP+FN}$$
+
+Interpretasi: Dari seluruh observasi yang sebenarnya positif, berapa persen yang berhasil dideteksi oleh model.
+
+#### Specificity
+
+Specificity sering juga disebut sebagai True Negative Rate, adalah ukuran yang menunjukkan kemampuan model dalam mengidentifikasi observasi yang benar-benar termasuk dalam kelas negatif. Pada kasus German Credit, spesifikasi digunakan untuk mendeteksi kredit baik secara benar.
+
+$$Specificity=\frac{TN}{TN+FP}$$
+
+Interpretasi: Dari seluruh observasi yang sebenarnya negatif, berapa persen yang berhasil dikenali sebagai negatif oleh model.
+
+### F1-Score
+
+F1-Score merupakan rata-rata harmonik antara precision dan recall.
+
+$$F1-Score = \frac{2 \times Precision \times Recall}{Precision + Recall}$$
+
+atau dapat dituliskan sebagai:
+
+$$F1-Score = \frac{2TP}{2TP+FP+FN}$$
+
+Interpretasi: F1-Score memberikan ukuran keseimbangan antara Precision dan Recall, sehingga sangat berguna pada kasus *imbalanced classification*.
+
+```{r warning = FALSE, message = FALSE}
+#install.packages("caret")
+library(caret)
+
+CM0 <- confusionMatrix(as.factor(pred_class0), credit$Credit_risk )
+CM1 <- confusionMatrix(as.factor(pred_class), credit$Credit_risk )
+```
+
+Pada kasus risiko kredit, sensitivity sering menjadi perhatian utama karena kesalahan dalam mendeteksi kredit buruk dapat menyebabkan kerugian finansial.
+
+### ROC Curve dan AUC
+
+Kurva ROC (*Receiver Operating Characteristic*) digunakan untuk mengevaluasi kemampuan model pada berbagai nilai *cut-off* @fawcett2006introduction.
+
+Kurva ROC menggambarkan hubungan antara:
+
+- *True Positive Rate* (Sensitivity),
+
+- dan *False Positive Rate* (1 − Specificity).
+
+Semakin besar luas area di bawah kurva (*Area Under Curve/AUC*), maka semakin baik kemampuan model dalam membedakan kategori risiko kredit. Ukuran utama pada ROC adalah *Area Under Curve* (AUC) @Sutrisno2017AUC.
+
+```{r}
+roc_obj <- roc(credit$Credit_risk, pred_prob ) 
+plot(roc_obj)
+auc(roc_obj)
+```
+
+Tabel 7.3 memberikan acuan tentang interpretasi nilai AUC yang biasa digunakan.
+
+**Tabel 7.3.** Interpretasi nilai AUC
+
+| Nilai AUC   | Interpretasi                       |
+|-------------|------------------------------------|
+| 0,50        | Tidak lebih baik dari tebakan acak |
+| 0,60 - 0,70 | Kurang baik                        |
+| 0,70 - 0,80 | Cukup baik                         |
+| 0,80 - 0,90 | Baik                               |
+| \> 0,90     | Sangat baik                        |
+
+Semakin besar nilai AUC, maka semakin baik kemampuan model membedakan kategori risiko kredit.
+
+### Memilih Model Prediksi yang Baik: Interpretasi Perbandingan Model
+
+Model prediksi yang baik umumnya memiliki:
+
+- accuracy tinggi,
+
+- sensitivity dan specificity seimbang,
+
+- nilai AUC yang besar,
+
+- serta model yang sederhana dan mudah diinterpretasikan.
+
+Berdasarkan hasil evaluasi (lihat Tabel 7.4), Model1 dan Model2l memiliki tingkat accuracy yang hampir identik, yaitu sekitar 75%. Hal ini menunjukkan bahwa perbedaan cut-off tidak menyebabkan penurunan performa klasifikasi yang signifikan.
+
+Model1 menunjukkan nilai specificity dan balanced accuracy yang lebih tinggi dibandingkan Model2 . Hal ini mengindikasikan bahwa Model1 lebih baik dalam mendeteksi kredit buruk (*BAD*) serta memiliki keseimbangan klasifikasi yang lebih baik antara kategori positif dan negatif. Dalam konteks risiko kredit, kemampuan mendeteksi kredit buruk sangat penting karena berkaitan dengan potensi kerugian finansial akibat kesalahan pemberian kredit. Model2 memiliki sensitivity yang lebih tinggi dan memiliki kemampuan yang lebih baik dalam memprediksi kredit yang baik (GOOD).
+
+**Tabel 7.4** Perbandingan performa model final dengan cut-off 0,5 dan optimal cut-off
+
+| Metode Evaluasi | Model1: Cut-off = 0,5 | Model2: Cut-off - Optimal | Interpretasi |
+|----|----|----|----|
+| Accuracy | 75.2% | 75.1% | Kedua model memiliki tingkat akurasi yang hampir sama dalam melakukan klasifikasi risiko kredit |
+| 95% Confidence Interval | (72.4%, 77.8%) | (68.8%, 78.2%) | Interval kepercayaan kedua model saling beririsan sehingga performanya relatif serupa |
+| Kappa | 0.452 | 0.409 | Model1 dengan cut-off = 0,5 memiliki tingkat kesesuaian klasifikasi sedikit lebih baik |
+| Sensitivity | 0.8671 | 0.9071 | Model2 dengan cut-off optimal lebih baik dalam mendeteksi kredit baik (*GOOD*) |
+| Specificity | 0.4937 | 0.3833 | Model1 lebih baik dalam mendeteksi kredit buruk (*BAD*) |
+| Positive Predictive Value | 0.8281 | 0.8059 | Prediksi kategori *GOOD* pada Model1 sedikit lebih akurat |
+| Negative Predictive Value | 0.5866 | 0.5750 | Kemampuan kedua model dalam memprediksi kategori *BAD* relatif mirip |
+| Balanced Accuracy | 0.6804 | 0.6452 | Model awal memiliki keseimbangan sensitivity dan specificity yang lebih baik |
+
+Pemilihan model juga harus mempertimbangkan konteks aplikasi. Pada analisis risiko kredit, model dengan sensitivity tinggi sering lebih diutamakan karena kegagalan mendeteksi kredit bermasalah dapat menyebabkan kerugian yang besar bagi institusi keuangan.
+
+Dengan demikian, model terbaik bukan hanya model dengan akurasi tertinggi, tetapi model yang mampu memberikan keseimbangan terbaik antara performa klasifikasi dan interpretabilitas model.
+
+Salah satu keterbatasan utama Youden Index adalah bahwa ukuran ini memberikan bobot yang sama terhadap sensitivitas dan spesifisitas, sehingga mengasumsikan bahwa kesalahan klasifikasi *false positive* dan *false negative* memiliki konsekuensi yang sama. Dalam banyak kasus nyata, seperti diagnosis medis atau penilaian risiko kredit, asumsi tersebut sering kali tidak realistis karena biaya atau dampak dari kedua jenis kesalahan dapat berbeda secara signifikan. Akibatnya, titik potong (*cutoff point*) yang memaksimalkan Youden Index belum tentu merupakan pilihan terbaik dari sudut pandang praktis atau ekonomi @smits2010note.
+
+Selain itu, Youden Index tidak mempertimbangkan prevalensi kelas dalam populasi. Oleh karena itu, nilai cutoff yang diperoleh mungkin kurang optimal ketika diterapkan pada data dengan distribusi kelas yang sangat tidak seimbang (*imbalanced data*). Pada kondisi tersebut, ukuran evaluasi lain seperti *Precision-Recall Curve*, *F1-score*, atau pendekatan berbasis biaya (*cost-sensitive analysis*) sering kali lebih informatif dibandingkan Youden Index @fluss2005estimation; @smits2010note.
+
+Selain itu pada kasus data yang tidak seimbang, accuracy sering kali memberikan gambaran yang menyesatkan sehingga precision, recall, F1-score, ROC-AUC lebih direkomendasikan sebagai ukuran performa model @he2009learning; @davis2006relationship.
+
+## Kasus Ketidakseimbangan Kelas (*Imbalanced*) pada Regresi Logistik
+
+Pada kasus klasifikasi biner, salah satu permasalahan yang sering muncul adalah ketidakseimbangan kelas (*Imbalanced Classification)* @chawla2002smote. Kondisi ini terjadi ketika jumlah observasi pada salah satu kategori jauh lebih besar diban
+
+dingkan kategori lainnya. Pada *German Credit Dataset*, jumlah kategori *GOOD* lebih dominan dibandingkan kategori *BAD*, sehingga model cenderung lebih mudah memprediksi kategori mayoritas. Hal tersebut terlihat pada explorasi data awal (EDA), 70% dari dataset *German Credit* merupakan kredit yang baik (GOOD), sisanya merupakan kredit yang buruk (BAD).
+
+Ketidakseimbangan kelas dapat menyebabkan model menghasilkan nilai accuracy yang tinggi tetapi memiliki kemampuan yang rendah dalam mendeteksi kategori minoritas. Dalam kasus risiko kredit, kategori minoritas biasanya merupakan kredit buruk (*BAD*) yang justru menjadi perhatian utama dalam pengambilan keputusan kredit.
+
+Pada dataset yang tidak seimbang, model regresi logistik cenderung:
+
+- lebih sering memprediksi kelas mayoritas,
+
+- menghasilkan sensitivity atau specificity yang tidak seimbang,
+
+- serta memiliki kemampuan yang rendah dalam mendeteksi kelas minoritas.
+
+Sebagai contoh, model dapat memiliki accuracy tinggi karena sebagian besar observasi berasal dari kategori *GOOD*, tetapi gagal mendeteksi kredit buruk secara tepat.
+
+### Cara Mengatasi Imbalanced Data
+
+Beberapa metode yang umum digunakan untuk menangani *imbalanced classification* antara lain @chen2024survey:
+
+- *Oversampling*,
+
+- *Undersampling*,
+
+- Synthetic Minority Over-sampling Technique (SMOTE),
+
+- serta penyesuaian nilai *cut-off* klasifikasi.
+
+Pada bab ini digunakan metode SMOTE karena mampu menghasilkan data sintetis pada kelas minoritas sehingga distribusi data menjadi lebih seimbang tanpa menghilangkan banyak informasi dari kelas mayoritas.
+
+### Penangan Imbalanced Data Menggunakan SMOTE
+
+SMOTE (*Synthetic Minority Over-sampling Technique -* @chawla2002smote) merupakan metode *oversampling* yang membentuk observasi sintetis baru berdasarkan kedekatan antar data pada kelas minoritas. Metode ini membantu meningkatkan kemampuan model dalam mendeteksi kategori minoritas.
+
+```{r warning = FALSE, message = FALSE}
+library(tidymodels)
+library(themis)
+
+# Recipe 
+credit_recipe <- recipe( Credit_risk ~ ., data = credit ) %>% 
+  
+# Ubah factor menjadi dummy variables 
+step_dummy(all_nominal_predictors()) %>% 
+
+# SMOTE 
+step_smote(Credit_risk) 
+
+# Prepare data 
+credit_smote <- prep(credit_recipe) %>% 
+  bake(new_data = NULL) 
+
+# Distribusi setelah SMOTE 
+table(credit_smote$Credit_risk)
+```
+
+### Membangun Model Baru setelah SMOTE
+
+Untuk meningkatkan keseimbangan distribusi kelas pada dataset, dilakukan penanganan *imbalanced data* menggunakan metode *Synthetic Minority Over-sampling Technique* (SMOTE). Selanjutnya, model regresi logistik baru dibangun menggunakan data hasil SMOTE untuk mengevaluasi performa klasifikasi setelah proses *oversampling* dilakukan.
+
+```{r}
+model_smote <- glm(Credit_risk ~ ., data = credit_smote, family = binomial) 
+
+#summary(model_smote)
+```
+
+Setelah model regresi logistik dibangun menggunakan data hasil SMOTE, tahap berikutnya adalah melakukan prediksi klasifikasi dan mengevaluasi performa model menggunakan *confusion matrix*. Evaluasi ini bertujuan untuk mengetahui kemampuan model dalam mengklasifikasikan kategori risiko kredit secara tepat setelah proses *oversampling* dilakukan.
+
+```{r warning = FALSE, message = FALSE}
+pred_prob_smote <- predict(model_smote, 
+                           type = "response") 
+pred_class_smote <- ifelse(pred_prob_smote > 0.5, "BAD", "GOOD") 
+
+pred_class_smote <- factor(pred_class_smote, 
+  levels = levels(credit_smote$Credit_risk)
+  )
+
+library(caret) 
+confusionMatrix(as.factor(pred_class_smote), credit_smote$Credit_risk)
+```
+
+Performa model dengan data SMOTE selanjutnya dievaluasi menggunakan kurva ROC (*Receiver Operating Characteristic*) dan nilai AUC (*Area Under Curve*).
+
+```{r}
+roc_smote <- roc(credit_smote$Credit_risk, pred_prob_smote) 
+plot(roc_smote, col = "blue", lwd = 3, 
+     main = "ROC - Curve _ Log Reg dengan SMOTE")
+auc(roc_smote)
+```
+
+Terlihat bahwa AUC pada model ini jauh lebih baik, yaitu 0,8416.
+
+## Kesimpulan
+
+Pada bab ini telah dibahas penerapan regresi logistik untuk menganalisis risiko kredit menggunakan *German Credit Dataset*. Hasil analisis menunjukkan bahwa variabel seperti durasi kredit, status rekening, tabungan, lama bekerja, dan tujuan kredit memiliki pengaruh signifikan terhadap risiko kredit. Model final menghasilkan performa klasifikasi yang hampir sama dengan model awal meskipun menggunakan variabel yang lebih sedikit sehingga lebih sederhana dan mudah diinterpretasikan. Selain itu, penanganan *imbalanced data* menggunakan metode SMOTE membantu meningkatkan kemampuan model dalam mendeteksi kategori risiko kredit buruk. Secara keseluruhan, regresi logistik merupakan metode yang efektif dan interpretatif untuk mendukung analisis serta pengambilan keputusan risiko kredit.

@@ -1,0 +1,497 @@
+---
+title: "Exam: A Multiple Mixed Effects Model"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Pada pembahasan sebelumnya, analisis multilevel dilakukan dengan menggunakan satu prediktor utama, yaitu kemampuan awal siswa (standLRT). Hasil analisis menunjukkan bahwa variabel tersebut memiliki pengaruh yang signifikan terhadap nilai ujian siswa, baik pada *random intercept model* maupun *random slope model*. Selain itu, analisis juga memperlihatkan bahwa sekolah tetap memberikan kontribusi terhadap performa akademik siswa meskipun kemampuan individu telah diperhitungkan.
+
+Namun demikian, performa akademik dalam dunia nyata tidak hanya dipengaruhi oleh satu faktor saja. Proses pembelajaran merupakan fenomena yang kompleks, di mana berbagai karakteristik individu maupun konteks lingkungan dapat saling berinteraksi dalam membentuk hasil belajar siswa. Faktor seperti jenis kelamin, kemampuan verbal, intake sekolah, dan karakteristik institusi pendidikan dapat memberikan kontribusi tambahan yang tidak dapat dijelaskan hanya dengan satu prediktor.
+
+Oleh karena itu, pada bab ini analisis dikembangkan menuju *multiple predictors multilevel model*, yaitu model yang melibatkan beberapa variabel prediktor secara simultan dalam struktur data bertingkat. Pendekatan ini memungkinkan evaluasi pengaruh masing-masing variabel setelah dikontrol oleh variabel lainnya, sehingga menghasilkan pemahaman yang lebih komprehensif mengenai faktor-faktor yang memengaruhi performa akademik siswa.
+
+Selain meningkatkan kemampuan model dalam menjelaskan variasi data, penggunaan multiple predictors juga memberikan gambaran yang lebih realistis terhadap fenomena pendidikan. Dengan demikian, analisis tidak lagi hanya berfokus pada satu dimensi kemampuan siswa, tetapi mulai melihat bagaimana berbagai faktor bekerja secara bersama-sama dalam konteks sekolah yang berbeda.
+
+## Tujuan Analisis
+
+Bab ini bertujuan untuk membangun model multilevel yang mampu menjelaskan variasi nilai ujian siswa dengan mempertimbangkan faktor individu siswa dan faktor sekolah secara simultan @gelman2007data. Analisis difokuskan pada pengaruh berbagai faktor individu, seperti kemampuan awal siswa dan jenis kelamin, serta karakteristik sekolah terhadap performa akademik siswa. Selain itu, analisis dilakukan untuk mengevaluasi apakah terdapat perbedaan pengaruh kemampuan awal siswa terhadap nilai ujian antar sekolah melalui pendekatan *random intercept*, *random slope*, dan interaksi *cross-level @bates2015fitting*. Melalui pendekatan ini, diharapkan diperoleh model multilevel yang lebih realistis dan mampu menggambarkan heterogenitas serta struktur data pendidikan bertingkat secara lebih akurat.
+
+## Model Random Intercept dengan Multiple Predictors
+
+Pada *multiple predictors random intercept model*, nilai ujian siswa dimodelkan sebagai fungsi dari beberapa variabel prediktor individu dengan tetap mempertahankan variasi antar sekolah melalui random intercept. Model ini mengasumsikan bahwa setiap sekolah memiliki baseline performa yang berbeda, tetapi pengaruh masing-masing prediktor bersifat sama pada seluruh sekolah.
+
+Secara umum, model dapat dituliskan sebagai berikut @pinheiro2006mixed:
+
+$$y_{ij} = \beta_0+\beta_1 x_{1ij}+\beta_2x_{2ij}+...+\beta_px_{pij}+u_{0j}+e_{ij}$$
+
+dimana
+
+$y_{ij}$ : nilai ujian siswa ke-$i$ pada sekolah ke- $j$
+
+$\beta_0$ : intercept rata-rata global
+
+$\beta_1, \beta_2, ... , \beta_p$: koefisien fixed effect untuk masing-masing prediktor
+
+$x_{1ij},x_{2ij}, ..., x_{pij}$ : kumpulan prediktor
+
+$u_{0j}$ : random intercept sekolah
+
+$e_{ij}$ : residual individu
+
+Pada model ini, random intercept $u_{0j}$ digunakan untuk menangkap variasi baseline antar sekolah yang tidak dapat dijelaskan oleh variabel prediktor dalam model. Dengan demikian, setiap sekolah diperbolehkan memiliki rata-rata performa yang berbeda meskipun pengaruh masing-masing prediktor diasumsikan tetap sama.
+
+Pada model ini:
+
+stndLRT, sex, schgend, intake and vr digunakan sebagai fixed effect, sedangkan (1\|school) menunjukkan bahwa setiap sekolah memiliki random intercept yang berbeda.
+
+Penggunaan multiple predictors random intercept model bertujuan untuk:
+
+- mengevaluasi pengaruh simultan berbagai prediktor terhadap nilai ujian siswa,
+
+- mengetahui apakah efek sekolah tetap muncul setelah seluruh prediktor diperhitungkan
+
+- mengurangi unexplained variance pada level individu maupun sekolah
+
+- memberikan representasi yang lebih realistis terhadap proses pembelajaran dalam struktur data bertingkat.
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+library(mlmRev)
+data(Exam)
+
+model_full <- lmer(
+  normexam ~ standLRT + sex + schgend + intake +
+    vr + (1 | school),
+  data = Exam
+)
+summary(model_full)
+```
+
+Model yang diestimasi adalah
+
+$$normexam \sim standLRT +sex + schgend + intake + vr + (1|school)$$
+
+Model ini menganalisis pengaruh beberapa prediktor terhadap nilai ujian siswa (normexam) dengan tetap mempertahankan perbedaan baseline antar sekolah melalui random intercept.
+
+Pada model ini didapat nilai REML = 9137,3. Nilai REML ini lebih kecil bila dibandingkan dengan model sebelumnya (REML = 9327,6). Hal ini menunjukkan bahwa model multiple predictors memberikan fit yang lebih baik terhadap data.
+
+Pada **random effect** diperoleh nilai variansi antar sekolah = 0,07309 sedangkan nilai residual variance = 0,53331. Hal ini menunjukkan bahwa variasi antar sekolah semakin menurun bila dibandingkan dengan model-model sebelumnya (variansi antar sekolah = 0,09212) setelah beberapa prediktor dimasukkan ke dalam model. Selain itu, sebagian perbedaan antar sekolah berhasil dijelaskan oleh variabel prediktor, tetapi efek sekolah masih tetap ada.
+
+ICC pada model ini adalah
+
+$$ICC = \frac{0,07309}{0,07309+0,53331} \approx 0,121$$
+
+Sekitar 12,1% variasi nilai ujian masih dijelaskan oleh perbedaan antar sekolah. Bila dibandingkan dengan model sebelumnya, nilai ICC terus menurun. Hal ini menunjukkan bahwa model semakin mampu menjelaskan variasi data.
+
+| Fixed Effects | Estimate | Interpretasi |
+|----|----|----|
+| standLRT | 0.37568\* | Kemampuan awal siswa memiliki pengaruh positif. Semakin tinggi kemampuan awal siswa maka semakin tinggi nilai ujian. |
+| sexM | -0.15746\* | Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan. |
+| schgendboys | 0.18961 | Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian |
+| schgendgirls | 0.13889 | Pengaruh tidak signifikasn |
+| intakemd 50% | -0.41470\* | Variabel intake memiliki pengaruh negatif terhadap nilai ujian. |
+| intakeept25% | -0.75599\* | Semakin rendah kategori intake maka performa akademik siswa cenderung turun |
+| vrmid50% | 0.08909 | Kelompok dengan kemampuan verbal tertinggi memiliki nilai ujian yang lebih tinggi dibanding kelompok referensi. |
+| vrtop25% | 0.25866 | Tidak signifikan |
+
+\*Signifikan $\alpha = 0,05$; bila $|t| > 1.96$
+
+Hasil *Correlation of Fixed Effects* menunjukkan adanya hubungan antar beberapa estimasi parameter dalam model, terutama pada variabel yang memiliki karakteristik atau informasi yang saling berkaitan. Beberapa pasangan variabel menunjukkan korelasi moderat hingga cukup tinggi, seperti antara standLRT dan kategori intake, yang mengindikasikan bahwa kemampuan awal siswa memiliki keterkaitan dengan karakteristik intake sekolah dalam menjelaskan variasi nilai ujian. Selain itu, korelasi yang relatif tinggi antar kategori variabel kemampuan verbal (vr) juga menunjukkan adanya hubungan dalam proses estimasi parameter. Meskipun demikian, nilai korelasi yang diperoleh masih berada pada tingkat yang dapat diterima dan belum menunjukkan indikasi multikolinearitas yang ekstrem, sehingga estimasi fixed effect dalam model masih dapat diinterpretasikan secara stabil.
+
+Secara umum hasil multiple predictors random intercept model menunjukkan bahwa kemampuan awal siswa (standLRT) tetap menjadi prediktor paling kuat terhadap nilai ujian. Selain itu, beberapa variabel lain seperti jenis kelamin siswa, intake sekolah, dan kemampuan verbal juga memberikan pengaruh terhadap performa akademik. Variansi antar sekolah mengalami penurunan dibanding model sebelumnya, yang menunjukkan bahwa sebagian perbedaan antar sekolah dapat dijelaskan oleh kombinasi karakteristik siswa dan sekolah yang dimasukkan ke dalam model. Meskipun demikian, efek sekolah tetap muncul, sehingga mengindikasikan bahwa konteks sekolah masih memiliki kontribusi terhadap hasil belajar siswa.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+# pilih beberapa sekolah
+sample_school <- unique(Exam$school)[1:6]
+
+plot_data <- subset(
+  Exam,
+  school %in% sample_school
+)
+
+ggplot(plot_data,
+       aes(x = standLRT,
+           y = normexam,
+           color = school)) +
+
+  geom_point(alpha = 0.3) +
+
+  geom_smooth(method = "lm",
+              se = FALSE,
+              linewidth = 1.2) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Random Intercept Model pada Beberapa Sekolah",
+    x = "Kemampuan Awal Siswa (standLRT)",
+    y = "Nilai Ujian (normexam)"
+  )
+```
+
+Grafik menunjukkan bahwa setiap sekolah memiliki garis regresi dengan kemiringan yang relatif sejajar, tetapi berada pada posisi intercept yang berbeda. Hal ini mengindikasikan bahwa setiap sekolah memiliki baseline performa akademik yang berbeda, sementara pengaruh kemampuan awal siswa terhadap nilai ujian diasumsikan sama pada seluruh sekolah. Sekolah dengan garis yang berada lebih tinggi menunjukkan rata-rata performa akademik yang lebih baik dibanding sekolah lainnya.
+
+## Model Random Slope dengan Multiple Predictors
+
+Pada model sebelumnya, setiap sekolah diperbolehkan memiliki baseline performa yang berbeda melalui random intercept, tetapi pengaruh masing-masing prediktor masih diasumsikan sama pada seluruh sekolah. Dalam praktiknya, pengaruh variabel seperti kemampuan awal siswa dapat berbeda antar sekolah akibat variasi kualitas pengajaran dan lingkungan belajar. Oleh karena itu, digunakan *multiple predictors random slope model* untuk memungkinkan slope beberapa prediktor berubah pada setiap sekolah, sehingga model dapat menangkap heterogenitas hubungan antara faktor individu dan performa akademik secara lebih realistis.
+
+```{r}
+model_full_rs <- lmer(
+  normexam ~ standLRT + sex + schgend +
+    intake + vr + (standLRT | school),
+  data = Exam
+)
+summary(model_full_rs)
+```
+
+Model yang diestimasi
+
+$$normexam \sim standLRT +sex + schgend + intake + vr + (standLRT|school)$$
+
+Model ini mengembangkan model sebelumnya dengan menambahkan *random slope* pada variabel standLRT, sehingga pengaruh kemampuan awal siswa diperbolehkan berbeda pada setiap sekolah.
+
+Nilai REML (=9095,2) lebih kecil dibanding *multiple predictors random intercept model* sebelumnya (9137,3), yang menunjukkan bahwa penambahan random slope memberikan peningkatan kualitas model.
+
+Variansi intercept sekolah = 0,07362. Setelah seluruh prediktor dimasukkan, masih terdapat perbedaan baseline performa antar sekolah.
+
+Variansi slope standLRT = 0,01555. Hal ini menunjukkan pengaruh kemampuan awal siswa terhadap nilai ujian berbeda antar sekolah. Ada sekolah yang sangat responsif terhadap kemampuan siswa, ada sekolah yang pengaruh standLRT-nya lebih lemah.
+
+Korelasi intercept-slope = 0,42. Hal ini berarti sekolah dengan rata-rata performa lebih tinggi cenderung juga memiliki pengaruh standLRT yang lebih kuat.
+
+Residual variance = 0,52061. Variansi residual kembali menurun dibandingkan model sebelumnya. Hal ini menunjukkan bahwa random slope membantu menjelaskan variasi data dengan lebih baik.
+
+Dengan kata lain: Sekolah yang lebih baik tidak hanya memiliki rata-rata nilai lebih tinggi, tetapi juga lebih efektif dalam mengoptimalkan kemampuan siswa.
+
+| Fixed Effects | Estimate | Interpretasi |
+|----|----|----|
+| standLRT | 0.37922\* | Kemampuan awal siswa tetap menjadi prediktor paling kuat dan signifikan terhadap nilai ujian. |
+| sexM | -0.15835\* | Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan. |
+| schgendboys | 0.18812 | Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian |
+| schgendgirls | 0.15740 | Berada di sekitar batas signifikansi |
+| intakemd 50% | -0.40932\* | Variabel intake tetap menunjukkan pengaruh negatif terhadap nilai ujian. |
+| intakeept25% | -0.76577\* | Semakin rendah kategori intake maka performa akademik siswa cenderung turun |
+| vrmid50% | 0.07005 | Pengaruh kemampuan verbal tertinggi relatif lemah setelah seluruh prediktor dan random slope dimasukkan |
+| vrtop25% | 0.17476 | Tidak signifikan |
+
+\*Signifikan $\alpha = 0,05$; bila $|t| > 1.96$
+
+Hasil multiple predictors random slope model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian berbeda pada setiap sekolah. Variansi slope yang diperoleh mengindikasikan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan performa rata-rata lebih tinggi cenderung juga memiliki pengaruh kemampuan siswa yang lebih kuat. Dibanding model sebelumnya, penambahan random slope menghasilkan penurunan nilai REML dan residual variance, yang menunjukkan bahwa model memberikan representasi yang lebih baik terhadap struktur data pendidikan yang kompleks.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+library(dplyr)
+
+# pilih beberapa sekolah
+sample_school <- unique(Exam$school)[1:6]
+
+plot_data <- subset(
+  Exam,
+  school %in% sample_school
+)
+
+# fitted values
+plot_data$fitted <- predict(
+  model_full_rs,
+  newdata = plot_data
+)
+
+# urutkan data
+plot_data <- plot_data %>%
+  arrange(school, standLRT)
+
+ggplot(plot_data,
+       aes(x = standLRT,
+           color = school)) +
+
+  geom_point(aes(y = normexam),
+             alpha = 0.3) +
+
+  geom_smooth(aes(y = fitted),
+            linewidth = 1) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Random Slope Model pada Beberapa Sekolah",
+    x = "Kemampuan Awal Siswa (standLRT)",
+    y = "Nilai Ujian (normexam)"
+  )
+```
+
+Grafik menunjukkan bahwa garis regresi antar sekolah memiliki kemiringan yang berbeda. Hal ini mengindikasikan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Beberapa sekolah memiliki slope yang lebih curam, yang menunjukkan bahwa peningkatan kemampuan awal siswa diikuti oleh peningkatan nilai ujian yang lebih besar. Sebaliknya, sekolah dengan slope yang lebih landai menunjukkan hubungan yang lebih lemah antara kemampuan awal siswa dan performa akademik. Temuan ini menunjukkan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa.
+
+## Interaksi Cross-Level
+
+Pada pembahasan sebelumnya, analisis multilevel menunjukkan bahwa performa akademik siswa dipengaruhi oleh faktor individu maupun konteks sekolah secara simultan. Model random slope juga memperlihatkan bahwa pengaruh kemampuan awal siswa standLRT terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Temuan ini mengindikasikan adanya heterogenitas hubungan antar variabel pada level yang berbeda.
+
+Namun demikian, perbedaan pengaruh tersebut belum sepenuhnya menjelaskan faktor apa yang menyebabkan hubungan antar variabel berubah pada setiap sekolah. Dalam banyak kasus pendidikan, pengaruh variabel individu dapat dipengaruhi oleh karakteristik sekolah tempat siswa belajar. Dengan kata lain, hubungan pada level individu dapat berubah tergantung pada kondisi level kelompok.
+
+Untuk menangkap fenomena tersebut, digunakan *cross-level interaction model @aguinis2013best* yaitu model multilevel yang menggabungkan interaksi antara variabel level individu dan variabel level kelompok. Melalui pendekatan ini, analisis tidak hanya mengevaluasi pengaruh langsung masing-masing variabel, tetapi juga bagaimana konteks sekolah memoderasi hubungan antara karakteristik siswa dan performa akademik.
+
+Pendekatan ini memberikan pemahaman yang lebih mendalam mengenai dinamika pendidikan karena mampu menjelaskan mengapa pengaruh suatu variabel individu dapat berbeda pada sekolah yang berbeda. Dengan demikian, model cross-level interaction menjadi salah satu pengembangan penting dalam multilevel modeling untuk memahami fenomena sosial dan pendidikan yang kompleks.
+
+## Formulasi Cross-Level Interaction Model
+
+Pada *cross-level interaction model @tate1985cross*, hubungan antara variabel individu dan nilai ujian diperbolehkan berubah tergantung pada karakteristik sekolah. Dengan demikian, model tidak hanya mengevaluasi pengaruh langsung masing-masing variabel, tetapi juga pengaruh moderasi antar level.
+
+Sebagai contoh, pada chapter ini akan dianalisis apakah pengaruh kemampuan awal siswa standLRT terhadap nilai ujian berubah berdasarkan karakteristik intake sekolah.
+
+Bentuk Model:
+
+$$y_{ij} = \beta_0 + \beta_1 standLRT_{ij} + \beta_2 intake_j + \beta_3 (stnadLRT_{ij} \times intake_j)+ u_{oj} + e_{ij}$$
+
+```{r}
+model_cross <- lmer(
+  normexam ~ standLRT * intake +
+    sex + schgend + vr +
+    (1 | school),
+  data = Exam
+)
+summary(model_cross)
+```
+
+Nilai REML(=9139,8), model memberikan fit yang cukup baik dan menunjukkan peningkatan dibandingkan model yang lebih sederhana. Penambahan interaksi antar level membantu menangkap hubungan yang lebih kompleks dalam data. Namun demikian model ini tidak lebih baik dari model multiple predictors random slope.
+
+Random Effect. Variance antar sekolah = 0,07249 dan residual variance = 0,53276. Variasi antar sekolah masih tetap muncul setelah seluruh prediktor dan interaksi dimasukkan ke dalam model. Hal ini menunjukkan bahwa konteks sekolah tetap memiliki kontribusi terhadap performa akademik siswa.
+
+| Fixed Effects | Estimate | Interpretasi |
+|----|----|----|
+| standLRT | 0.43795\* | Kemampuan awal siswa memiliki pengaruh positif. Semakin tinggi kemampuan awal siswa maka semakin tinggi nilai ujian. |
+| sexM | -0.16220\* | Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan. |
+| schgendboys | 0.18943 | Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian |
+| schgendgirls | 0.13485 | Pengaruh tidak signifikasn |
+| intakemd 50% | -0.36732\* | Karakteristik intake sekolah memberikan pengaruh signifikan terhadap nilai ujian siswa |
+| intakeept25% | -0.81996\* | Semakin rendah kategori intake maka performa akademik siswa cenderung turun |
+| vrmid50% | 0.09261 | Kelompok dengan kemampuan verbal tertinggi memiliki nilai ujian yang lebih tinggi dibanding kelompok referensi. |
+| vrtop25% | 0.26235 | Tidak signifikan |
+| standLRT:intakemid50% | -0.05670 | Pengaruh kemampuan awal siswa pada sekolah dengan intake menengah tidak berbeda secara signifikan dibandingkan dengan kelompok referensi |
+| standLRT:intaketop25% | -0.13436\* | Hubungan antara kemampuan awal siswa dan nilai ujian menjadi lebih lemah secara signifikan (koefisien bernilai negatif) pada sekolah dengan intake tertinggi dibanding kelompok referensi. |
+
+Hasil cross-level interaction model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian dipengaruhi oleh karakteristik intake sekolah. Interaksi antara standLRT dan kategori intake tertinggi menunjukkan hasil yang signifikan, yang mengindikasikan bahwa hubungan antara kemampuan awal siswa dan performa akademik berubah pada sekolah dengan intake tinggi. Koefisien interaksi yang negatif menunjukkan bahwa pengaruh kemampuan awal siswa cenderung lebih lemah pada sekolah dengan intake tertinggi. Temuan ini mengindikasikan bahwa konteks sekolah berperan dalam memoderasi hubungan antara kemampuan individu dan hasil belajar siswa, sehingga performa akademik tidak hanya ditentukan oleh karakteristik individu, tetapi juga oleh lingkungan pendidikan tempat siswa belajar.
+
+```{r warning = FALSE, message = FALSE}
+library(dplyr)
+
+plot_data <- Exam
+
+plot_data$fitted <- predict(
+  model_cross,
+  newdata = plot_data
+)
+
+plot_data <- plot_data %>%
+  arrange(intake, standLRT)
+
+ggplot(plot_data,
+       aes(x = standLRT,
+           y = fitted,
+           color = intake)) +
+
+  geom_line(linewidth = 1.2) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Fitted Cross-Level Interaction Model",
+    x = "standLRT",
+    y = "Predicted normexam",
+    color = "Intake"
+  )
+```
+
+Grafik fitted model memperlihatkan bahwa slope hubungan antara kemampuan awal siswa dan nilai ujian berubah pada setiap kategori intake sekolah. Perbedaan kemiringan garis menunjukkan bahwa pengaruh kemampuan awal siswa tidak bersifat seragam pada seluruh sekolah, tetapi dipengaruhi oleh karakteristik intake sekolah. Visualisasi ini mendukung hasil estimasi model yang menunjukkan adanya moderasi antar level dalam proses pembelajaran.
+
+## Perbandingan Model
+
+Setelah beberapa model multilevel dikembangkan secara bertahap, langkah berikutnya adalah melakukan *model comparison* untuk mengevaluasi peningkatan kualitas model yang diperoleh dari setiap pengembangan analisis. Perbandingan model dilakukan untuk melihat sejauh mana penambahan prediktor maupun random slope mampu meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa.
+
+Selain itu, *model comparison* juga membantu menentukan model yang paling representatif dalam menggambarkan struktur data bertingkat pada penelitian ini. Evaluasi dilakukan berdasarkan perubahan nilai REML, variansi random effect, residual variance, serta nilai ICC pada setiap model.
+
+| Model | REML | School Variance | Residual Variance | Slope Variance | ICC |
+|----|----|----|----|----|----|
+| Empty Model | 11014.7 | 0.1716 | 0.8478 | \- | 0.168 |
+| Single Predictor Random Intercept | 9368.8 | 0.0938 | 0.5659 | \- | 0.142 |
+| Single Predictor Random Slope | 9327.6 | 0.0921 | 0.5536 | 0.0150 | 0.143 |
+| Multiple Predictors Random Intercept | 9137.3 | 0.0731 | 0.5333 | \- | 0.121 |
+| Multiple Predictors Random Slope | 9095.2 | 0.0736 | 0.5206 | 0.0156 | 0.124 |
+| Cross-Level Interaction Model | 9139.8 | 0.0725 | 0.5328 | \- | 0.1197 |
+
+Hasil perbandingan menunjukkan bahwa *multiple predictors random slope model* masih memberikan performa terbaik berdasarkan nilai REML dan residual variance yang paling rendah. Hal ini menunjukkan bahwa heterogenitas pengaruh kemampuan awal siswa antar sekolah lebih kuat dijelaskan melalui random slope dibandingkan melalui interaksi antar level saja.
+
+Meskipun demikian, model cross-level interaction tetap memberikan insight substantif yang penting. Interaksi antara standLRT dan intake menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian dipengaruhi oleh karakteristik sekolah. Dengan demikian, model ini memberikan pemahaman yang lebih mendalam mengenai bagaimana konteks sekolah memoderasi hubungan antara faktor individu dan performa akademik.
+
+Selain itu, variansi antar sekolah pada model cross-level interaction sedikit menurun dibanding model random intercept, yang menunjukkan bahwa sebagian variasi antar sekolah dapat dijelaskan melalui mekanisme moderasi antar level. Namun karena penurunan tersebut relatif kecil, dapat disimpulkan bahwa heterogenitas antar sekolah masih cukup kompleks dan tidak sepenuhnya dijelaskan oleh interaksi yang dimasukkan ke dalam model.
+
+Selain itu nilai ICC mengalami penurunan secara bertahap dari 16.8% pada *empty model* menjadi sekitar 12% pada model yang lebih kompleks. Penurunan ini menunjukkan bahwa penambahan prediktor dan pengembangan struktur model berhasil menjelaskan sebagian variasi antar sekolah yang sebelumnya belum terjelaskan. Meskipun demikian, nilai ICC tetap berada di atas nol pada seluruh model, yang mengindikasikan bahwa konteks sekolah masih memiliki kontribusi terhadap performa akademik siswa meskipun berbagai faktor individu dan interaksi antar level telah dimasukkan ke dalam analisis.
+
+Secara keseluruhan, model comparison menunjukkan bahwa: Random slope model lebih unggul dalam goodness-of-fit, sedangkan cross-level interaction model lebih unggul dalam interpretasi substantif dan pemahaman kontekstual.
+
+Dengan demikian, kedua pendekatan memberikan perspektif yang saling melengkapi dalam memahami dinamika performa akademik siswa pada struktur data bertingkat.
+
+## Perbandingan visual antar Model
+
+Selain melalui tabel numerik, perbandingan antar model multilevel juga dapat dilakukan menggunakan visualisasi. Pendekatan visual membantu memperlihatkan perubahan kualitas model secara lebih intuitif, terutama dalam melihat penurunan variansi, perubahan ICC, dan peningkatan goodness-of-fit pada setiap tahap pengembangan model.
+
+Pada bagian ini, visualisasi digunakan untuk membandingkan performa seluruh model yang telah dibangun, mulai dari *empty model* hingga *multiple predictors random slope model*.
+
+### Perbandingan REML antar Model
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+model_comp <- data.frame(
+  Model = c(
+    "Empty",
+    "Single RI",
+    "Single RS",
+    "Multiple RI",
+    "Multiple RS",
+    "Cross-Level"
+  ),
+  REML = c(
+    11014.7,
+    9368.8,
+    9327.6,
+    9137.3,
+    9095.2,
+    9139.8
+  )
+)
+
+ggplot(model_comp,
+       aes(x = Model,
+           y = REML,
+           group = 1)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(size = 3, color = "tomato") +
+  theme_minimal() +
+  labs(
+    title = "Perbandingan REML Antar Model",
+    x = "Model",
+    y = "REML"
+  )
+```
+
+Visualisasi menunjukkan bahwa nilai REML terus menurun pada setiap pengembangan model. Penurunan ini mengindikasikan bahwa penambahan prediktor dan random slope secara bertahap meningkatkan kemampuan model dalam merepresentasikan struktur data. Model terbaik diperoleh pada *multiple predictors random slope model* karena memiliki nilai REML paling rendah.
+
+### Perbandingan Dekomposisi Varians
+
+```{r}
+variance_df <- data.frame(
+  Model = rep(c(
+    "Empty",
+    "Single RI",
+    "Single RS",
+    "Multiple RI",
+    "Multiple RS",
+    "Cross-Level"
+  ), each = 2),
+
+  Component = rep(c(
+    "School Variance",
+    "Residual Variance"
+  ), 6),
+
+  Variance = c(
+    0.1716, 0.8478,
+    0.0938, 0.5659,
+    0.0921, 0.5536,
+    0.0731, 0.5333,
+    0.0736, 0.5206,
+    0.0725, 0.5328
+  )
+)
+
+ggplot(variance_df,
+       aes(x = Model,
+           y = Variance,
+           fill = Component)) +
+  geom_bar(stat = "identity",
+           position = "dodge") +
+  scale_fill_manual(values = c(
+    "steelblue",
+    "tomato"
+  )) +
+  theme_minimal() +
+  labs(
+    title = "Variance Decomposition Antar Model",
+    x = "Model",
+    y = "Variance"
+  )
+```
+
+Grafik menunjukkan bahwa variansi antar sekolah maupun residual variance mengalami penurunan pada setiap pengembangan model. Penurunan terbesar terjadi setelah penambahan multiple predictors, yang menunjukkan bahwa kombinasi variabel individu dan sekolah mampu menjelaskan sebagian besar variasi performa akademik siswa.
+
+### Perbandingan ICC antar Model
+
+```{r warning = FALSE, message = FALSE}
+icc_df <- data.frame(
+  Model = c(
+    "Empty",
+    "Single RI",
+    "Single RS",
+    "Multiple RI",
+    "Multiple RS",
+    "Cross-Level"
+  ),
+  ICC = c(
+    0.168,
+    0.142,
+    0.143,
+    0.121,
+    0.124,
+    0.1197
+  )
+)
+
+ggplot(icc_df,
+       aes(x = Model,
+           y = ICC,
+           group = 1)) +
+  geom_line(color = "darkgreen", linewidth = 1) +
+  geom_point(size = 3, color = "orange") +
+  theme_minimal() +
+  labs(
+    title = "Perbandingan ICC Antar Model",
+    x = "Model",
+    y = "ICC"
+  )
+```
+
+Nilai ICC menunjukkan tren penurunan dari *empty model* menuju model yang lebih kompleks. Hal ini mengindikasikan bahwa penambahan prediktor berhasil menjelaskan sebagian variasi antar sekolah. Namun demikian, nilai ICC tetap berada di atas nol pada seluruh model, yang menunjukkan bahwa efek sekolah masih tetap relevan dalam menjelaskan performa akademik siswa.
+
+Secara keseluruhan, visualisasi perbandingan model menunjukkan bahwa setiap pengembangan model memberikan peningkatan kualitas estimasi. Penambahan multiple predictors berhasil mengurangi unexplained variance secara signifikan, sedangkan random slope membantu menangkap heterogenitas pengaruh kemampuan awal siswa antar sekolah. Dengan demikian, *multiple predictors random slope model* memberikan representasi paling realistis terhadap struktur data pendidikan pada penelitian ini.
+
+## Diskusi
+
+Hasil analisis multilevel menunjukkan bahwa performa akademik siswa dipengaruhi oleh faktor individu maupun konteks sekolah secara simultan. Pada *empty model*, diperoleh nilai ICC sebesar 16.8%, yang menunjukkan bahwa sebagian variasi nilai ujian berasal dari perbedaan antar sekolah. Temuan ini menegaskan bahwa struktur hierarkis pada data pendidikan tidak dapat diabaikan dan penggunaan multilevel modeling menjadi lebih tepat dibandingkan regresi linear konvensional.
+
+Pengembangan model menggunakan single predictor menunjukkan bahwa kemampuan awal siswa (`standLRT`) merupakan faktor yang sangat berpengaruh terhadap nilai ujian. Penurunan variansi antar sekolah setelah variabel ini dimasukkan mengindikasikan bahwa sebagian perbedaan performa sekolah dipengaruhi oleh komposisi kemampuan siswa yang berbeda pada masing-masing sekolah. Temuan ini menunjukkan adanya *compositional effect*, di mana sekolah dengan performa tinggi cenderung memiliki siswa dengan kemampuan awal yang lebih baik.
+
+Pada tahap multiple predictors, hasil analisis menunjukkan bahwa performa akademik siswa tidak hanya dipengaruhi oleh kemampuan awal, tetapi juga oleh faktor lain seperti jenis kelamin siswa, intake sekolah, dan kemampuan verbal. Variabel intake memberikan pengaruh yang cukup kuat terhadap nilai ujian, yang menunjukkan bahwa karakteristik akademik sekolah masih memiliki kontribusi penting dalam membentuk hasil belajar siswa. Sementara itu, beberapa variabel lain menunjukkan pengaruh yang relatif lebih lemah setelah seluruh prediktor dimasukkan secara simultan ke dalam model.
+
+Penambahan random slope pada variabel `standLRT` memberikan insight yang lebih mendalam mengenai heterogenitas antar sekolah. Variansi slope yang diperoleh menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan rata-rata performa lebih tinggi cenderung juga lebih efektif dalam meningkatkan hasil belajar siswa. Temuan ini menunjukkan bahwa sekolah tidak hanya berbeda dalam baseline performa akademik, tetapi juga berbeda dalam efektivitas proses pembelajaran.
+
+Analisis cross-level interaction kemudian memperlihatkan bahwa hubungan antara kemampuan awal siswa dan nilai ujian dipengaruhi oleh karakteristik intake sekolah. Interaksi yang signifikan menunjukkan bahwa konteks sekolah dapat memperkuat atau memperlemah pengaruh kemampuan individu terhadap performa akademik. Pada sekolah dengan intake tinggi, pengaruh kemampuan awal siswa terhadap nilai ujian cenderung lebih lemah dibanding sekolah lainnya, yang mengindikasikan bahwa lingkungan akademik sekolah dapat membantu mengurangi ketergantungan performa siswa terhadap kemampuan awal mereka.
+
+Perbandingan antar model menunjukkan bahwa setiap pengembangan model menghasilkan penurunan nilai REML, school variance, residual variance, dan ICC. Penurunan ICC dari 16.8% pada *empty model* menjadi sekitar 12% pada model yang lebih kompleks menunjukkan bahwa penambahan prediktor dan pengembangan struktur model berhasil menjelaskan sebagian variasi antar sekolah yang sebelumnya belum terjelaskan. Namun demikian, nilai ICC yang tetap berada di atas nol menunjukkan bahwa konteks sekolah masih memiliki kontribusi terhadap performa akademik siswa meskipun berbagai faktor individu dan interaksi antar level telah dimasukkan ke dalam analisis.
+
+Secara keseluruhan, hasil penelitian menunjukkan bahwa performa akademik siswa merupakan hasil interaksi yang kompleks antara kemampuan individu dan lingkungan sekolah. Oleh karena itu, evaluasi pendidikan tidak cukup hanya berfokus pada karakteristik siswa, tetapi juga perlu mempertimbangkan efektivitas sekolah dalam mendukung perkembangan akademik siswanya. Dengan demikian, multilevel modeling memberikan pendekatan yang lebih komprehensif dan realistis dalam memahami fenomena pendidikan yang memiliki struktur data bertingkat dan kontekstual.
+
+## Kesimpulan
+
+Bab ini membahas pengembangan multilevel modeling secara bertahap menggunakan dataset *Exam* untuk memahami faktor-faktor yang memengaruhi performa akademik siswa dalam struktur data bertingkat. Hasil analisis menunjukkan bahwa pendekatan multilevel memberikan representasi yang lebih realistis dibandingkan regresi linear konvensional karena mampu mempertimbangkan pengaruh faktor individu dan konteks sekolah secara simultan.
+
+Analisis dimulai dari *empty model*, yang menunjukkan bahwa sebagian variasi nilai ujian berasal dari perbedaan antar sekolah. Nilai ICC sebesar 16.8% mengindikasikan bahwa konteks sekolah memiliki kontribusi yang cukup penting terhadap performa akademik siswa. Pengembangan model menggunakan single predictor menunjukkan bahwa kemampuan awal siswa (standLRT) merupakan faktor yang sangat berpengaruh terhadap nilai ujian dan mampu menjelaskan sebagian variasi antar sekolah.
+
+Pada tahap multiple predictors, hasil analisis menunjukkan bahwa performa akademik siswa dipengaruhi oleh kombinasi beberapa faktor, seperti kemampuan awal siswa, jenis kelamin, intake sekolah, dan kemampuan verbal. Penambahan berbagai prediktor tersebut berhasil menurunkan school variance, residual variance, dan ICC, yang menunjukkan peningkatan kemampuan model dalam menjelaskan variasi data.
+
+Penggunaan random slope model memperlihatkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Temuan ini menunjukkan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan performa rata-rata lebih tinggi cenderung juga lebih efektif dalam mengoptimalkan kemampuan siswa.
+
+Analisis cross-level interaction kemudian menunjukkan bahwa hubungan antara kemampuan awal siswa dan nilai ujian dipengaruhi oleh karakteristik intake sekolah. Temuan ini menegaskan bahwa konteks sekolah tidak hanya memengaruhi rata-rata performa akademik, tetapi juga memoderasi hubungan antara faktor individu dan hasil belajar siswa.
+
+Secara keseluruhan, hasil penelitian menunjukkan bahwa performa akademik siswa merupakan hasil interaksi yang kompleks antara karakteristik individu dan lingkungan sekolah. Oleh karena itu, evaluasi pendidikan perlu mempertimbangkan kedua aspek tersebut secara simultan agar pemahaman terhadap proses pembelajaran menjadi lebih komprehensif dan realistis. Dengan demikian, multilevel modeling menjadi pendekatan yang sangat efektif dalam menganalisis fenomena pendidikan yang bersifat hierarkis, kontekstual, dan dinamis.

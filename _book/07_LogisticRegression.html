@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id-ID" xml:lang="id-ID"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; German Credit: Regresi Logistik – Statistik Bercerita</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./08_DoctorVisits.html" rel="next">
+<link href="./06_HighSchoolMultivariate.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9e3e5b9121e68b3f077afb32f2c64d95.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Tidak ada hasil",
+    "search-matching-documents-text": "dokumen cocok",
+    "search-copy-link-title": "Salin tautan untuk mencari",
+    "search-hide-matches-text": "Sembunyikan kecocokan lainnya",
+    "search-more-match-text": "kecocokan lainnya di dokumen ini",
+    "search-more-matches-text": "kecocokan lainnya di dokumen ini",
+    "search-clear-button-title": "Hapus",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Batal",
+    "search-submit-button-title": "Kirim",
+    "search-label": "Mencari"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./07_LogisticRegression.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Mencari" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistik Bercerita</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Mencari"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_Titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Titanic: Statistics Descriptive</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_FuelEficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_Hitters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hitters: Ridge - Lasso Regressions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_Exam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exam: A Mixed-Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_ExamMultiple.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_HighSchoolMultivariate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_LogisticRegression.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_DoctorVisits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daftar Pustaka</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+  <li><a href="#pendahuluan" id="toc-pendahuluan" class="nav-link active" data-scroll-target="#pendahuluan"><span class="header-section-number">7.1</span> Pendahuluan</a></li>
+  <li><a href="#tujuan-analisis" id="toc-tujuan-analisis" class="nav-link" data-scroll-target="#tujuan-analisis"><span class="header-section-number">7.2</span> Tujuan Analisis</a></li>
+  <li><a href="#konsep-dasar-regresi-logistik" id="toc-konsep-dasar-regresi-logistik" class="nav-link" data-scroll-target="#konsep-dasar-regresi-logistik"><span class="header-section-number">7.3</span> Konsep Dasar Regresi Logistik</a>
+  <ul class="collapse">
+  <li><a href="#interpretasi-dari-koefisien-regresi-pada-model-regresi-logistik" id="toc-interpretasi-dari-koefisien-regresi-pada-model-regresi-logistik" class="nav-link" data-scroll-target="#interpretasi-dari-koefisien-regresi-pada-model-regresi-logistik"><span class="header-section-number">7.3.1</span> Interpretasi dari Koefisien Regresi pada Model Regresi Logistik</a></li>
+  </ul></li>
+  <li><a href="#explorasi-data-awal-eda" id="toc-explorasi-data-awal-eda" class="nav-link" data-scroll-target="#explorasi-data-awal-eda"><span class="header-section-number">7.4</span> Explorasi Data Awal (EDA)</a>
+  <ul class="collapse">
+  <li><a href="#struktur-dataset" id="toc-struktur-dataset" class="nav-link" data-scroll-target="#struktur-dataset"><span class="header-section-number">7.4.1</span> Struktur Dataset</a></li>
+  <li><a href="#statistik-deskriptif" id="toc-statistik-deskriptif" class="nav-link" data-scroll-target="#statistik-deskriptif"><span class="header-section-number">7.4.2</span> Statistik Deskriptif</a></li>
+  <li><a href="#distribusi-variabel-respons" id="toc-distribusi-variabel-respons" class="nav-link" data-scroll-target="#distribusi-variabel-respons"><span class="header-section-number">7.4.3</span> Distribusi Variabel Respons</a></li>
+  <li><a href="#distribusi-variabel-numerik" id="toc-distribusi-variabel-numerik" class="nav-link" data-scroll-target="#distribusi-variabel-numerik"><span class="header-section-number">7.4.4</span> Distribusi Variabel Numerik</a></li>
+  <li><a href="#hubungan-variabel-prediktor-dengan-variabel-respons" id="toc-hubungan-variabel-prediktor-dengan-variabel-respons" class="nav-link" data-scroll-target="#hubungan-variabel-prediktor-dengan-variabel-respons"><span class="header-section-number">7.4.5</span> Hubungan Variabel Prediktor dengan Variabel Respons</a></li>
+  <li><a href="#korelasi-variabel-numerik" id="toc-korelasi-variabel-numerik" class="nav-link" data-scroll-target="#korelasi-variabel-numerik"><span class="header-section-number">7.4.6</span> Korelasi Variabel Numerik</a></li>
+  </ul></li>
+  <li><a href="#pemodelan-regresi-logistik" id="toc-pemodelan-regresi-logistik" class="nav-link" data-scroll-target="#pemodelan-regresi-logistik"><span class="header-section-number">7.5</span> Pemodelan Regresi Logistik</a>
+  <ul class="collapse">
+  <li><a href="#persiapan-data" id="toc-persiapan-data" class="nav-link" data-scroll-target="#persiapan-data"><span class="header-section-number">7.5.1</span> Persiapan Data</a></li>
+  <li><a href="#penentuan-cut-off-optimal-pada-regresi-logistik" id="toc-penentuan-cut-off-optimal-pada-regresi-logistik" class="nav-link" data-scroll-target="#penentuan-cut-off-optimal-pada-regresi-logistik"><span class="header-section-number">7.5.2</span> Penentuan Cut-off Optimal pada Regresi Logistik</a></li>
+  <li><a href="#prediksi-probabilitas" id="toc-prediksi-probabilitas" class="nav-link" data-scroll-target="#prediksi-probabilitas"><span class="header-section-number">7.5.3</span> Prediksi Probabilitas</a></li>
+  <li><a href="#menentukan-cut-off-optimal" id="toc-menentukan-cut-off-optimal" class="nav-link" data-scroll-target="#menentukan-cut-off-optimal"><span class="header-section-number">7.5.4</span> Menentukan Cut-off Optimal</a></li>
+  </ul></li>
+  <li><a href="#evaluasi-dan-pemilihan-model-prediksi-yang-baik" id="toc-evaluasi-dan-pemilihan-model-prediksi-yang-baik" class="nav-link" data-scroll-target="#evaluasi-dan-pemilihan-model-prediksi-yang-baik"><span class="header-section-number">7.6</span> Evaluasi dan Pemilihan Model Prediksi yang Baik</a>
+  <ul class="collapse">
+  <li><a href="#confusion-matrix" id="toc-confusion-matrix" class="nav-link" data-scroll-target="#confusion-matrix"><span class="header-section-number">7.6.1</span> Confusion Matrix</a></li>
+  <li><a href="#accuracy" id="toc-accuracy" class="nav-link" data-scroll-target="#accuracy"><span class="header-section-number">7.6.2</span> Accuracy</a></li>
+  <li><a href="#precision" id="toc-precision" class="nav-link" data-scroll-target="#precision"><span class="header-section-number">7.6.3</span> Precision</a></li>
+  <li><a href="#f1-score" id="toc-f1-score" class="nav-link" data-scroll-target="#f1-score"><span class="header-section-number">7.6.4</span> F1-Score</a></li>
+  <li><a href="#roc-curve-dan-auc" id="toc-roc-curve-dan-auc" class="nav-link" data-scroll-target="#roc-curve-dan-auc"><span class="header-section-number">7.6.5</span> ROC Curve dan AUC</a></li>
+  <li><a href="#memilih-model-prediksi-yang-baik-interpretasi-perbandingan-model" id="toc-memilih-model-prediksi-yang-baik-interpretasi-perbandingan-model" class="nav-link" data-scroll-target="#memilih-model-prediksi-yang-baik-interpretasi-perbandingan-model"><span class="header-section-number">7.6.6</span> Memilih Model Prediksi yang Baik: Interpretasi Perbandingan Model</a></li>
+  </ul></li>
+  <li><a href="#kasus-ketidakseimbangan-kelas-imbalanced-pada-regresi-logistik" id="toc-kasus-ketidakseimbangan-kelas-imbalanced-pada-regresi-logistik" class="nav-link" data-scroll-target="#kasus-ketidakseimbangan-kelas-imbalanced-pada-regresi-logistik"><span class="header-section-number">7.7</span> Kasus Ketidakseimbangan Kelas (<em>Imbalanced</em>) pada Regresi Logistik</a>
+  <ul class="collapse">
+  <li><a href="#cara-mengatasi-imbalanced-data" id="toc-cara-mengatasi-imbalanced-data" class="nav-link" data-scroll-target="#cara-mengatasi-imbalanced-data"><span class="header-section-number">7.7.1</span> Cara Mengatasi Imbalanced Data</a></li>
+  <li><a href="#penangan-imbalanced-data-menggunakan-smote" id="toc-penangan-imbalanced-data-menggunakan-smote" class="nav-link" data-scroll-target="#penangan-imbalanced-data-menggunakan-smote"><span class="header-section-number">7.7.2</span> Penangan Imbalanced Data Menggunakan SMOTE</a></li>
+  <li><a href="#membangun-model-baru-setelah-smote" id="toc-membangun-model-baru-setelah-smote" class="nav-link" data-scroll-target="#membangun-model-baru-setelah-smote"><span class="header-section-number">7.7.3</span> Membangun Model Baru setelah SMOTE</a></li>
+  </ul></li>
+  <li><a href="#kesimpulan" id="toc-kesimpulan" class="nav-link" data-scroll-target="#kesimpulan"><span class="header-section-number">7.8</span> Kesimpulan</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="pendahuluan" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="pendahuluan"><span class="header-section-number">7.1</span> Pendahuluan</h2>
+<p>Pada bab sebelumnya telah dibahas mengenai penerapan <em>multivariate multivariable mixed-effect model</em> untuk menganalisis data dengan struktur hierarkis dan hubungan antar respons yang saling berkorelasi. Model tersebut sangat bermanfaat ketika data memiliki pengelompokan, pengukuran berulang, maupun kombinasi efek tetap (<em>fixed effects</em>) dan efek acak (<em>random effects</em>). Namun, dalam banyak kasus nyata, variabel respons tidak selalu berbentuk kontinu, melainkan kategorik, khususnya biner. Pada kondisi tersebut, model regresi linear klasik menjadi kurang sesuai karena asumsi normalitas dan homogenitas varians sering kali tidak terpenuhi serta hasil prediksi dapat berada di luar rentang probabilitas yang valid.</p>
+<p>Salah satu metode yang paling umum digunakan untuk memodelkan variabel respons kategorik adalah regresi logistik (<em>logistic regression</em>). Regresi logistik merupakan bagian dari <em>generalized linear model</em> yang digunakan untuk menganalisis hubungan antara sekumpulan variabel prediktor dengan probabilitas terjadinya suatu kejadian biner melalui fungsi penghubung logit (<em>logit link function</em>). Berbeda dengan regresi linear, regresi logistik dirancang khusus untuk menangani variabel respons dikotomik, seperti ya/tidak, berhasil/gagal, sehat/sakit, atau risiko kredit baik/buruk. Model ini memungkinkan estimasi peluang kejadian sekaligus memberikan interpretasi statistik melalui nilai <em>odds</em> dan <em>odds ratio</em>.</p>
+<p>Pada bab ini, regresi logistik diperkenalkan menggunakan <em>German Credit Dataset</em> <span class="citation" data-cites="hofmann1994statlog">Hofmann (<a href="references.html#ref-hofmann1994statlog" role="doc-biblioref">1994</a>)</span>, yaitu salah satu dataset benchmark yang banyak digunakan dalam literatur statistik, ekonometrika, dan <em>machine learning</em> untuk kasus klasifikasi biner. Dataset ini berisi informasi mengenai 1.000 pemohon kredit yang memiliki karakteristik demografis, finansial, dan riwayat kredit yang beragam. Setiap pemohon diklasifikasikan ke dalam dua kategori, yaitu risiko kredit baik (<em>good credit risk</em>) dan risiko kredit buruk (<em>bad credit risk</em>). Dataset ini terdiri atas kombinasi variabel numerik dan kategorik sehingga sangat sesuai untuk menjelaskan konsep-konsep penting dalam regresi logistik.</p>
+</section>
+<section id="tujuan-analisis" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="tujuan-analisis"><span class="header-section-number">7.2</span> Tujuan Analisis</h2>
+<p>Tujuan dari bab ini adalah untuk memahami konsep dasar regresi logistik sebagai metode statistika yang digunakan untuk memodelkan variabel respon kategorik, khususnya pada kasus klasifikasi biner. Analisis dilakukan menggunakan <em>German Credit Dataset</em> untuk mengidentifikasi faktor-faktor yang memengaruhi risiko kredit berdasarkan karakteristik finansial dan demografis pemohon kredit. Selain itu, bab ini bertujuan untuk membangun model regresi logistik, menginterpretasikan koefisien model melalui <em>odds ratio</em>, serta mengevaluasi performa model menggunakan berbagai ukuran evaluasi klasifikasi seperti confusion matrix, ROC curve, dan AUC. Melalui pendekatan ini, diharapkan diperoleh pemahaman mengenai bagaimana regresi logistik digunakan dalam pengambilan keputusan berbasis probabilitas pada kasus risiko kredit.</p>
+<p>Selain itu juga akan dibahas tentang permasalahan <em>imbalanced classification</em> yang muncul akibat proporsi kelas risiko kredit yang tidak seimbang antara kategori <em>good credit</em> dan <em>bad credit</em>. Oleh karena itu, dilakukan penerapan teknik penyeimbangan data seperti <em>Synthetic Minority Oversampling Technique</em> (SMOTE) untuk meningkatkan kemampuan model dalam mengenali kelas minoritas dan menghasilkan performa klasifikasi yang lebih baik. Melalui pendekatan ini, diharapkan diperoleh pemahaman mengenai penggunaan regresi logistik dalam pengambilan keputusan berbasis probabilitas pada kasus risiko kredit dengan mempertimbangkan tantangan ketidakseimbangan data.</p>
+</section>
+<section id="konsep-dasar-regresi-logistik" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="konsep-dasar-regresi-logistik"><span class="header-section-number">7.3</span> Konsep Dasar Regresi Logistik</h2>
+<p>Regresi logistik merupakan metode statistik yang digunakan untuk memodelkan hubungan antara satu variabel respons kategorik dengan satu atau lebih variabel prediktor. Pada regresi logistik biner, variabel respons hanya memiliki dua kemungkinan kategori, misalnya berhasil atau gagal, ya atau tidak, serta risiko kredit baik atau buruk. Tujuan utama regresi logistik adalah mengestimasi probabilitas terjadinya suatu kejadian berdasarkan nilai variabel prediktor yang diamati.</p>
+<p>Berbeda dengan regresi linear yang memodelkan hubungan langsung antara variabel respons dan prediktor, untuk binary response, conditional mean dari model regresi dapat dituliskan sebagai berikut <span class="citation" data-cites="hosmer2013applied">Hosmer dkk. (<a href="references.html#ref-hosmer2013applied" role="doc-biblioref">2013</a>)</span> :</p>
+<p><span class="math display">\[E(y|X) = 1P(y=1|X) + 0P(y=0|X) = P(y=1|X)\]</span></p>
+<p>Persamaan di atas menunjukkan bahwa conditional mean atau nilai harapan (ekspektasi) untuk binary response adalah nilai probabilitas bahwa response tersebut akan sukses jika variable-variabel prediktor diketahui.&nbsp; Hal ini berarti nilai harapan tersebut akan selalu berada antara 0 hingga 1. Berarti, kita tidak dapat menggunakan fungsi regresi linear, yang kita inginkan adalah sebuah model</p>
+<p><span class="math display">\[p = P(y=1|X) = f(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)\]</span></p>
+<p>sedemikian hingga <span class="math inline">\(0\leq p \leq 1\)</span></p>
+<p>Model regresi logistik, menghubungkan variabel prediktor dengan probabilitas melalui persamaan berikut:</p>
+<p><span class="math display">\[p = f(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k) = \frac{exp(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)}{1+exp(\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k)}\]</span></p>
+<p>Logaritmakan persamaan di atas, maka akan diperoleh</p>
+<p><span class="math display">\[log\Big(\frac{p}{1-p}\Big) = \beta_0 + \beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k\]</span></p>
+<p>dengan:</p>
+<p><span class="math inline">\(p\)</span> adalah probabilitas terjadinya suatu kejadian,</p>
+<p><span class="math inline">\(\frac{p}{1-p}\)</span> merupakan <em>odds</em>,</p>
+<p><span class="math inline">\(log(\frac{p}{1-p})\)</span> merupakan fungsi logit dari <span class="math inline">\(p\)</span>,</p>
+<p><span class="math inline">\(\beta_0\)</span> adalah intersep model,</p>
+<p><span class="math inline">\(\beta_1, \beta_2, \ldots, \beta_k\)</span> merupakan parameter regresi,</p>
+<p><span class="math inline">\(X_1, X_2, \ldots, X_k\)</span> adalah variabel prediktor.</p>
+<p>Dalam regresi logistik, parameter model umumnya diestimasi menggunakan metode <em>Maximum Likelihood Estimation</em> (MLE). Metode ini bertujuan mencari nilai parameter yang memaksimalkan kemungkinan diperolehnya data yang diamati. Berbeda dengan metode kuadrat terkecil pada regresi linear, estimasi MLE dilakukan secara iteratif menggunakan algoritma numerik.</p>
+<section id="interpretasi-dari-koefisien-regresi-pada-model-regresi-logistik" class="level3" data-number="7.3.1">
+<h3 data-number="7.3.1" class="anchored" data-anchor-id="interpretasi-dari-koefisien-regresi-pada-model-regresi-logistik"><span class="header-section-number">7.3.1</span> Interpretasi dari Koefisien Regresi pada Model Regresi Logistik</h3>
+<p>Interpretasi koefisien regresi logistik dilakukan melalui nilai <em>odds ratio</em> <span class="citation" data-cites="james2021introduction">James dkk. (<a href="references.html#ref-james2021introduction" role="doc-biblioref">2021</a>)</span>. Jika koefisien regresi (<span class="math inline">\(\beta_j\)</span>) bernilai positif, maka peningkatan variabel prediktor (<span class="math inline">\(X_j\)</span>) akan meningkatkan peluang terjadinya kejadian. Sebaliknya, koefisien negatif menunjukkan penurunan peluang kejadian. Nilai <em>odds ratio</em> diperoleh melalui transformasi eksponensial:</p>
+<p><span class="math inline">\(OR=e^{\beta_j}\)</span></p>
+<p>Nilai (OR &gt; 1) menunjukkan bahwa variabel prediktor meningkatkan peluang kejadian, sedangkan (OR &lt; 1) menunjukkan penurunan peluang kejadian.</p>
+<p>Misalkan seluruh variabel yang lain tetap (tidak diubah), perubahan 1 unit saja pada variabel <span class="math inline">\(X_1\)</span> akan mengubah log odds sukses sebanyak <span class="math inline">\(\beta_1\)</span> unit. Hal ini berarti bahwa odd sukses diubah sebanyak faktor pengali <span class="math inline">\(exp(\beta_1)\)</span> , yang kita sebut sebagai odd ratio. Misalnya</p>
+<ul>
+<li><p><span class="math inline">\(\beta_1 = -0,2\)</span> dan <span class="math inline">\(exp(0,2) = 0,82\)</span> hal ini berarti perubahan dari <span class="math inline">\(X_1\)</span> menjadi <span class="math inline">\(X_1+1\)</span> akan mengubah odd sukses sebanyak 0,82. Hal ini juga berarti mengurangi odd kegagalan sebesar 100(1-0,82) = 18%.</p></li>
+<li><p>Bila <span class="math inline">\(\beta_1=0\)</span> maka <span class="math inline">\(exp(0)=1\)</span>, hal ini berarti variabel tersebut tidak memiliki efek terhadap odds of occurrence.</p></li>
+<li><p>Nilai <span class="math inline">\(\beta_1=1,5\)</span> dan <span class="math inline">\(exp(1,5) = 4,48\)</span> dapat diartikan sebagai perubahan dari <span class="math inline">\(X_1\)</span> menjadi <span class="math inline">\(X_1+1\)</span> akan mengubah peluang terjadinya variable <span class="math inline">\(X_1\)</span> sebesar factor multiplikatif 4,48. Hal ini juga berarti mengurangi odd kegagalan sebesar 100(4,48-1) = 348%.</p></li>
+</ul>
+<p>Pada kasus <em>German Credit Dataset</em> (Hofmann, 1994), regresi logistik digunakan untuk memodelkan probabilitas seorang pemohon termasuk ke dalam kategori risiko kredit buruk berdasarkan karakteristik finansial dan demografisnya. Variabel-variabel seperti lama kredit, jumlah pinjaman, status tabungan, pekerjaan, dan usia dapat digunakan sebagai prediktor untuk menjelaskan tingkat risiko kredit. Dengan demikian, model regresi logistik dapat membantu institusi keuangan dalam mendukung proses pengambilan keputusan kredit secara lebih objektif dan terukur.</p>
+</section>
+</section>
+<section id="explorasi-data-awal-eda" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="explorasi-data-awal-eda"><span class="header-section-number">7.4</span> Explorasi Data Awal (EDA)</h2>
+<p>Sebelum membangun model regresi logistik, perlu dilakukan <em>Exploratory Data Analysis</em> (EDA) untuk memahami karakteristik dataset, distribusi variabel, pola hubungan antar variabel, serta mendeteksi kemungkinan adanya data yang tidak normal, ketidakseimbangan kelas, maupun nilai pencilan (<em>outlier</em>). Tahap EDA sangat penting karena dapat membantu menentukan strategi pemodelan yang sesuai dan meningkatkan interpretabilitas model.</p>
+<p><em>German Credit Dataset</em> yang terdiri atas 1.000 observasi dengan variabel respons berupa klasifikasi risiko kredit, yaitu <em>good credit risk</em> dan <em>bad credit risk</em>. Dataset ini memiliki kombinasi variabel numerik dan kategorik yang merepresentasikan kondisi finansial dan demografis pemohon kredit.</p>
+<section id="struktur-dataset" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="struktur-dataset"><span class="header-section-number">7.4.1</span> Struktur Dataset</h3>
+<p>Langkah awal EDA dilakukan dengan memeriksa struktur data untuk mengetahui tipe masing-masing variabel.</p>
+<p>Output tersebut menunjukkan bahwa dataset terdiri atas:</p>
+<ul>
+<li><p>variabel numerik: Duration, Credit_amount, Installment_rate, Resident_since, Age, Existing_credits dan People_maintenance_for</p></li>
+<li><p>variabel kategorik: Account_status, Credit_history, Purpose, Savings_bonds, Present_employment_since, Other_deptors_quarantors, Property, Other_installment_plans, Housing, Job, Telephone dan Foreign_worker</p></li>
+<li><p>serta variabel respons Credit_risk yang berisi kategori <em>Good</em> dan <em>Bad</em>.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install package</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("fairml")</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load dataset</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fairml)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(german.credit)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>credit <span class="ot">&lt;-</span> german.credit</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">names</span>(credit),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Type =</span> <span class="fu">sapply</span>(credit, class)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                                         Variable    Type
+Account_status                     Account_status  factor
+Duration                                 Duration numeric
+Credit_history                     Credit_history  factor
+Purpose                                   Purpose  factor
+Credit_amount                       Credit_amount numeric
+Savings_bonds                       Savings_bonds  factor
+Present_employment_since Present_employment_since  factor
+Installment_rate                 Installment_rate numeric
+Other_debtors_guarantors Other_debtors_guarantors  factor
+Resident_since                     Resident_since numeric
+Property                                 Property  factor
+Age                                           Age numeric
+Other_installment_plans   Other_installment_plans  factor
+Housing                                   Housing  factor
+Existing_credits                 Existing_credits numeric
+Job                                           Job  factor
+People_maintenance_for     People_maintenance_for numeric
+Telephone                               Telephone  factor
+Foreign_worker                     Foreign_worker  factor
+Credit_risk                           Credit_risk  factor
+Gender                                     Gender  factor</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># head(credit)</span></span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Struktur dan data awal tidak ditampilkan pada buku ini. Pembaca dipersilahkan untuk membaca detailnya pada Harmann(1994); serta menjalankan perintah head(credit) pada R-studio.</p>
+</section>
+<section id="statistik-deskriptif" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="statistik-deskriptif"><span class="header-section-number">7.4.2</span> Statistik Deskriptif</h3>
+<p>Analisis deskriptif digunakan untuk memberikan gambaran umum mengenai karakteristik data numerik.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(credit[, <span class="fu">c</span>(<span class="st">"Duration"</span>, <span class="st">"Credit_amount"</span>, <span class="st">"Age"</span>)])</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Duration    Credit_amount        Age       
+ Min.   : 4.0   Min.   :  250   Min.   :19.00  
+ 1st Qu.:12.0   1st Qu.: 1366   1st Qu.:27.00  
+ Median :18.0   Median : 2320   Median :33.00  
+ Mean   :20.9   Mean   : 3271   Mean   :35.55  
+ 3rd Qu.:24.0   3rd Qu.: 3972   3rd Qu.:42.00  
+ Max.   :72.0   Max.   :18424   Max.   :75.00  </code></pre>
+</div>
+</div>
+<p>Variabel Duration menunjukkan lama kredit yang diajukan oleh pemohon, sedangkan Amount merepresentasikan jumlah pinjaman yang diminta. Variabel Age menggambarkan distribusi usia pemohon kredit. Statistik seperti nilai minimum, maksimum, median, dan rata-rata dapat digunakan untuk memahami sebaran data dan mendeteksi kemungkinan adanya nilai ekstrem.</p>
+</section>
+<section id="distribusi-variabel-respons" class="level3" data-number="7.4.3">
+<h3 data-number="7.4.3" class="anchored" data-anchor-id="distribusi-variabel-respons"><span class="header-section-number">7.4.3</span> Distribusi Variabel Respons</h3>
+<p>Distribusi variabel respons perlu diperiksa untuk mengetahui apakah dataset memiliki ketidakseimbangan kelas (<em>class imbalance</em>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(credit<span class="sc">$</span>Credit_risk) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ BAD GOOD 
+ 300  700 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(<span class="fu">table</span>(credit<span class="sc">$</span>Credit_risk))</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ BAD GOOD 
+ 0.3  0.7 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">table</span>(credit<span class="sc">$</span>Credit_risk), </span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">main =</span> <span class="st">"Distribusi Risiko Kredit"</span>, </span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"Class"</span>, <span class="at">ylab =</span> <span class="st">"Frekuensi"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Terlihat bahwa proporsi credit yang “Good” jauh lebih banyak bila dibandingkan dengan “Bad”. Hal ini menunjukkan bahwa dataset memiliki <em>imbalance class</em>.</p>
+</section>
+<section id="distribusi-variabel-numerik" class="level3" data-number="7.4.4">
+<h3 data-number="7.4.4" class="anchored" data-anchor-id="distribusi-variabel-numerik"><span class="header-section-number">7.4.4</span> Distribusi Variabel Numerik</h3>
+<p>Distribusi variabel numerik dapat dianalisis menggunakan histogram.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(credit<span class="sc">$</span>Credit_amount, <span class="at">main =</span> <span class="st">"Distribusi Jumlah Kredit"</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Amount"</span>) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(credit<span class="sc">$</span>Age, <span class="at">main =</span> <span class="st">"Distribusi Usia"</span>, <span class="at">xlab =</span> <span class="st">"Age"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-4-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Terlihat bahwa histogram usia (Age), maupun jumlah kredit (Amount) tidak simetri. Keduanya miring ke kanan (right skew).</p>
+</section>
+<section id="hubungan-variabel-prediktor-dengan-variabel-respons" class="level3" data-number="7.4.5">
+<h3 data-number="7.4.5" class="anchored" data-anchor-id="hubungan-variabel-prediktor-dengan-variabel-respons"><span class="header-section-number">7.4.5</span> Hubungan Variabel Prediktor dengan Variabel Respons</h3>
+<p>Untuk memahami hubungan awal antara variabel prediktor dan risiko kredit, dapat digunakan boxplot maupun tabel kontingensi.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(credit<span class="sc">$</span>Housing, credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          
+           BAD GOOD
+  rent      70  109
+  own      186  527
+  for free  44   64</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(Credit_amount <span class="sc">~</span> Credit_risk, </span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> german.credit, </span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">main =</span> <span class="st">"Jumlah Kredit berdasarkan Risiko Kredit"</span>, </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"Class"</span>, </span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">"Amount"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="korelasi-variabel-numerik" class="level3" data-number="7.4.6">
+<h3 data-number="7.4.6" class="anchored" data-anchor-id="korelasi-variabel-numerik"><span class="header-section-number">7.4.6</span> Korelasi Variabel Numerik</h3>
+<p>Untuk variabel numerik, hubungan antar prediktor dapat diperiksa menggunakan matriks korelasi.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>numeric_data <span class="ot">&lt;-</span> credit[, <span class="fu">c</span>(<span class="st">"Duration"</span>, <span class="st">"Credit_amount"</span>, <span class="st">"Age"</span>)] </span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(numeric_data)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Duration Credit_amount         Age
+Duration       1.00000000    0.62498420 -0.03613637
+Credit_amount  0.62498420    1.00000000  0.03271642
+Age           -0.03613637    0.03271642  1.00000000</code></pre>
+</div>
+</div>
+<p>Terlihat bahwa Duration dan Credit_amount memiliki korelasi yang tinggi hal ini mengindikasikan adanya multikolinearitas yang berpotensi memengaruhi stabilitas estimasi parameter regresi logistik.</p>
+</section>
+</section>
+<section id="pemodelan-regresi-logistik" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="pemodelan-regresi-logistik"><span class="header-section-number">7.5</span> Pemodelan Regresi Logistik</h2>
+<p>Setelah dilakukan <em>Exploratory Data Analysis</em> (EDA), tahap selanjutnya adalah membangun model regresi logistik untuk menganalisis faktor-faktor yang memengaruhi risiko kredit pada <em>German Credit Dataset</em>. Pada regresi logistik biner, variabel respons memiliki dua kategori, yaitu risiko kredit baik (<em>good credit</em>) dan risiko kredit buruk (<em>bad credit</em>). Tujuan pemodelan adalah mengestimasi probabilitas seorang pemohon termasuk ke dalam kategori risiko kredit tertentu berdasarkan karakteristik finansial dan demografis yang dimiliki.</p>
+<section id="persiapan-data" class="level3" data-number="7.5.1">
+<h3 data-number="7.5.1" class="anchored" data-anchor-id="persiapan-data"><span class="header-section-number">7.5.1</span> Persiapan Data</h3>
+<p>Sebelum membangun model, variabel respons perlu dipastikan telah berbentuk faktor (<em>factor</em>). Selain itu, kategori referensi dapat ditentukan agar interpretasi parameter menjadi lebih jelas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>credit<span class="sc">$</span>Credit_risk <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(credit<span class="sc">$</span>Credit_risk) </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "BAD"  "GOOD"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>credit<span class="sc">$</span>Credit_risk <span class="ot">&lt;-</span> <span class="fu">relevel</span>(credit<span class="sc">$</span>Credit_risk, <span class="at">ref =</span> <span class="st">"GOOD"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Pada contoh ini, kategori <em>good credit</em> digunakan sebagai kategori referensi sehingga model akan memprediksi peluang terjadinya risiko kredit buruk.</p>
+<p>Berdasarkan hasil EDA dan pertimbangan teoritis, beberapa variabel dipilih sebagai prediktor dalam model regresi logistik, yaitu: Duration, Credit_amount, Age, Account_status, Savings_bonds, Present_employment_since, Housing, Purpose dan Gender.</p>
+<p>Variabel-variabel ini dipilih karena secara teoritis berkaitan dengan kemampuan pembayaran kredit dan tingkat risiko finansial pemohon.<br>
+</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages("gtsummary")</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>model_logit <span class="ot">&lt;-</span> <span class="fu">glm</span>(Credit_risk <span class="sc">~</span> Duration <span class="sc">+</span> Credit_amount <span class="sc">+</span> Age <span class="sc">+</span> </span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>                   Account_status <span class="sc">+</span> Savings_bonds <span class="sc">+</span> </span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>                   Present_employment_since <span class="sc">+</span> Housing <span class="sc">+</span> </span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>                   Purpose <span class="sc">+</span> Gender, </span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">data =</span> credit, <span class="at">family =</span> binomial) </span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>Coef_Logit    <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(model_logit)), <span class="dv">3</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ExpCoef_Logit <span class="ot">&lt;-</span> <span class="fu">tbl_regression</span>(model_logit, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Untuk mempermudah interpretasi hasil regresi logistik, koefisien model selanjutnya ditransformasikan ke dalam bentuk <em>odds ratio</em> menggunakan fungsi eksponensial. Nilai <em>odds ratio</em> memberikan interpretasi yang lebih intuitif mengenai pengaruh masing-masing variabel prediktor terhadap peluang terjadinya risiko kredit buruk. Selain itu, Tabel 7.1 menyajikan nilai koefisien regresi (<span class="math inline">\(\beta\)</span>), nilai <em>p-value</em>, serta interpretasi singkat dari masing-masing variabel dalam model. Variabel dengan nilai <em>p-value</em> kurang dari 0,05 dianggap memiliki pengaruh signifikan terhadap risiko kredit.</p>
+<p><strong>Tabel 7.1</strong> Interpretasi hasil regresi logistik</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabel</th>
+<th>Koefisien</th>
+<th>Odds Ratio</th>
+<th>p-value</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intercept</td>
+<td>0.227</td>
+<td>1.255</td>
+<td>0.641</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Duration</td>
+<td>0.039</td>
+<td>1.040</td>
+<td>&lt;0.001</td>
+<td>Semakin lama durasi kredit, peluang risiko kredit buruk meningkat sekitar 4,0%</td>
+</tr>
+<tr class="odd">
+<td>Credit_amount</td>
+<td>0.000</td>
+<td>1.000</td>
+<td>0.107</td>
+<td>Jumlah kredit tidak berpengaruh signifikan terhadap risiko kredit</td>
+</tr>
+<tr class="even">
+<td>Age</td>
+<td>-0.015</td>
+<td>0.985</td>
+<td>0.065</td>
+<td>Usia yang lebih tinggi cenderung menurunkan risiko kredit buruk</td>
+</tr>
+<tr class="odd">
+<td>Account_status &gt;= 200 DM</td>
+<td>-1.074</td>
+<td>0.342</td>
+<td>0.002</td>
+<td>Pemohon dengan saldo rekening ≥ 200 DM memiliki risiko kredit buruk lebih rendah</td>
+</tr>
+<tr class="even">
+<td>Account_status 0 &lt; … &lt; 200 DM</td>
+<td>-0.462</td>
+<td>0.630</td>
+<td>0.021</td>
+<td>Pemohon dengan saldo rekening menengah memiliki risiko kredit buruk lebih rendah</td>
+</tr>
+<tr class="odd">
+<td>Account_status no checking account</td>
+<td>-1.811</td>
+<td>0.163</td>
+<td>&lt;0.001</td>
+<td>Pemohon tanpa rekening giro memiliki risiko kredit buruk jauh lebih rendah dibanding kategori referensi</td>
+</tr>
+<tr class="even">
+<td>Savings_bonds &gt;= 1000 DM</td>
+<td>-1.011</td>
+<td>0.364</td>
+<td>0.033</td>
+<td>Tabungan ≥ 1000 DM menurunkan peluang risiko kredit buruk</td>
+</tr>
+<tr class="odd">
+<td>Savings_bonds 100 &lt;= … &lt; 500 DM</td>
+<td>-0.130</td>
+<td>0.878</td>
+<td>0.622</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Savings_bonds 500 &lt;= … &lt; 1000 DM</td>
+<td>-0.360</td>
+<td>0.698</td>
+<td>0.347</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Savings_bonds unknown / no savings account</td>
+<td>-0.826</td>
+<td>0.438</td>
+<td>0.001</td>
+<td>Tidak memiliki tabungan atau status tidak diketahui berkaitan dengan risiko kredit lebih rendah</td>
+</tr>
+<tr class="even">
+<td>Present_employment_since &gt;= 7 years</td>
+<td>-0.272</td>
+<td>0.762</td>
+<td>0.306</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Present_employment_since 1 &lt;= … &lt; 4 years</td>
+<td>-0.263</td>
+<td>0.769</td>
+<td>0.241</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Present_employment_since 4 &lt;= … &lt; 7 years</td>
+<td>-0.918</td>
+<td>0.399</td>
+<td>0.001</td>
+<td>Masa kerja yang lebih stabil menurunkan risiko kredit buruk</td>
+</tr>
+<tr class="odd">
+<td>Present_employment_since unemployed</td>
+<td>-0.157</td>
+<td>0.855</td>
+<td>0.666</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Housing own</td>
+<td>-0.390</td>
+<td>0.677</td>
+<td>0.064</td>
+<td>Kepemilikan rumah sendiri cenderung menurunkan risiko kredit buruk</td>
+</tr>
+<tr class="odd">
+<td>Housing for free</td>
+<td>-0.004</td>
+<td>0.996</td>
+<td>0.991</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Purpose car (new)</td>
+<td>0.356</td>
+<td>1.428</td>
+<td>0.235</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Purpose car (used)</td>
+<td>-1.240</td>
+<td>0.289</td>
+<td>0.002</td>
+<td>Kredit untuk mobil bekas menurunkan risiko kredit buruk</td>
+</tr>
+<tr class="even">
+<td>Purpose domestic appliances</td>
+<td>0.082</td>
+<td>1.085</td>
+<td>0.913</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Purpose education</td>
+<td>0.571</td>
+<td>1.770</td>
+<td>0.184</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Purpose furniture / equipment</td>
+<td>-0.278</td>
+<td>0.757</td>
+<td>0.382</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Purpose others</td>
+<td>-0.763</td>
+<td>0.466</td>
+<td>0.290</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Purpose radio / television</td>
+<td>-0.391</td>
+<td>0.676</td>
+<td>0.192</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>Purpose repairs</td>
+<td>0.299</td>
+<td>1.349</td>
+<td>0.593</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="even">
+<td>Purpose retrainin</td>
+<td>-0.624</td>
+<td>0.536</td>
+<td>0.582</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>GenderMale</td>
+<td>0.312</td>
+<td>1.366</td>
+<td>0.079</td>
+<td>Laki-laki cenderung memiliki risiko kredit buruk lebih tinggi dibanding perempuan</td>
+</tr>
+</tbody>
+</table>
+<p>Berdasarkan hasil estimasi model awal, tidak seluruh variabel prediktor menunjukkan pengaruh signifikan terhadap risiko kredit. Oleh karena itu, dilakukan penyederhanaan model dengan mempertahankan variabel-variabel yang signifikan secara statistik dan relevan secara teoritis. Pendekatan ini bertujuan menghasilkan model yang lebih parsimonious, lebih stabil, dan lebih mudah diinterpretasikan.</p>
+<p>Variabel yang dipertahankan dalam model final meliputi: Duration, Account_status, Savings_bond, Present_employment_since, Purpose</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>model_final <span class="ot">&lt;-</span> <span class="fu">glm</span> (Credit_risk <span class="sc">~</span> Duration <span class="sc">+</span> Account_status <span class="sc">+</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                    Savings_bonds <span class="sc">+</span> Present_employment_since <span class="sc">+</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                    Purpose, <span class="at">data =</span> credit, <span class="at">family =</span> binomial) </span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>CoefFinal    <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(model_final)), <span class="dv">3</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>ExpCoefFinal <span class="ot">&lt;-</span> <span class="fu">tbl_regression</span>(model_final, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Untuk mengevaluasi apakah model final memberikan performa yang lebih baik dibandingkan model awal, dapat digunakan nilai Akaike Information Criterion (AIC).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(model_logit, model_final)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            df      AIC
+model_logit 27 1025.521
+model_final 22 1031.574</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(model_final, model_logit, <span class="at">test =</span> <span class="st">"Chisq"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+
+Model 1: Credit_risk ~ Duration + Account_status + Savings_bonds + Present_employment_since + 
+    Purpose
+Model 2: Credit_risk ~ Duration + Credit_amount + Age + Account_status + 
+    Savings_bonds + Present_employment_since + Housing + Purpose + 
+    Gender
+  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)   
+1       978     987.57                        
+2       973     971.52  5   16.053 0.006695 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>Model perbandingan ini model_logit memiliki keseimbangan lebih baik, namun tidak praktis untuk digunakan (AIC model logit lebih kecil dari model final). Namun demikian, uji anova membuktikan bahw kedua model ini sama. Untuk sebab itu untuk analisa selanjutnya akan digunakan model final karena lebih sederhana dan lebih mudah diinterpretasikan. Tabel 7.2 merangkum penyebab kredit buruk yang signifikan.</p>
+<p><strong>Tabel 7.2</strong> Interpretasi Variabel Signifikan pada Model Final</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabel</th>
+<th>Koefisien</th>
+<th>Odds Ratio</th>
+<th>p-value</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duration</td>
+<td>0.041</td>
+<td>1.042</td>
+<td>&lt;0.001</td>
+<td>Semakin lama durasi kredit, peluang risiko kredit buruk meningkat sekitar 4,2%</td>
+</tr>
+<tr class="even">
+<td>Account_status &gt;= 200 DM</td>
+<td>-1.062</td>
+<td>0.346</td>
+<td>0.002</td>
+<td>Pemohon dengan saldo rekening ≥ 200 DM memiliki peluang risiko kredit buruk lebih rendah dibanding kategori referensi</td>
+</tr>
+<tr class="odd">
+<td>Account_status 0 &lt; … &lt; 200 DM</td>
+<td>-0.451</td>
+<td>0.637</td>
+<td>0.024</td>
+<td>Saldo rekening yang lebih baik menurunkan peluang risiko kredit buruk</td>
+</tr>
+<tr class="even">
+<td>Account_status no checking account</td>
+<td>-1.785</td>
+<td>0.168</td>
+<td>&lt;0.001</td>
+<td>Pemohon tanpa rekening giro memiliki peluang risiko kredit buruk jauh lebih rendah dibanding kategori referensi</td>
+</tr>
+<tr class="odd">
+<td>Savings_bonds &gt;= 1000 DM</td>
+<td>-0.982</td>
+<td>0.375</td>
+<td>0.036</td>
+<td>Tabungan ≥ 1000 DM menurunkan peluang risiko kredit buruk</td>
+</tr>
+<tr class="even">
+<td>Savings_bonds unknown / no savings account</td>
+<td>-0.801</td>
+<td>0.449</td>
+<td>0.001</td>
+<td>Status tabungan yang lebih baik berkaitan dengan penurunan risiko kredit buruk</td>
+</tr>
+<tr class="odd">
+<td>Present_employment_since 4 &lt;= … &lt; 7 years</td>
+<td>-0.894</td>
+<td>0.409</td>
+<td>0.001</td>
+<td>Masa kerja yang stabil menurunkan peluang risiko kredit buruk</td>
+</tr>
+<tr class="even">
+<td>Purpose car (used)</td>
+<td>-1.221</td>
+<td>0.295</td>
+<td>0.003</td>
+<td>Kredit untuk pembelian mobil bekas memiliki risiko kredit buruk lebih rendah dibanding kategori referensi</td>
+</tr>
+</tbody>
+</table>
+<p>Ket. (OR &gt; 1) variabel meningkatkan peluang risiko kredit buruk, (OR &lt;1) - variabel menurunkan peluang risiko kredit buruk, (OR = 1) tidak terdapat pengaruh terhadap risiko kredit.</p>
+</section>
+<section id="penentuan-cut-off-optimal-pada-regresi-logistik" class="level3" data-number="7.5.2">
+<h3 data-number="7.5.2" class="anchored" data-anchor-id="penentuan-cut-off-optimal-pada-regresi-logistik"><span class="header-section-number">7.5.2</span> Penentuan Cut-off Optimal pada Regresi Logistik</h3>
+<p>Pada regresi logistik, hasil prediksi model berupa probabilitas kejadian, yaitu peluang seorang pemohon termasuk ke dalam kategori risiko kredit buruk. Untuk mengubah probabilitas tersebut menjadi klasifikasi kategorik (<em>GOOD</em> atau <em>BAD</em>), diperlukan suatu nilai ambang (<em>cut-off threshold</em>) <span class="citation" data-cites="hastie2009elements">Hastie dkk. (<a href="references.html#ref-hastie2009elements" role="doc-biblioref">2009</a>)</span>. Secara umum, nilai <em>cut-off</em> default yang sering digunakan adalah 0,5. Namun, nilai tersebut belum tentu memberikan performa klasifikasi terbaik untuk seluruh dataset.</p>
+<p>Penentuan <em>cut-off</em> optimal bertujuan memperoleh keseimbangan terbaik antara kemampuan model dalam mendeteksi kategori positif dan negatif. Salah satu metode yang paling umum digunakan adalah analisis <em>Receiver Operating Characteristic</em> (ROC) <span class="citation" data-cites="fawcett2006introduction">Fawcett (<a href="references.html#ref-fawcett2006introduction" role="doc-biblioref">2006</a>)</span> dan nilai <em>Youden Index</em>. Nilai <em>cut-off</em> optimal dipilih berdasarkan kombinasi sensitivitas (<em>sensitivity</em>) dan spesifisitas (<em>specificity</em>) terbaik.</p>
+</section>
+<section id="prediksi-probabilitas" class="level3" data-number="7.5.3">
+<h3 data-number="7.5.3" class="anchored" data-anchor-id="prediksi-probabilitas"><span class="header-section-number">7.5.3</span> Prediksi Probabilitas</h3>
+<p>Model regresi logistik dapat digunakan untuk memprediksi probabilitas risiko kredit</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>pred_prob <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_final, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>pred_class0 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(pred_prob <span class="sc">&gt;</span> <span class="fl">0.5</span>, <span class="st">"BAD"</span>, <span class="st">"GOOD"</span>) </span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> pred_class0, <span class="at">Actual =</span> credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Actual
+Predicted GOOD BAD
+     BAD    79 131
+     GOOD  621 169</code></pre>
+</div>
+</div>
+</section>
+<section id="menentukan-cut-off-optimal" class="level3" data-number="7.5.4">
+<h3 data-number="7.5.4" class="anchored" data-anchor-id="menentukan-cut-off-optimal"><span class="header-section-number">7.5.4</span> Menentukan Cut-off Optimal</h3>
+<p>Nilai <em>cut-off</em> optimal dapat diperoleh menggunakan metode <em>Youden Index</em> <span class="citation" data-cites="youden1950index">Youden (<a href="references.html#ref-youden1950index" role="doc-biblioref">1950</a>)</span>. Metode <em>Youden Index</em> memilih nilai <em>cut-off</em> yang memaksimalkan:</p>
+<p><span class="math display">\[J = Sensitivity + Specificity - 1\]</span></p>
+<p>Nilai <em>cut-off</em> dengan nilai (J) terbesar dianggap memberikan keseimbangan terbaik antara sensitivitas dan spesifisitas <span class="citation" data-cites="fluss2005estimation">Fluss dkk. (<a href="references.html#ref-fluss2005estimation" role="doc-biblioref">2005</a>)</span>, <span class="citation" data-cites="ruopp2008youden">Ruopp dkk. (<a href="references.html#ref-ruopp2008youden" role="doc-biblioref">2008</a>)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages("pROC")</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC) </span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>roc_obj <span class="ot">&lt;-</span> <span class="fu">roc</span>(credit<span class="sc">$</span>Credit_risk, pred_prob)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>opt_cutoff <span class="ot">&lt;-</span> <span class="fu">coords</span>(roc_obj, <span class="st">"best"</span>, </span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">ret =</span> <span class="fu">c</span>(<span class="st">"threshold"</span>, <span class="st">"sensitivity"</span>, <span class="st">"specificity"</span>))</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>cut_off <span class="ot">=</span> <span class="fu">as.numeric</span>(opt_cutoff[<span class="dv">1</span>])</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>cut_off</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3163041</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>pred_class <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(pred_prob <span class="sc">&gt;</span> <span class="fl">0.31</span>, <span class="st">"BAD"</span>, <span class="st">"GOOD"</span>) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="evaluasi-dan-pemilihan-model-prediksi-yang-baik" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="evaluasi-dan-pemilihan-model-prediksi-yang-baik"><span class="header-section-number">7.6</span> Evaluasi dan Pemilihan Model Prediksi yang Baik</h2>
+<p>Setelah model regresi logistik dibangun, langkah berikutnya adalah mengevaluasi kemampuan model dalam melakukan prediksi. Model prediksi yang baik tidak hanya mampu memberikan akurasi tinggi, tetapi juga mampu membedakan secara tepat antara kategori risiko kredit baik (<em>GOOD</em>) dan risiko kredit buruk (<em>BAD</em>). Oleh karena itu, evaluasi model perlu dilakukan menggunakan beberapa ukuran performa klasifikasi <span class="citation" data-cites="kuhn2013applied">Kuhn dan Johnson (<a href="references.html#ref-kuhn2013applied" role="doc-biblioref">2013</a>)</span>.</p>
+<section id="confusion-matrix" class="level3" data-number="7.6.1">
+<h3 data-number="7.6.1" class="anchored" data-anchor-id="confusion-matrix"><span class="header-section-number">7.6.1</span> Confusion Matrix</h3>
+<p>Confusion matrix adalah tabel yang merangkum hasil prediksi model klasifikasi ke dalam kategori True Positive (TP), True Negative (TN), False Positive (FP) dan False Negative (FN) <span class="citation" data-cites="fawcett2006introduction">Fawcett (<a href="references.html#ref-fawcett2006introduction" role="doc-biblioref">2006</a>)</span>. <em>Confusion matrix</em> digunakan untuk membandingkan hasil prediksi model dengan kategori aktual.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> pred_class, <span class="at">Actual =</span> credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Actual
+Predicted GOOD BAD
+     BAD   205 220
+     GOOD  495  80</code></pre>
+</div>
+</div>
+<p>Dari tabel ini diperoleh:</p>
+<ul>
+<li><p><strong>True Positive (TP)</strong> : kredit buruk yang diprediksi buruk,</p></li>
+<li><p><strong>True Negative (TN)</strong> : kredit baik yang diprediksi baik,</p></li>
+<li><p><strong>False Positive (FP)</strong> : kredit baik tetapi diprediksi buruk,</p></li>
+<li><p><strong>False Negative (FN)</strong> : kredit buruk tetapi diprediksi baik.</p></li>
+</ul>
+<p>Berbagai metrik evaluasi seperti accuracy, precision, recall (sensitivity), specificity dan F1-score diturunkan langsung dari komponen confusion matrix <span class="citation" data-cites="powers2011evaluation">Powers (<a href="references.html#ref-powers2011evaluation" role="doc-biblioref">2011</a>)</span>; <span class="citation" data-cites="fawcett2006introduction">Fawcett (<a href="references.html#ref-fawcett2006introduction" role="doc-biblioref">2006</a>)</span>.</p>
+</section>
+<section id="accuracy" class="level3" data-number="7.6.2">
+<h3 data-number="7.6.2" class="anchored" data-anchor-id="accuracy"><span class="header-section-number">7.6.2</span> Accuracy</h3>
+<p>Accuracy menunjukkan proporsi prediksi yang benar terhadap seluruh observasi</p>
+<p><span class="math display">\[Accuracy=\frac{TP+TN}{TP+TN+FP+FN}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(pred_class0 <span class="sc">==</span> credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.752</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(pred_class  <span class="sc">==</span> credit<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.715</code></pre>
+</div>
+</div>
+<p>Nilai accuracy yang tinggi menunjukkan model memiliki kemampuan klasifikasi yang baik. Namun, accuracy saja belum cukup terutama jika data tidak seimbang (<em>imbalanced dataset</em>).</p>
+</section>
+<section id="precision" class="level3" data-number="7.6.3">
+<h3 data-number="7.6.3" class="anchored" data-anchor-id="precision"><span class="header-section-number">7.6.3</span> Precision</h3>
+<p>Precision mengukur proporsi prediksi positif yang benar-benar positif</p>
+<p><span class="math display">\[Precision = \frac{TP}{TP+FP}\]</span></p>
+<p>Precision dapat diinterpretasikan sebagai berikut: Dari seluruh observasi yang diprediksi positif oleh model, berapa persen yang benar-benar positif.</p>
+<section id="recall-sensitivity" class="level4" data-number="7.6.3.1">
+<h4 data-number="7.6.3.1" class="anchored" data-anchor-id="recall-sensitivity"><span class="header-section-number">7.6.3.1</span> Recall (Sensitivity)</h4>
+<p>Recall atau Sensitivity mengukur kemampuan model dalam mengidentifikasikan seluruh kasus positif. Dalam kasus German Credit, recall menunjukkan kemampuan model mendeteksi risiko kredit buruk secara benar.</p>
+<p><span class="math display">\[Sensitivity=\frac{TP}{TP+FN}\]</span></p>
+<p>Interpretasi: Dari seluruh observasi yang sebenarnya positif, berapa persen yang berhasil dideteksi oleh model.</p>
+</section>
+<section id="specificity" class="level4" data-number="7.6.3.2">
+<h4 data-number="7.6.3.2" class="anchored" data-anchor-id="specificity"><span class="header-section-number">7.6.3.2</span> Specificity</h4>
+<p>Specificity sering juga disebut sebagai True Negative Rate, adalah ukuran yang menunjukkan kemampuan model dalam mengidentifikasi observasi yang benar-benar termasuk dalam kelas negatif. Pada kasus German Credit, spesifikasi digunakan untuk mendeteksi kredit baik secara benar.</p>
+<p><span class="math display">\[Specificity=\frac{TN}{TN+FP}\]</span></p>
+<p>Interpretasi: Dari seluruh observasi yang sebenarnya negatif, berapa persen yang berhasil dikenali sebagai negatif oleh model.</p>
+</section>
+</section>
+<section id="f1-score" class="level3" data-number="7.6.4">
+<h3 data-number="7.6.4" class="anchored" data-anchor-id="f1-score"><span class="header-section-number">7.6.4</span> F1-Score</h3>
+<p>F1-Score merupakan rata-rata harmonik antara precision dan recall.</p>
+<p><span class="math display">\[F1-Score = \frac{2 \times Precision \times Recall}{Precision + Recall}\]</span></p>
+<p>atau dapat dituliskan sebagai:</p>
+<p><span class="math display">\[F1-Score = \frac{2TP}{2TP+FP+FN}\]</span></p>
+<p>Interpretasi: F1-Score memberikan ukuran keseimbangan antara Precision dan Recall, sehingga sangat berguna pada kasus <em>imbalanced classification</em>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages("caret")</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>CM0 <span class="ot">&lt;-</span> <span class="fu">confusionMatrix</span>(<span class="fu">as.factor</span>(pred_class0), credit<span class="sc">$</span>Credit_risk )</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>CM1 <span class="ot">&lt;-</span> <span class="fu">confusionMatrix</span>(<span class="fu">as.factor</span>(pred_class), credit<span class="sc">$</span>Credit_risk )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Pada kasus risiko kredit, sensitivity sering menjadi perhatian utama karena kesalahan dalam mendeteksi kredit buruk dapat menyebabkan kerugian finansial.</p>
+</section>
+<section id="roc-curve-dan-auc" class="level3" data-number="7.6.5">
+<h3 data-number="7.6.5" class="anchored" data-anchor-id="roc-curve-dan-auc"><span class="header-section-number">7.6.5</span> ROC Curve dan AUC</h3>
+<p>Kurva ROC (<em>Receiver Operating Characteristic</em>) digunakan untuk mengevaluasi kemampuan model pada berbagai nilai <em>cut-off</em> <span class="citation" data-cites="fawcett2006introduction">Fawcett (<a href="references.html#ref-fawcett2006introduction" role="doc-biblioref">2006</a>)</span>.</p>
+<p>Kurva ROC menggambarkan hubungan antara:</p>
+<ul>
+<li><p><em>True Positive Rate</em> (Sensitivity),</p></li>
+<li><p>dan <em>False Positive Rate</em> (1 − Specificity).</p></li>
+</ul>
+<p>Semakin besar luas area di bawah kurva (<em>Area Under Curve/AUC</em>), maka semakin baik kemampuan model dalam membedakan kategori risiko kredit. Ukuran utama pada ROC adalah <em>Area Under Curve</em> (AUC) <span class="citation" data-cites="Sutrisno2017AUC">Sutrisno dan Halim (<a href="references.html#ref-Sutrisno2017AUC" role="doc-biblioref">2017</a>)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>roc_obj <span class="ot">&lt;-</span> <span class="fu">roc</span>(credit<span class="sc">$</span>Credit_risk, pred_prob ) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting levels: control = GOOD, case = BAD</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting direction: controls &lt; cases</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(roc_obj)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">auc</span>(roc_obj)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Area under the curve: 0.7878</code></pre>
+</div>
+</div>
+<p>Tabel 7.3 memberikan acuan tentang interpretasi nilai AUC yang biasa digunakan.</p>
+<p><strong>Tabel 7.3.</strong> Interpretasi nilai AUC</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Nilai AUC</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0,50</td>
+<td>Tidak lebih baik dari tebakan acak</td>
+</tr>
+<tr class="even">
+<td>0,60 - 0,70</td>
+<td>Kurang baik</td>
+</tr>
+<tr class="odd">
+<td>0,70 - 0,80</td>
+<td>Cukup baik</td>
+</tr>
+<tr class="even">
+<td>0,80 - 0,90</td>
+<td>Baik</td>
+</tr>
+<tr class="odd">
+<td>&gt; 0,90</td>
+<td>Sangat baik</td>
+</tr>
+</tbody>
+</table>
+<p>Semakin besar nilai AUC, maka semakin baik kemampuan model membedakan kategori risiko kredit.</p>
+</section>
+<section id="memilih-model-prediksi-yang-baik-interpretasi-perbandingan-model" class="level3" data-number="7.6.6">
+<h3 data-number="7.6.6" class="anchored" data-anchor-id="memilih-model-prediksi-yang-baik-interpretasi-perbandingan-model"><span class="header-section-number">7.6.6</span> Memilih Model Prediksi yang Baik: Interpretasi Perbandingan Model</h3>
+<p>Model prediksi yang baik umumnya memiliki:</p>
+<ul>
+<li><p>accuracy tinggi,</p></li>
+<li><p>sensitivity dan specificity seimbang,</p></li>
+<li><p>nilai AUC yang besar,</p></li>
+<li><p>serta model yang sederhana dan mudah diinterpretasikan.</p></li>
+</ul>
+<p>Berdasarkan hasil evaluasi (lihat Tabel 7.4), Model1 dan Model2l memiliki tingkat accuracy yang hampir identik, yaitu sekitar 75%. Hal ini menunjukkan bahwa perbedaan cut-off tidak menyebabkan penurunan performa klasifikasi yang signifikan.</p>
+<p>Model1 menunjukkan nilai specificity dan balanced accuracy yang lebih tinggi dibandingkan Model2 . Hal ini mengindikasikan bahwa Model1 lebih baik dalam mendeteksi kredit buruk (<em>BAD</em>) serta memiliki keseimbangan klasifikasi yang lebih baik antara kategori positif dan negatif. Dalam konteks risiko kredit, kemampuan mendeteksi kredit buruk sangat penting karena berkaitan dengan potensi kerugian finansial akibat kesalahan pemberian kredit. Model2 memiliki sensitivity yang lebih tinggi dan memiliki kemampuan yang lebih baik dalam memprediksi kredit yang baik (GOOD).</p>
+<p><strong>Tabel 7.4</strong> Perbandingan performa model final dengan cut-off 0,5 dan optimal cut-off</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metode Evaluasi</th>
+<th>Model1: Cut-off = 0,5</th>
+<th>Model2: Cut-off - Optimal</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accuracy</td>
+<td>75.2%</td>
+<td>75.1%</td>
+<td>Kedua model memiliki tingkat akurasi yang hampir sama dalam melakukan klasifikasi risiko kredit</td>
+</tr>
+<tr class="even">
+<td>95% Confidence Interval</td>
+<td>(72.4%, 77.8%)</td>
+<td>(68.8%, 78.2%)</td>
+<td>Interval kepercayaan kedua model saling beririsan sehingga performanya relatif serupa</td>
+</tr>
+<tr class="odd">
+<td>Kappa</td>
+<td>0.452</td>
+<td>0.409</td>
+<td>Model1 dengan cut-off = 0,5 memiliki tingkat kesesuaian klasifikasi sedikit lebih baik</td>
+</tr>
+<tr class="even">
+<td>Sensitivity</td>
+<td>0.8671</td>
+<td>0.9071</td>
+<td>Model2 dengan cut-off optimal lebih baik dalam mendeteksi kredit baik (<em>GOOD</em>)</td>
+</tr>
+<tr class="odd">
+<td>Specificity</td>
+<td>0.4937</td>
+<td>0.3833</td>
+<td>Model1 lebih baik dalam mendeteksi kredit buruk (<em>BAD</em>)</td>
+</tr>
+<tr class="even">
+<td>Positive Predictive Value</td>
+<td>0.8281</td>
+<td>0.8059</td>
+<td>Prediksi kategori <em>GOOD</em> pada Model1 sedikit lebih akurat</td>
+</tr>
+<tr class="odd">
+<td>Negative Predictive Value</td>
+<td>0.5866</td>
+<td>0.5750</td>
+<td>Kemampuan kedua model dalam memprediksi kategori <em>BAD</em> relatif mirip</td>
+</tr>
+<tr class="even">
+<td>Balanced Accuracy</td>
+<td>0.6804</td>
+<td>0.6452</td>
+<td>Model awal memiliki keseimbangan sensitivity dan specificity yang lebih baik</td>
+</tr>
+</tbody>
+</table>
+<p>Pemilihan model juga harus mempertimbangkan konteks aplikasi. Pada analisis risiko kredit, model dengan sensitivity tinggi sering lebih diutamakan karena kegagalan mendeteksi kredit bermasalah dapat menyebabkan kerugian yang besar bagi institusi keuangan.</p>
+<p>Dengan demikian, model terbaik bukan hanya model dengan akurasi tertinggi, tetapi model yang mampu memberikan keseimbangan terbaik antara performa klasifikasi dan interpretabilitas model.</p>
+<p>Salah satu keterbatasan utama Youden Index adalah bahwa ukuran ini memberikan bobot yang sama terhadap sensitivitas dan spesifisitas, sehingga mengasumsikan bahwa kesalahan klasifikasi <em>false positive</em> dan <em>false negative</em> memiliki konsekuensi yang sama. Dalam banyak kasus nyata, seperti diagnosis medis atau penilaian risiko kredit, asumsi tersebut sering kali tidak realistis karena biaya atau dampak dari kedua jenis kesalahan dapat berbeda secara signifikan. Akibatnya, titik potong (<em>cutoff point</em>) yang memaksimalkan Youden Index belum tentu merupakan pilihan terbaik dari sudut pandang praktis atau ekonomi <span class="citation" data-cites="smits2010note">Smits (<a href="references.html#ref-smits2010note" role="doc-biblioref">2010</a>)</span>.</p>
+<p>Selain itu, Youden Index tidak mempertimbangkan prevalensi kelas dalam populasi. Oleh karena itu, nilai cutoff yang diperoleh mungkin kurang optimal ketika diterapkan pada data dengan distribusi kelas yang sangat tidak seimbang (<em>imbalanced data</em>). Pada kondisi tersebut, ukuran evaluasi lain seperti <em>Precision-Recall Curve</em>, <em>F1-score</em>, atau pendekatan berbasis biaya (<em>cost-sensitive analysis</em>) sering kali lebih informatif dibandingkan Youden Index <span class="citation" data-cites="fluss2005estimation">Fluss dkk. (<a href="references.html#ref-fluss2005estimation" role="doc-biblioref">2005</a>)</span>; <span class="citation" data-cites="smits2010note">Smits (<a href="references.html#ref-smits2010note" role="doc-biblioref">2010</a>)</span>.</p>
+<p>Selain itu pada kasus data yang tidak seimbang, accuracy sering kali memberikan gambaran yang menyesatkan sehingga precision, recall, F1-score, ROC-AUC lebih direkomendasikan sebagai ukuran performa model <span class="citation" data-cites="he2009learning">He dan Garcia (<a href="references.html#ref-he2009learning" role="doc-biblioref">2009</a>)</span>; <span class="citation" data-cites="davis2006relationship">Davis dan Goadrich (<a href="references.html#ref-davis2006relationship" role="doc-biblioref">2006</a>)</span>.</p>
+</section>
+</section>
+<section id="kasus-ketidakseimbangan-kelas-imbalanced-pada-regresi-logistik" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="kasus-ketidakseimbangan-kelas-imbalanced-pada-regresi-logistik"><span class="header-section-number">7.7</span> Kasus Ketidakseimbangan Kelas (<em>Imbalanced</em>) pada Regresi Logistik</h2>
+<p>Pada kasus klasifikasi biner, salah satu permasalahan yang sering muncul adalah ketidakseimbangan kelas (<em>Imbalanced Classification)</em> <span class="citation" data-cites="chawla2002smote">Chawla dkk. (<a href="references.html#ref-chawla2002smote" role="doc-biblioref">2002</a>)</span>. Kondisi ini terjadi ketika jumlah observasi pada salah satu kategori jauh lebih besar diban</p>
+<p>dingkan kategori lainnya. Pada <em>German Credit Dataset</em>, jumlah kategori <em>GOOD</em> lebih dominan dibandingkan kategori <em>BAD</em>, sehingga model cenderung lebih mudah memprediksi kategori mayoritas. Hal tersebut terlihat pada explorasi data awal (EDA), 70% dari dataset <em>German Credit</em> merupakan kredit yang baik (GOOD), sisanya merupakan kredit yang buruk (BAD).</p>
+<p>Ketidakseimbangan kelas dapat menyebabkan model menghasilkan nilai accuracy yang tinggi tetapi memiliki kemampuan yang rendah dalam mendeteksi kategori minoritas. Dalam kasus risiko kredit, kategori minoritas biasanya merupakan kredit buruk (<em>BAD</em>) yang justru menjadi perhatian utama dalam pengambilan keputusan kredit.</p>
+<p>Pada dataset yang tidak seimbang, model regresi logistik cenderung:</p>
+<ul>
+<li><p>lebih sering memprediksi kelas mayoritas,</p></li>
+<li><p>menghasilkan sensitivity atau specificity yang tidak seimbang,</p></li>
+<li><p>serta memiliki kemampuan yang rendah dalam mendeteksi kelas minoritas.</p></li>
+</ul>
+<p>Sebagai contoh, model dapat memiliki accuracy tinggi karena sebagian besar observasi berasal dari kategori <em>GOOD</em>, tetapi gagal mendeteksi kredit buruk secara tepat.</p>
+<section id="cara-mengatasi-imbalanced-data" class="level3" data-number="7.7.1">
+<h3 data-number="7.7.1" class="anchored" data-anchor-id="cara-mengatasi-imbalanced-data"><span class="header-section-number">7.7.1</span> Cara Mengatasi Imbalanced Data</h3>
+<p>Beberapa metode yang umum digunakan untuk menangani <em>imbalanced classification</em> antara lain <span class="citation" data-cites="chen2024survey">Chen dkk. (<a href="references.html#ref-chen2024survey" role="doc-biblioref">2024</a>)</span>:</p>
+<ul>
+<li><p><em>Oversampling</em>,</p></li>
+<li><p><em>Undersampling</em>,</p></li>
+<li><p>Synthetic Minority Over-sampling Technique (SMOTE),</p></li>
+<li><p>serta penyesuaian nilai <em>cut-off</em> klasifikasi.</p></li>
+</ul>
+<p>Pada bab ini digunakan metode SMOTE karena mampu menghasilkan data sintetis pada kelas minoritas sehingga distribusi data menjadi lebih seimbang tanpa menghilangkan banyak informasi dari kelas mayoritas.</p>
+</section>
+<section id="penangan-imbalanced-data-menggunakan-smote" class="level3" data-number="7.7.2">
+<h3 data-number="7.7.2" class="anchored" data-anchor-id="penangan-imbalanced-data-menggunakan-smote"><span class="header-section-number">7.7.2</span> Penangan Imbalanced Data Menggunakan SMOTE</h3>
+<p>SMOTE (<em>Synthetic Minority Over-sampling Technique -</em> <span class="citation" data-cites="chawla2002smote">Chawla dkk. (<a href="references.html#ref-chawla2002smote" role="doc-biblioref">2002</a>)</span>) merupakan metode <em>oversampling</em> yang membentuk observasi sintetis baru berdasarkan kedekatan antar data pada kelas minoritas. Metode ini membantu meningkatkan kemampuan model dalam mendeteksi kategori minoritas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(themis)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Recipe </span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>credit_recipe <span class="ot">&lt;-</span> <span class="fu">recipe</span>( Credit_risk <span class="sc">~</span> ., <span class="at">data =</span> credit ) <span class="sc">%&gt;%</span> </span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Ubah factor menjadi dummy variables </span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="co"># SMOTE </span></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="fu">step_smote</span>(Credit_risk) </span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepare data </span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>credit_smote <span class="ot">&lt;-</span> <span class="fu">prep</span>(credit_recipe) <span class="sc">%&gt;%</span> </span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bake</span>(<span class="at">new_data =</span> <span class="cn">NULL</span>) </span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Distribusi setelah SMOTE </span></span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(credit_smote<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+GOOD  BAD 
+ 700  700 </code></pre>
+</div>
+</div>
+</section>
+<section id="membangun-model-baru-setelah-smote" class="level3" data-number="7.7.3">
+<h3 data-number="7.7.3" class="anchored" data-anchor-id="membangun-model-baru-setelah-smote"><span class="header-section-number">7.7.3</span> Membangun Model Baru setelah SMOTE</h3>
+<p>Untuk meningkatkan keseimbangan distribusi kelas pada dataset, dilakukan penanganan <em>imbalanced data</em> menggunakan metode <em>Synthetic Minority Over-sampling Technique</em> (SMOTE). Selanjutnya, model regresi logistik baru dibangun menggunakan data hasil SMOTE untuk mengevaluasi performa klasifikasi setelah proses <em>oversampling</em> dilakukan.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>model_smote <span class="ot">&lt;-</span> <span class="fu">glm</span>(Credit_risk <span class="sc">~</span> ., <span class="at">data =</span> credit_smote, <span class="at">family =</span> binomial) </span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#summary(model_smote)</span></span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Setelah model regresi logistik dibangun menggunakan data hasil SMOTE, tahap berikutnya adalah melakukan prediksi klasifikasi dan mengevaluasi performa model menggunakan <em>confusion matrix</em>. Evaluasi ini bertujuan untuk mengetahui kemampuan model dalam mengklasifikasikan kategori risiko kredit secara tepat setelah proses <em>oversampling</em> dilakukan.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>pred_prob_smote <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_smote, </span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>                           <span class="at">type =</span> <span class="st">"response"</span>) </span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>pred_class_smote <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(pred_prob_smote <span class="sc">&gt;</span> <span class="fl">0.5</span>, <span class="st">"BAD"</span>, <span class="st">"GOOD"</span>) </span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>pred_class_smote <span class="ot">&lt;-</span> <span class="fu">factor</span>(pred_class_smote, </span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">levels</span>(credit_smote<span class="sc">$</span>Credit_risk)</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret) </span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a><span class="fu">confusionMatrix</span>(<span class="fu">as.factor</span>(pred_class_smote), credit_smote<span class="sc">$</span>Credit_risk)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+          Reference
+Prediction GOOD BAD
+      GOOD  521 148
+      BAD   179 552
+                                          
+               Accuracy : 0.7664          
+                 95% CI : (0.7434, 0.7884)
+    No Information Rate : 0.5             
+    P-Value [Acc &gt; NIR] : &lt; 2e-16         
+                                          
+                  Kappa : 0.5329          
+                                          
+ Mcnemar's Test P-Value : 0.09712         
+                                          
+            Sensitivity : 0.7443          
+            Specificity : 0.7886          
+         Pos Pred Value : 0.7788          
+         Neg Pred Value : 0.7551          
+             Prevalence : 0.5000          
+         Detection Rate : 0.3721          
+   Detection Prevalence : 0.4779          
+      Balanced Accuracy : 0.7664          
+                                          
+       'Positive' Class : GOOD            
+                                          </code></pre>
+</div>
+</div>
+<p>Performa model dengan data SMOTE selanjutnya dievaluasi menggunakan kurva ROC (<em>Receiver Operating Characteristic</em>) dan nilai AUC (<em>Area Under Curve</em>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>roc_smote <span class="ot">&lt;-</span> <span class="fu">roc</span>(credit_smote<span class="sc">$</span>Credit_risk, pred_prob_smote) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting levels: control = GOOD, case = BAD</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting direction: controls &lt; cases</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(roc_smote, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">3</span>, </span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"ROC - Curve _ Log Reg dengan SMOTE"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_LogisticRegression_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">auc</span>(roc_smote)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Area under the curve: 0.8451</code></pre>
+</div>
+</div>
+<p>Terlihat bahwa AUC pada model ini jauh lebih baik, yaitu 0,8416.</p>
+</section>
+</section>
+<section id="kesimpulan" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="kesimpulan"><span class="header-section-number">7.8</span> Kesimpulan</h2>
+<p>Pada bab ini telah dibahas penerapan regresi logistik untuk menganalisis risiko kredit menggunakan <em>German Credit Dataset</em>. Hasil analisis menunjukkan bahwa variabel seperti durasi kredit, status rekening, tabungan, lama bekerja, dan tujuan kredit memiliki pengaruh signifikan terhadap risiko kredit. Model final menghasilkan performa klasifikasi yang hampir sama dengan model awal meskipun menggunakan variabel yang lebih sedikit sehingga lebih sederhana dan mudah diinterpretasikan. Selain itu, penanganan <em>imbalanced data</em> menggunakan metode SMOTE membantu meningkatkan kemampuan model dalam mendeteksi kategori risiko kredit buruk. Secara keseluruhan, regresi logistik merupakan metode yang efektif dan interpretatif untuk mendukung analisis serta pengambilan keputusan risiko kredit.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-chawla2002smote" class="csl-entry" role="listitem">
+Chawla, Nitesh V., Kevin W. Bowyer, Lawrence O. Hall, dan W. Philip Kegelmeyer. 2002. <span>“SMOTE: Synthetic Minority Over-sampling Technique.”</span> <em>Journal of Artificial Intelligence Research</em> 16: 321–57. <a href="https://doi.org/10.1613/jair.953">https://doi.org/10.1613/jair.953</a>.
+</div>
+<div id="ref-chen2024survey" class="csl-entry" role="listitem">
+Chen, Wuxing, Kaixiang Yang, Zhiwen Yu, dan Yifan Shi. 2024. <span>“A Survey on Imbalanced Learning: Latest Research, Applications and Future Directions.”</span> <em>Artificial Intelligence Review</em>, advance online publication. <a href="https://doi.org/10.1007/s10462-024-10759-6">https://doi.org/10.1007/s10462-024-10759-6</a>.
+</div>
+<div id="ref-davis2006relationship" class="csl-entry" role="listitem">
+Davis, Jesse, dan Mark Goadrich. 2006. <span>“The Relationship Between Precision-Recall and ROC Curves.”</span> <em>Proceedings of the 23rd International Conference on Machine Learning</em>, 233–40. <a href="https://doi.org/10.1145/1143844.1143874">https://doi.org/10.1145/1143844.1143874</a>.
+</div>
+<div id="ref-fawcett2006introduction" class="csl-entry" role="listitem">
+Fawcett, Tom. 2006. <span>“An Introduction to ROC Analysis.”</span> <em>Pattern Recognition Letters</em> 27 (8): 861–74. <a href="https://doi.org/10.1016/j.patrec.2005.10.010">https://doi.org/10.1016/j.patrec.2005.10.010</a>.
+</div>
+<div id="ref-fluss2005estimation" class="csl-entry" role="listitem">
+Fluss, Ronen, David Faraggi, dan Benjamin Reiser. 2005. <span>“Estimation of the Youden Index and Its Associated Cutoff Point.”</span> <em>Biometrical Journal</em> 47 (4): 458–72. <a href="https://doi.org/10.1002/bimj.200410135">https://doi.org/10.1002/bimj.200410135</a>.
+</div>
+<div id="ref-hastie2009elements" class="csl-entry" role="listitem">
+Hastie, Trevor, Robert Tibshirani, dan Jerome Friedman. 2009. <em>The Elements of Statistical Learning</em>. 2 ed. Springer. <a href="https://doi.org/10.1007/978-0-387-84858-7">https://doi.org/10.1007/978-0-387-84858-7</a>.
+</div>
+<div id="ref-he2009learning" class="csl-entry" role="listitem">
+He, Haibo, dan Edwardo A. Garcia. 2009. <span>“Learning from Imbalanced Data.”</span> <em>IEEE Transactions on Knowledge and Data Engineering</em> 21 (9): 1263–84. <a href="https://doi.org/10.1109/TKDE.2008.239">https://doi.org/10.1109/TKDE.2008.239</a>.
+</div>
+<div id="ref-hofmann1994statlog" class="csl-entry" role="listitem">
+Hofmann, Hans. 1994. <em>Statlog (German Credit Data) [Dataset]</em>. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C5NC77">https://doi.org/10.24432/C5NC77</a>.
+</div>
+<div id="ref-hosmer2013applied" class="csl-entry" role="listitem">
+Hosmer, David W., Stanley Lemeshow, dan Rodney X. Sturdivant. 2013. <em>Applied Logistic Regression</em>. 3 ed. Wiley. <a href="https://doi.org/10.1002/9781118548387">https://doi.org/10.1002/9781118548387</a>.
+</div>
+<div id="ref-james2021introduction" class="csl-entry" role="listitem">
+James, Gareth, Daniela Witten, Trevor Hastie, dan Robert Tibshirani. 2021. <em>An Introduction to Statistical Learning: with Applications in R</em>. 2 ed. Springer. <a href="https://doi.org/10.1007/978-1-0716-1418-1">https://doi.org/10.1007/978-1-0716-1418-1</a>.
+</div>
+<div id="ref-kuhn2013applied" class="csl-entry" role="listitem">
+Kuhn, Max, dan Kjell Johnson. 2013. <em>Applied Predictive Modeling</em>. Springer. <a href="https://doi.org/10.1007/978-1-4614-6849-3">https://doi.org/10.1007/978-1-4614-6849-3</a>.
+</div>
+<div id="ref-powers2011evaluation" class="csl-entry" role="listitem">
+Powers, David M. W. 2011. <span>“Evaluation: From Precision, Recall and F-Measure to ROC, Informedness, Markedness and Correlation.”</span> <em>Journal of Machine Learning Technologies</em> 2 (1): 37–63.
+</div>
+<div id="ref-ruopp2008youden" class="csl-entry" role="listitem">
+Ruopp, Marc D., Neil J. Perkins, Brian W. Whitcomb, dan Enrique F. Schisterman. 2008. <span>“Youden Index and Optimal Cut-Point Estimated from Observations Affected by a Lower Limit of Detection.”</span> <em>Biometrical Journal</em> 50 (3): 419–30. <a href="https://doi.org/10.1002/bimj.200710415">https://doi.org/10.1002/bimj.200710415</a>.
+</div>
+<div id="ref-smits2010note" class="csl-entry" role="listitem">
+Smits, Niels. 2010. <span>“A Note on Youden’s J and Its Cost Ratio.”</span> <em>BMC Medical Research Methodology</em> 10: 89. <a href="https://doi.org/10.1186/1471-2288-10-89">https://doi.org/10.1186/1471-2288-10-89</a>.
+</div>
+<div id="ref-Sutrisno2017AUC" class="csl-entry" role="listitem">
+Sutrisno, Hendri, dan Siana Halim. 2017. <span>“Credit Scoring Refinement Using Optimized Logistic Regression.”</span> <em>2017 International Conference on Soft Computing, Intelligent System and Information Technology (ICSIIT)</em>, 26–31. <a href="https://doi.org/10.1109/ICSIIT.2017.48">https://doi.org/10.1109/ICSIIT.2017.48</a>.
+</div>
+<div id="ref-youden1950index" class="csl-entry" role="listitem">
+Youden, William J. 1950. <span>“Index for Rating Diagnostic Tests.”</span> <em>Cancer</em> 3 (1): 32–35. <a href="https://doi.org/10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3">https://doi.org/10.1002/1097-0142(1950)3:1&lt;32::AID-CNCR2820030106&gt;3.0.CO;2-3</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Disalin!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Disalin!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./06_HighSchoolMultivariate.html" class="pagination-link" aria-label="High School: A Multivariate Mixed-Effect Model">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./08_DoctorVisits.html" class="pagination-link" aria-label="Doctor Visits: Regresi Poisson dan Negative Binomial">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

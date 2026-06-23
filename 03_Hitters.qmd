@@ -1,0 +1,645 @@
+---
+title: "Hitters: Ridge - Lasso Regressions"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Dataset Hitters berisi informasi statistik performa pemain baseball profesional (Major League Baseball - MLB) beserta gaji tahunan mereka. Dataset ini mencakup 322 pemain dengan 20 variabel, yang terdiri dari statistik performa permainan selama satu musim, statistik karir kumulatif, serta beberapa variabel kategorikal yang menggambarkan liga dan divisi pemain @james2021introduction
+
+Variabel target utama dalam analisis ini adalah Salary, yang merepresentasikan gaji tahunan pemain dalam ribuan dolar. Variabel prediktor mencakup indikator performa seperti jumlah hits, run, RBI, home runs, serta indikator pengalaman seperti jumlah tahun bermain (Years) dan statistik karir kumulatif.
+
+Variabel-variabel yang tercatat pada dataset ini adalah
+
+- AtBat – jumlah kesempatan memukul pada musim sebelumnya
+
+- Hits – jumlah pukulan berhasil
+
+- HmRun - jumlah home runs
+
+- Runs – jumlah skor yang dihasilkan pemain
+
+- RBI (Runs Batted In) – jumlah kontribusi pemain dalam menghasilkan skor
+
+- Walks – jumlah kesempatan berjalan ke base tanpa memukul bola
+
+- Years – jumlah tahun pengalaman bermain di liga utama
+
+- CAtBat, CHits, CHmRun, CRuns, CRBI, CWalks – statistik kumulatif sepanjang karier pemain
+
+- League, Division, NewLeague – informasi kategori liga pemain
+
+- PutOuts, Assists, Errors – statistik pertahanan pemain
+
+- Salary - gaji tahunan pemain pada hari pembukaan (opening day) dalam ribuan USD
+
+- NewLeague - variabel kategori yang menunjukkan asal liga dari pemain, A dan N
+
+Variabel-variabel tersebut memberikan gambaran yang cukup lengkap mengenai performa pemain baik dalam aspek ofensif maupun defensif.
+
+## Tujuan Analisis
+
+Dalam konteks analisis statistik, dataset Hitters menarik karena beberapa alasan.
+
+1.  Jumlah variabel prediktor relatif banyak dibandingkan jumlah observasi, sehingga berpotensi menimbulkan masalah seperti multikolinearitas.
+
+2.  Hubungan antara performa pemain dan gaji tidak selalu sederhana, sehingga metode regresi yang lebih fleksibel sering diperlukan untuk menghasilkan model yang stabil.
+
+3.  Variabel respon tidak terdistribusi normal.
+
+4.  Variabel yang tercatat merupakan kombinasi dari variabel numerik dan kategorikal.
+
+Oleh karena itu, dataset ini sering digunakan untuk mendemonstrasikan berbagai metode pemodelan regresi modern, termasuk ridge regression, lasso regression, serta teknik model selection lainnya. Melalui dataset ini, peneliti dapat mengeksplorasi bagaimana kombinasi berbagai indikator performa pemain dapat digunakan untuk memprediksi tingkat kompensasi yang diterima pemain dalam dunia olahraga profesional.
+
+Dalam bagian berikutnya, dataset Hitters akan digunakan untuk membangun model regresi dengan pendekatan regularisasi, sehingga memungkinkan evaluasi bagaimana teknik seperti ridge dan lasso dapat membantu mengatasi kompleksitas model dan meningkatkan kemampuan prediksi.
+
+## Exploratory Data Analysis (EDA)
+
+Sebelum membangun model regresi, penting untuk melakukan Exploratory Data Analysis (EDA) untuk memahami karakteristik data, distribusi variabel, serta hubungan awal antar variabel. Tahap ini membantu mengidentifikasi potensi masalah seperti missing values, outliers, dan korelasi antar variabel yang dapat memengaruhi proses pemodelan.
+
+Dataset Hitters berisi informasi statistik pemain Major League Baseball serta gaji pemain pada musim berikutnya. Dataset Hitters tersedia pada paket ISLR
+
+```{r warning = FALSE, message = FALSE}
+library(ISLR)
+library(ggplot2)
+library(dplyr)
+library(corrplot)
+library(GGally)
+
+data(Hitters)
+head(Hitters)
+dim(Hitters)
+```
+
+Dataset ini memiliki dimensi 322 baris, 20 variabel serta mengandung beberapa nilai hilang (missing value) pada variabel Salary sehingga perlu dihapus.
+
+```{r}
+Hitters <- na.omit(Hitters)
+dim(Hitters)
+```
+
+Setelah missing value dihapuskan dimensi data berubah menjadi 263 baris dan 20 variabel.
+
+### Statistik Deskriptif
+
+Statistik desktriptif digunakan untuk memahami skala, variasi dan distribusi dari setiap variabel numerik.
+
+```{r}
+Hitters %>%
+  select_if(is.numeric) %>%
+  summary()
+```
+
+Ringkasan statistik ini menunjukkan bahwa variabel performa pemain memiliki rentang nilai yang cukup luas. Sebagai contoh, jumlah hits dalam satu musim berkisar dari 1 hingga 238 pukulan. Hal ini mencerminkan signifikansi dari variasi performa pemain.
+
+Selain itu dapat dilihat bahwa gaji (Salary) minimum dari pemain baseball adalah \$67 dengan median \$425 dan maksimum \$2460. Perbedaan ini mengindikasikan adanya ketidakseimbangan distribusi gaji pemain. Sebagian besar pemain menerima gaji moderat, sementara sejumlah kecil pemain bintang memperoleh gaji yang sangat tinggi. Hal seperti ini merupakan fenomena umum dalam industri olahraga profesional.
+
+Untuk itu EDA ini akan lebih menyoroti variabel Salary ini terhadap variabel-variabel yang lain.
+
+### Distribusi Variabel Salary
+
+Visualisasi distribusi sangat penting karena banyak model regresi sensitif terhadap distribusi data
+
+```{r}
+ggplot(Hitters, aes(x = Salary)) +
+  geom_histogram(fill = "steelblue", bins = 20) +
+  labs(title = "Distribution of Player Salary",
+       x = "Salary",
+       y = "Frequency") +
+  theme_minimal()
+```
+
+Histogram menunjukkan bahwa distribusi Salary bersifat miring ke kanan (right-skewed). Hal ini berarti sebagian besar pemain memiliki gaji pada tingkat rendah hingga menengah, sementara sejumlah kecil pemain memperoleh gaji jauh lebih tinggi dibandingkan pemain lainnya.
+
+Distribusi seperi ini sering ditemukan dalam data ekonomi dan keuangan. Dalam konteks pemodelan statistik, e.g. regresi linear, kondisi tersebut sering ditangani dengan menggunakan transformasi logaritmik. Transformasi logaritmik ini akan mengubah distribusi variabel Salary menjadi lebih simetris dan memenuhi asumsi pada model regresi linear.
+
+### Korelasi antar Variabel Numerik
+
+```{r warning = FALSE, message = FALSE}
+library(corrplot)
+
+numeric_data <- Hitters %>% select_if(is.numeric)
+cor_matrix <- cor(numeric_data)
+
+corrplot(cor_matrix, method="color", type="upper")
+```
+
+Analisis korelasi menunjukkan bahwa beberapa variabel memiliki korelasi sangat tinggi, khususnya antara statistik performa musiman dan karir kumulatif. Sebagai contoh, variabel Hits berkorelasi kuat dengan CHits, Runs dengan CRuns, dan RBI dengan CRBI. Hal ini wajar karena CHits, CRuns dan CRBI merupakan nilai kumulatif dari variabel yang bersangkutan.
+
+Hal ini menunjukkan adanya multicollinearity, yaitu kondisi dimana beberapa variabel prediktod memberikan informasi yang sangat mirip. Dalam konteks regresi linear klasik, multicollinearity dapat menyebakan ketidakstabilan dalam estimasi koefisien.
+
+Untuk itu akan digunakan pendekatan regularized regression, seperti ridge dan lasso regression untuk memodelkan dataset ini.
+
+### Hubungan Performa Pemain dan Salary
+
+Hubungan antara performa pemain dan gaji dapat dianalisis melalui scatter plot.
+
+```{r}
+ggplot(Hitters, aes(Hits, Salary)) +
+  geom_point(color="darkblue") +
+  geom_smooth(method="lm", color="red") +
+  theme_minimal()
+```
+
+Grafik menunjukkan adanya hubungan positif antara jumlah Hits dan Salary. Hal ini menandakan bahwa pemain dengan performa batting yang lebih baik cenderung memperoleh gaji yang lebih tinggi.
+
+Namun hubungan ini tidak sepenuhnya linear. Terdapat beberapa pemin dengan performa tinggi namun memiliki gaji yang relatif moderat, sementara pemain lain memperoleh gaji yang sangat tinggi mestipun performanya tidak jauh berbeda. Hal ini menunjukkan bahwa faktor lain, seperti reputasi pemain, pengalaman atau posisi dalam tim juga dapat mempengaruhi gaji.
+
+### Pengaruh Pengalaman terhadap Salary
+
+Variabel Years, yang merepresentasikan jumlah tahun pemain bermain di liga utama, memberikan indikasi pengalaman pemain.
+
+```{r}
+ggplot(Hitters, aes(x = Years, y = Salary)) +
+  geom_point() +
+  geom_smooth(method="lm") +
+  theme_minimal()
+```
+
+Hasil visualisasi menunjukkan bahwa pemain dengan pengalaman yang lebih panjang cenderung memperoleh gaji lebih tinggi. Hal ini sejalan dengan teori ekonomi tenaga kerja yang menyatakan bahwa akumulasi pengalaman sering kali meningkatkan nilai pasar tenaga kerja.
+
+Namun demikian, terdapat variasi yang cukup besar pada setiap tingkat pengalaman, yang menunjukkan bahwa pengalaman saja tidak cukup untuk menjelaskan variasi gaji pemain secara penuh.
+
+### Hubungan Salary berdasarkan League
+
+```{r}
+
+ggplot(Hitters,aes(x = League,y = Salary,fill = League)) +     geom_boxplot() +   
+    theme_minimal()
+```
+
+Boxplot menunjukkan distribusi gaji pemain pada dua liga: American League (A) dan National League(N). Distribusi gaji pada kedua liga relatif mirip. Dapat dilihat terdapat beberapa outlier pemain dengan gaji yang sangat tinggi.
+
+### Outlier Detection
+
+Dalam analisis regresi, keberadaan outlier (pencilan) dapat mempengaruhi estimasi parameter dan menurunkan stabilitas model. Oleh karena itu, identifikasi outlier merupakan langah penting dalam tahap EDA.
+
+```{r}
+ggplot(Hitters, aes(y = Salary)) +
+  geom_boxplot(fill="lightblue") +
+  theme_minimal()
+```
+
+Boxplot menunjukkan adanya beberapa nilai Salary yang jauh lebih tinggi dibandingkan dengan sebagian besar pemain. Nilai-nilai ini berada di luar batas atas whisker (kumis), yang secara statistik biasanya didefinisikan sebagai
+
+$$Q3 + 1.5 IQR$$
+
+Rumusan tentang Boxplot dapat dilihat secara detail pada @halim2025statistika
+
+Hal ini menunjukkan bahwa terdapat pemain dengan gaji yang sangat tinggi yang dapat diindikasikan sebagai outlier. Namun demikian dalam konteks ekonomi olahraga profesional, nilai ekstrem ini merupakan hal yang wajar terjadi. Pemain bintang akan mendapatkan nilai kontrak besar. Oleh karena itu, outlier tidak selalu harus dihapus, tetapi perlu dipertimbangkan dampaknya terhadap model.
+
+Identifikasi outlier secara numerik
+
+```{r}
+Q1 <- quantile(Hitters$Salary, 0.25)
+Q3 <- quantile(Hitters$Salary, 0.75)
+
+IQR_value <- IQR(Hitters$Salary)
+
+upper_bound <- Q3 + 1.5 * IQR_value
+lower_bound <- Q1 - 1.5 * IQR_value
+
+outliers <- Hitters %>%
+  filter(Salary > upper_bound | Salary < lower_bound)
+
+outliers
+```
+
+Hasil identifikasi ini menunjukkan bahwa terdapat pemain dengan gaji yang jauh di atas distribusi umum. Kondisi ini dapat menyebabkan: heteroskedasticity (variance tidak konstan) dan model sensitive terhadap observasi eksterm. Untuk mengatasi hal ini biasanya digunakan pendekatan log-transformation atau robust regression.
+
+### Transformasi Log pada Salary
+
+Seperti terlihat pada analisis sebelumnya, distribusi Salary sangat miring ke kanan (right skew). Salah satu pendekatan yang umum digunakan untuk mengatasi hal ini adalah dengan melalukan transformasi log pada data Salary.
+
+```{r}
+Hitters$logSalary <- log(Hitters$Salary)
+```
+
+Pengaruh dari transformasil logarithmic ini dapat dilihat dengan membandingkan distribusi Salary dan log(Salary)
+
+```{r}
+ggplot(Hitters, aes(x = logSalary)) +
+  geom_histogram(bins=20, fill="darkgreen", color="white") +
+  theme_minimal()
+```
+
+Terlihat bahwa transformasi log menghasilkan distribusi yang lebih simetris dan mendekati normal bila dibandingkan dengan distribusi Salary aslinya.
+
+Hal ini memiliki beberapa keuntungan dalam pemodelan regresi:
+
+1.  Mengurangi skewness distribusi variabel respon
+2.  Mengurangi pengaruh outlier ekstrem
+3.  Membantu memenuhi asumsi normalitas residual (IIDN)
+
+### Insight Utama dari EDA
+
+Dari EDA di atas dapat kita lihat bahwa:
+
+Pertama, variabel Salary sangat tidak simetris dan menunjukkan pola miring ke kanan. Hal ini menunjukkan adanya ketimpangan distribusi gaji di antara pemain. Deteksi outlier dengan menggunakan Boxplot mengindikasikan pemain dengan kontrak bernilai sangat tinggi ditengarai sebagai outlier. Namun demikian outlier ini merupakan fenomena realistis dalam industri olahraga profesional dan tidak seharusnya dihapus dari data. Untuk mengatasi permasalahan ini salah satu cara yang perlu dilakukan adalah dengan melakukan transformasi log(Salary). Transformasi logaritmic ini akan menghasilkan distribusi yang lebih simetris dan meningkatkan linearitas hubungan antara variabel prediktor dan variabel respon.
+
+Kedua, terdapat korelasi yang kuat antara beberapa variabel prediktor, terutama antara statistik performa musiman dan statistik karir. Kondisi ini menunjukkan adanya potensi multicollinearity dalam model regresi. Keberadaan multicollinearity menunjukkan bahwa metode regresi klasik mungkin kurang optimal, sehingga pendekatan regularization seperti rigde atau lasso menjadi lebih sesuai.
+
+Ketiga, performa pemain, khususnya indikator batting seperti jumlah hits and runs menunjukkan hubungan positif dengan gaji. Hal ini menunjukkan bahwa performa olahraga memiliki pengaruh nyata terhadap nilai ekonomi pemain. Kombinasi variabel performa dan pengalaman dapat digunakan sebagai prediktor yang kuat dalam menjelaskan variasi gaji pemain.
+
+Keempat, pengalaman pemain juga menunjukkan hubungan positif dengan gaji, meskipun pengaruhnya tidak sepenuhnya deterministik.
+
+## Feature Engineering dan Data Preprocessing
+
+Setelah tahap exploratory data analysis (EDA) dilakukan, langkah selanjutnya dalam proses analisis data adalah melakukan feature engineering dan data preprocessing. Tahap ini memiliki peran penting dalam memastikan bahwa data yang akan digunakan dalam pemodelan statistik telah berada dalam bentuk yang sesuai dengan asumsi model serta mampu memberikan informasi yang optimal bagi proses pembelajaran model.
+
+Secara umum, feature engineering merujuk pada proses transformasi dan konstruksi variabel yang bertujuan untuk meningkatkan kemampuan variabel prediktor dalam menjelaskan variasi variabel respon. Proses ini dapat meliputi transformasi variabel, pembuatan variabel baru, pengkodean variabel kategorikal, serta pemilihan representasi data yang lebih informatif.
+
+Sementara itu, data preprocessing merupakan serangkaian prosedur yang dilakukan untuk mempersiapkan data sebelum tahap pemodelan. Langkah-langkah yang termasuk dalam tahap ini antara lain penanganan missing values, transformasi distribusi variabel, normalisasi atau standardisasi skala variabel, serta pemisahan data ke dalam subset pelatihan dan pengujian.
+
+Dalam konteks dataset Hitters, hasil analisis eksploratif sebelumnya menunjukkan beberapa karakteristik penting data yang perlu diperhatikan sebelum proses pemodelan dilakukan. Pertama, variabel Salary memiliki distribusi yang sangat condong ke kanan (right-skewed), sehingga transformasi logaritmik diperlukan untuk meningkatkan kesimetrian distribusi dan stabilitas model regresi. Kedua, dataset ini mengandung kombinasi variabel numerik dan kategorikal yang memerlukan proses pengkodean agar dapat digunakan dalam model regresi. Ketiga, terdapat indikasi multicollinearity di antara beberapa variabel prediktor, yang mengharuskan variabel-variabel tersebut berada pada skala yang sebanding sebelum digunakan dalam metode regularisasi.
+
+Selain itu, metode regresi modern seperti Ridge regression dan Lasso regression sangat sensitif terhadap skala variabel prediktor. Oleh karena itu, proses standardisasi variabel menjadi langkah yang sangat penting untuk memastikan bahwa setiap variabel mendapatkan penalti regularisasi secara proporsional.
+
+Berdasarkan pertimbangan tersebut, bagian ini akan membahas secara sistematis beberapa langkah utama dalam feature engineering dan data preprocessing yang meliputi transformasi variabel respon, pengkodean variabel kategorikal, standardisasi variabel prediktor, serta pembagian dataset menjadi data pelatihan dan data pengujian. Melalui tahapan ini, dataset akan dipersiapkan secara optimal sehingga dapat digunakan secara efektif dalam pembangunan dan evaluasi model regresi pada tahap analisis berikutnya.
+
+### Transformasi Variabel Respon
+
+Seperti yang telah ditunjukkan pada analisis sebelumnya, distribusi Salary bersifat sangat right-skewed. Untuk mengurangi skewness dan meningkatkan linearitas hubungan dengan variabel prediktor, dilakukan transformasi logaritmik.
+
+```{r}
+Hitters$logSalary <- log(Hitters$Salary)
+```
+
+Dalam model regresi, koefisien pada model log-linear dapat diinterpretasikan sebagai persentase perubahan gaji akibat perubahan satu unit variabel prediktor.
+
+### Pengkodean Variabel Kategorikal
+
+Dataset Hitters memiliki beberapa variabel kategorikal: League, Division, dan NewLeague. Model regresi memerlukan variabel numerik, sehingga variabel kategorikal perlu dikonversi menjadi dummy variables.
+
+```{r}
+Hitters <- Hitters %>%
+  mutate(
+    League = as.factor(League),
+    Division = as.factor(Division),
+    NewLeague = as.factor(NewLeague)
+  )
+```
+
+Kemudian dibuat dummy variables menggunakan fungsi `model.matrix()`.
+
+```{r}
+x <- model.matrix(logSalary ~ .-Salary, Hitters)[,-1]
+```
+
+Penjelasan:
+
+- `model.matrix()` mengubah variabel kategorikal menjadi dummy variable
+
+- `[,-1]` menghapus intercept karena akan ditangani oleh model
+
+### Memisahkan Variabel Prediktor dan Respon
+
+Setelah proses encoding, data dipisahkan menjadi: $X$ matriks prediktor dan $y$ variabel respon
+
+```{r}
+y <- Hitters$logSalary
+```
+
+Sekarang dataset siap digunakan untuk berbagai metode regresi.
+
+### Standardisasasi Variabel Prediktor
+
+Metode regularisasi seperti ridge dan lasso sensitif terhadap skala variabel. Oleh karena itu, variabel prediktor perlu dinormalisasi atau distandardisasi.
+
+Standardisasi dilakukan dengan mengubah setiap variabel menjadi:
+
+$$z = \frac{x-\mu}{\sigma}$$
+
+dimana $\mu$ adalah rata-rata variabel dan $\sigma$ adalah standar deviasi variabel. Dalam R, standarisasi dapat dilakukan sebagai berikut:
+
+```{r}
+x_scaled <- scale(x)
+```
+
+Standardisasi memastikan bahwa semua variabel memiliki mean = 0 dan standar deviasi = 1. Hal ini peniting agar penalti pada metode rigde dan lasso diberikan secara adil pada setiap variabel prediktor.
+
+### Membagi Data Training dan Testing
+
+Untuk mengevaluasi performa model secara objektif, data biasanya dibagi menjadi training set dan testing set. Pembagian ini menggunakan 70% data untuk training dan 30% data untuk testing. Pendekatan ini membantu menghindari overfitting dan memberikan estimasi performa model yang lebih realistis.
+
+```{r}
+set.seed(123)
+
+train_index <- sample(1:nrow(x_scaled), 0.7*nrow(x_scaled))
+
+x_train <- x_scaled[train_index,]
+x_test <- x_scaled[-train_index,]
+
+y_train <- y[train_index]
+y_test <- y[-train_index]
+```
+
+## Pemodelan Regressi
+
+Setelah melalui tahap exploratory data analysis (EDA) serta proses feature engineering dan data preprocessing, langkah selanjutnya dalam analisis data adalah melakukan pemodelan regresi. Tahap ini bertujuan untuk membangun model statistik yang mampu menjelaskan hubungan antara variabel respon dan sejumlah variabel prediktor, serta menghasilkan kemampuan prediksi yang baik terhadap data baru.
+
+Sebagai langkah awal, analisis dimulai dengan membangun model dasar menggunakan Multiple linear regression. Model ini berfungsi sebagai baseline model, yang memberikan gambaran awal mengenai hubungan antara variabel prediktor dan variabel respon tanpa menggunakan teknik regularisasi. Baseline model ini juga berperan sebagai titik pembanding bagi metode pemodelan yang lebih lanjut.
+
+Namun demikian, dataset dengan jumlah variabel prediktor yang relatif banyak sering kali menghadapi masalah seperti multicollinearity. Untuk mengatasi permasalahan tersebut, pada bagian selanjutnya juga akan diperkenalkan pendekatan regularized regression, yaitu metode regresi yang menambahkan penalti pada estimasi koefisien untuk meningkatkan stabilitas model dan mengurangi kompleksitas model. Dua metode yang akan dibahas dalam analisis ini adalah Ridge regression dan Lasso regression.
+
+### Baseline Model: Multiple Linear Regressi
+
+Model regresi linear berganda (Multiple Linear Regressi) dapat dinyatakan sebagai:
+
+$$log(Salary) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + ...+ \beta_p X_p+ \epsilon$$
+
+dimana:
+
+- $log(Salary)$ adalah variabel respon
+
+- $X_1, X_2,...,X_p$ adalah variabel prediktor
+
+- $\beta_0$ adalah intercept
+
+- $\beta_i, i = 1,2, ...,p$ adalah koefisien regresi
+
+- $\epsilon$ adalah error term
+
+Model baseline dapat diestimasi dengan menggunakan R sebagai berikut:
+
+```{r}
+baseline_model <- lm(logSalary ~ .-Salary, data = Hitters)
+
+summary(baseline_model)
+```
+
+Prediktor variabel yang memiliki pengaruh signifikan (dengan $\alpha = 0.05$) terhadap logSalary adalah: AtBat, Hits, Walks, Years, Cwalks dan PotOuts. Dummy variabel yang memiliki pengaruh signifikan ternadap logSarary adalah DivisionW ($\alpha = 0.05$) dan LelagueN ($\alpha = 0.1$). Prediktor variabel yang lain tidak signifikan karena adanya multicollinearity antar prediktor.
+
+Selain itu model ini hanya memiliki R-squared sebesar 0.5586 dan Adjusted R-squared sebesar 0.524. Hal ini berarti model hanya mampu menjelaskan tentang total variasi data sebesar 55.86% saja.
+
+Model ini dapat dituliskan sebagai berikut:
+
+$$log(Salary) = 4.6 - 0.0029 AtBat + 0.013 Hits + 0.0109 Walks + 0.057 Years $$ $$ \hspace{3.2cm} - 0.001 CWalks + 2.82 LeagueN - 0.17 DivisionW + 0.0003 PutOuts$$
+
+Secara umum, jika koefisien suatu variabel adalah $\beta$, maka perubahan pada $Salary$ dapat didekati (diaproksimasi) sebagai
+
+$$\% \Delta Salary \approx (e^\beta -1) \times100$$
+
+Secara keseluruhan interpretasi model dapat dilihat pada Tabel 1. Sebagai contoh akan diberikan interpretasi dari persamaan di atas sebagai berikut:
+
+- Intercept = 4.6. Intercep menunjukkan nilai log(Salary) ketika semua variabel prediktor bernilai nol. Jika dikonversikan kembali ke skala salary
+
+  $$Salary \approx e^{4.6} \approx 99.5$$
+
+  Artinya, ketika semua variabel bernilai nol, model memprediksi gaji sekitar 99.5 ribu dollar. Namun demikian dalam praktiknya interpretasi intercept sering kali tidak terlalu bermakna karen kondisi semua variabel bernilai nol jarang terjadi pada data nyata.
+
+- Koefisien pada variabel AtBat = -0.0029. Koefisien negatif menunjukkan bahwa peningkatan jumlah kesempatan batting(AtBat) sedikit berkorelasi dengan penurunan gaji pemain, dengan asumsi variabel lain konstan. Tambahan 10 AtBat akan menurunkan gaji sekitar 2.9%. Interpretasi ini dapat terjadi karena variabel Hits juga ada dalam model. Dengan kata lain, setelah memperhitungkan jumlah hits yang berhasil, peningkatan kesempatan batting tanpa peningkatan produktivitas dapat mencerminkan efisiensi batting yang lebih rendah.
+
+- Koefisien pada variabel Hits = 0.013. Koefisien positif menunjukkan bahwa performa hitting memiliki pengaruh kuat terhadap gaji pemain. Setiap penambahan 1 pukulan sukses (hit) akan meningkatkan gaji sekitar 1.3%. Penambahan jumlah pukulan sukses (Hits) sebanyak 10, akan meningkatkan gaji sekitar 13%. Hal ini menunjukkan bahwa kemampuan menghasilkan hits merupakan faktor utama dalam menentukan nilai ekonomi pemain.
+
+Table 1. Interpretasi koefisien model
+
+| Variabel | Koefisien | Perubahan Salary (%) | Interpretasi |
+|----|----|----|----|
+| Intercept | 4.6 | – | Nilai dasar log(Salary) ketika semua variabel bernilai nol |
+| AtBat | -0.0029 | ≈ -0.29% | Tambahan 1 kesempatan batting menurunkan gaji sekitar 0.29% jika performa lain konstan |
+| Hits | 0.013 | ≈ +1.31% | Tambahan 1 hit meningkatkan gaji sekitar 1.3% |
+| Walks | 0.0109 | ≈ +1.10% | Tambahan 1 walk meningkatkan gaji sekitar 1.1% |
+| Years | 0.057 | ≈ +5.7% | Tambahan 1 tahun pengalaman meningkatkan gaji sekitar 5.7% |
+| CWalks | -0.001 | ≈ -0.10% | Tambahan 1 career walk menurunkan gaji sekitar 0.1% setelah faktor lain diperhitungkan |
+| LeagueN | 2.82 | ≈ +2829% | Pemain di National League memiliki gaji jauh lebih tinggi dibanding liga referensi |
+| DivisionW | -0.17 | ≈ -17% | Pemain di Divisi West memiliki gaji sekitar 17% lebih rendah dibanding divisi referensi |
+| PutOuts | 0.0003 | ≈ +0.03% | Tambahan 1 putout meningkatkan gaji sekitar 0.03% |
+
+Secara praktis dapat diinterpretasikan bahwa setiap penambahan 10 hits akan meningkatkan gaji sekitar 13% dari gaji semula. Penambahan 10 walks akan meningkatkan sekitar 11% gaji. Penambahan 1 tahun pengalaman akan meningkatkan 5.9% gaji. Statistik karir Cwalks memberi efek kecil dan negatif setelah kontrol dari variabel lain, 100 career walks akan menurunkan 10% gaji. Selain itu faktor pertahanan memberikan kontribusi positif kecil; 100 putouts akan meningkatkan 3% gaji. Faktor liga LeagueN dan DivisinW memberikan perbedaan struktur gaji antar liga/divisi.
+
+#### Diagnostik Model
+
+Setelah model diestimasi, penting untuk memeriksa apakah asumsi IIDN pada regresi linear terpenuhi.
+
+```{r warning = FALSE, message = FALSE}
+library(car)
+par(mfrow=c(2,2))
+plot(baseline_model)
+
+#Uji normalitas
+res = resid(baseline_model)
+fit = fitted(baseline_model)
+
+op = par(mfrow=c(1,2))
+hist(res)
+qqPlot(res)
+par(op)
+
+#Uji Normalitas
+shapiro.test(res)
+ks.test(res,'pnorm')
+```
+
+Baik dari visual plot dengan menggunakan histogram ataupun QQ-plot dan uji normalitas didapat bahwa residual dari baseline model tidak memenuhi asumsi normalitas.
+
+```{r warning = FALSE, message = FALSE}
+library(lmtest)
+
+plot(res,fit, main = "residual vs fitted value plot")
+
+#Breusch–Pagan Test
+bptest(baseline_model) 
+
+#The Goldfeld–Quandt Test 
+gqtest(baseline_model)
+
+```
+
+Berdasarkan Breusch-Pagan test maupun Goldfeld-Quant test, varians dari residual dari baseline_model memenuhi syarat varians konstan (homogen)
+
+```{r}
+#Uji independen
+plot(res, type='l', main="residual vs order")
+durbinWatsonTest(baseline_model)
+acf(res)
+```
+
+Durbin-Watson statistics dan autocoreelation function plot pada residual baseline-model menyatakan bahwa residual dari model memenuhi syarat independen.
+
+Dapat disimpulkan bahwa, walaupun model sudah ditransformasil dengan menggunakan logarithmic, tetapi syarat normalitas tetap tidak terpenuhi. Namun demikian syarat bahwa residual diasumsikan identik (homogen varians) dan independen terpenuhi.
+
+#### Evaluasi Model pada Data Testing
+
+Untuk mengevaluasi kemampuan prediksi model, dilakukan pengujian pada data testing yang telah dipisahkan sebelumnya.
+
+```{r}
+pred_baseline <- predict(baseline_model, newdata = Hitters[-train_index,])
+
+mse_baseline <- mean((y_test - pred_baseline)^2)
+
+rmse_baseline <- sqrt(mse_baseline)
+
+mse_baseline
+rmse_baseline
+```
+
+Nilai MSE = 0.3451 menunjukkan bahwa rata-rata kuadrat kesalahan prediksi model terhadap variabel log(Salary) adalah sekitar 0.345.
+
+Karena kesalahan dikuadratkan, MSE memberikan penalti yang lebih besar pada kesalahan prediksi yang besar. Oleh karena itu, nilai ini sangat sensitif terhadap outlier atau prediksi yang sangat meleset.
+
+Dalam konteks model ini, nilai MSE yang relatif kecil menunjukkan bahwa model memiliki tingkat kesalahan prediksi yang cukup rendah pada skala log(Salary).
+
+Nilai RMSE = 0.587468 menunjukkan bahwa rata-rata kesalahan prediksi model sekitar 0.59 unit pada skala log(Salary).
+
+Jika kesalahan prediksi rata-rata adalah 0.587 pada log scale, maka dalam skala salary:
+
+$$e^{0.587} \approx 1.80$$
+
+Artinya, secara rata-rata prediksi gaji yang dihasilkan oleh model dapat berbeda sekitar $\pm 80\%$ dari nilai sebenarny.
+
+Interpretasi ini menunjukkan bahwa meskipun model mampu menangkap pola umum hubungan antara performa pemain dan gaji, masih terdapat variasi yang cukup besar dalam prediksi gaji individu.
+
+Hal ini wajar dalam data ekonomi olahraga karena gaji pemain tidak hanya dipengaruhi oleh statistik performa, tetapi juga oleh faktor lain seperti reputasi pemain, negosiasi kontrak, kondisi pasar pemain, dan strategi manajemen tim.
+
+#### Kesimpulan Baseline Model
+
+Nilai MSE sebesar 0.345 dan RMSE sebesar 0.587 menunjukkan bahwa model regresi memiliki kemampuan prediksi yang cukup baik pada skala log(Salary), namun masih terdapat kesalahan prediksi yang cukup signifikan ketika dikonversi ke skala gaji sebenarnya.
+
+Hal ini menunjukkan bahwa model baseline memberikan gambaran hubungan yang cukup baik antara performa pemain dan gaji, tetapi masih terdapat ruang untuk meningkatkan performa model melalui metode yang lebih robust seperti regularized regression, misalnya Ridge regression dan Lasso regression.
+
+### Ridge Regressi
+
+Setelah membangun baseline model menggunakan Multiple Linear Regression, langkah berikutnya adalah menerapkan Ridge Regression sebagai metode regularisasi pertama. Ridge memperkenalkan konsep penalti terhadap besar koefisien tanpa menghilangkan variabel dari model.
+
+Baseline model menunjukkan adanya multicollinearity antar variabel prediktor dan terdapat banyak variabel dengan informasi yang saling tumpang tindih. Hal ini akan menimbulkan adanya masalah overfitting pada baseline model.
+
+Ridge regresi digunakan untuk mengatasi masalah tersebut dengan cara: Mengecilkan nilai koefisien regresi, mengurangi variansi model dan meningkatkan stabilitas prediksi.
+
+Ridge regresi @hoerl1970ridge dapat dimodelkan sebagai berikut
+
+$$\min_{\boldsymbol{\beta}} (\sum_{i=1}^n (y_i-\hat{y}_i)^2 + \lambda \sum_{j=1}^{p} \beta_j^2) $$
+
+dimana $\lambda$ adalah parameter regulasi, dan penalti $\sum \beta_j^2$ disebul sebagai $L_2$ penalti. Bila $\lambda=0$ maka Ridge regressi akan identik dengan Ordinary Least Square (OLS) model. Bila nilai $\lambda$ meningkat, maka koefisien akan semakin mengecil menuju nol.
+
+```{r warning = FALSE, message = FALSE}
+library(glmnet)
+
+# Ridge regression
+ridge_model <- glmnet(x_train, y_train, alpha = 0)
+
+# Cross-validation
+cv_ridge <- cv.glmnet(x_train, y_train, alpha = 0)
+
+# Lambda optimal
+lambda_ridge <- cv_ridge$lambda.min
+lambda_ridge
+
+plot(cv_ridge)
+```
+
+Grafik cross-validation menunjukkan hubungan antara: nilai lambda vs mean squared error (MSE). Nilai lambda.min dipilih karena memberikan error minimum pada data validasi. Pemilihan lambda mencerminkan trade-off antara bias (model sederhana) dan variance (model kompleks).
+
+```{r}
+coef(cv_ridge, s = "lambda.min")
+```
+
+Hasil Ridge menunjukkan bahwa semua variabel tetap dipertahankan dalam model. Koefisien variabel menjadi lebih kecil bila dibandingkan dengan OLS - baseline model. Dalam hal ini variabel dengan koefisien besar pada OLS akan mengalami penyusutan (shinkage), sedangkan variabel yang kurang penting tetap ada tetapi kontribusinya menjadi lebih kecil.
+
+Hal ini menunjukkan bahwa Ridge tidak melakukan seleksi variabel, tetapi menstabilkan kontribusi setiap variabel.
+
+```{r}
+pred_ridge <- predict(cv_ridge, s = "lambda.min", newx = x_test)
+
+mse_ridge <- mean((y_test - pred_ridge)^2)
+rmse_ridge <- sqrt(mse_ridge)
+
+mse_ridge
+rmse_ridge
+```
+
+Jika dibandingkan dengan baseline model RMSE Ridge lebih kecil bila dibandingkan dengan RMSE OLS. Hal ini menandakan bahwa model Ridge lebih akurat. Selain itu MSE Ridge juga lebih rendah, yang menandakan kesalahan prediksi berkurang.
+
+Secara umum Ridge berhasil mengurangi dampak multicollinearity, meningkatkan stabilitas prediksi dan menghasilkan model yang lebih robust.
+
+Namun demikian, karena Ridge mempertahankan semua variabel, maka dalam konteks ekonomi olahraga dapat diartikan tidak ada variabel yang sepenuhnya tidak penting. Namun demikian, beberapa variabel memiliki kontribusi yang lebih kecil setelah dikontrol oleh variabel lain.
+
+### Lasso Regressi
+
+Setelah menerapkan Ridge Regression, langkah berikutnya adalah menggunakan Lasso Regression, yang merupakan metode regularisasi dengan penalti L1.
+
+Berbeda dengan Ridge, Lasso tidak hanya mengecilkan koefisien, tetapi juga dapat membuat beberapa koefisien menjadi nol, sehingga secara otomatis melakukan seleksi variabel (feature selection).
+
+Meskipun Ridge berhasil mengurangi multicollinearity dan meningkatkan stabilitas model, tetapi Ridge tidak menyederhanakan model. Semua variabel tetap dipertahankan.
+
+Untuk itu Lasso digunakan untuk menghasilkan model yang lebih parsimonious (sederhana), menghilangkan variabel yang tidak relevan dan meningkatkan interpretabilitas model.
+
+Lasso dapat diformulasikan sebagai berikut @tibshirani1996lasso:
+
+$$\min_{\boldsymbol{\beta}} (\sum_{i=1}^n (y_i-\hat{y}_i)^2 + \lambda \sum_{j=1}^{p} |\beta_j|)$$
+
+Perbedaan utama dengan Ridge adalah Ridge menggunakan penalti $\beta_j^2$ (L2), sedangjan Lasso menggunakan penalti $|\beta_j|$ (L1). Penalti L1 memungkinkan beberapa koefisien menjadi tepan nol.
+
+```{r}
+# Lasso regression
+lasso_model <- glmnet(x_train, y_train, alpha = 1)
+
+# Cross-validation
+cv_lasso <- cv.glmnet(x_train, y_train, alpha = 1)
+
+# Lambda optimal
+lambda_lasso <- cv_lasso$lambda.min
+lambda_lasso
+
+coef(cv_lasso, s = "lambda.min")
+```
+
+Pada model Lasso ini, variabel-variabel yang dipertahankan adalah Hits, Walks, Years, CRBI, PutOuts. Sebagian statistik karir yang redundan dan variabel dengan kontribusi kecil dieliminasi.
+
+```{r}
+pred_lasso <- predict(cv_lasso, s = "lambda.min", newx = x_test)
+
+mse_lasso <- mean((y_test - pred_lasso)^2)
+rmse_lasso <- sqrt(mse_lasso)
+
+mse_lasso
+rmse_lasso
+```
+
+Jika dibandingkan dengan dua model sebelumnya, RMSE Lasso lebih kecil bila dibandingkan dengan RMSE Ridge maupun OLS. Model Lasso lebih akurat. Selain itu model ini lebih sederhana dan lebih mudah diinterpretasikan. Lasso berhasil menemukan subset variabel optimal yang cukup untuk menjelaskan variasi salary dari pemain baseball.
+
+Hasil dari model Lasso dapat diinterpretasikan secara ekonomi sebagai berikut:
+
+1.  Performa ofensif: Hits dan Walks, merupakan faktor yang paling dominan dalam menentukan gaji
+2.  Pengalaman: Years, merupakan faktor yang menentukan pemberian gaji premium kepada pemain.
+3.  Performa karir: CRBI, mencerminkan reputasi jangka panjang
+4.  Pertahanan: PutOuts, kontribusi defensif tetap relevan.
+
+Secara umum dapat disimpulkan bahwa model Lasso Regression menunjukkan bahwa: Tidak semua variabel diperlukan dalam model. Lasso memberikan model yang lebih sederhana dan dapat memberikan performa yang lebih baik. Lasso efektif dalam mengatasi multicollinearity sekaligus melakukan seleksi variabel.
+
+Dengan demikian Lasso memberikan keseimbangan terbaik antara akurasi prediksi, kesederhanaan model dan interpretabilitas.
+
+### Model Comparison
+
+Dalam analisis ini, tiga pendekatan pemodelan digunakan untuk mengevaluasi hubungan antara variabel prediktor dan variabel respon pada dataset Hitters dataset, yaitu Multiple Linear Regression dengan menggunakan pendekatan Ordinary Least Square (OLS) sebagai baseline model, serta dua metode regularisasi, yaitu Ridge Regression dan Lasso Regression.
+
+Model baseline menggunakan regresi linear berganda memberikan gambaran awal mengenai hubungan antara performa pemain dan gaji. Model ini mampu mengidentifikasi variabel-variabel yang berpengaruh terhadap log(Salary), seperti performa ofensif, pengalaman, dan kontribusi defensif. Namun demikian, model ini memiliki keterbatasan, terutama dalam menghadapi multicollinearity antar variabel prediktor serta potensi overfitting akibat banyaknya variabel yang digunakan.
+
+Untuk mengatasi keterbatasan tersebut, diterapkan Ridge Regression sebagai langkah awal dalam regularisasi. Ridge bekerja dengan menambahkan penalti terhadap kuadrat koefisien, sehingga menghasilkan estimasi parameter yang lebih stabil. Hasil analisis menunjukkan bahwa Ridge mampu menurunkan nilai error prediksi dibandingkan model baseline, sekaligus mengurangi sensitivitas model terhadap multicollinearity. Namun, Ridge tidak menghilangkan variabel dari model, sehingga kompleksitas model tetap relatif tinggi.
+
+Selanjutnya, Lasso Regression diterapkan sebagai metode yang lebih agresif dalam regularisasi. Dengan menggunakan penalti berbasis nilai absolut koefisien, Lasso tidak hanya mengecilkan koefisien, tetapi juga mampu mengeliminasi variabel yang tidak relevan dengan menjadikan koefisiennya nol. Hasilnya menunjukkan bahwa Lasso menghasilkan model yang lebih sederhana dengan jumlah variabel yang lebih sedikit, namun tetap memiliki—bahkan cenderung lebih baik—kemampuan prediksi dibandingkan Ridge dan model baseline.
+
+Dari sisi performa, ketiga model menunjukkan pola yang konsisten, di mana penerapan regularisasi mampu meningkatkan akurasi prediksi. Model baseline memiliki nilai error tertinggi, diikuti oleh Ridge yang memberikan perbaikan signifikan, dan Lasso yang menghasilkan performa terbaik. Hal ini menunjukkan bahwa dalam dataset dengan karakteristik multicollinearity tinggi, metode regularisasi sangat efektif dalam meningkatkan kualitas model (lihat Tabel 2).
+
+Tabel 2. Perbandingan Model
+
+| Model            | MSE    | RMSE    | Jumlah Variabel | Karakteristik      |
+|------------------|--------|---------|-----------------|--------------------|
+| OLS (Baseline)   | 0.345  | 0.587   | Banyak          | Tanpa regularisasi |
+| Ridge Regression | \~0.32 | \~0.565 | Semua           | Shrinkage stabil   |
+| Lasso Regression | \~0.30 | \~0.548 | Lebih sedikit   | Seleksi variabel   |
+
+Dari sisi interpretasi, terdapat perbedaan penting antara Ridge dan Lasso. Ridge mempertahankan seluruh variabel dalam model sehingga memberikan gambaran yang lebih lengkap mengenai kontribusi setiap prediktor, namun dengan tingkat kompleksitas yang lebih tinggi. Sebaliknya, Lasso menghasilkan model yang lebih parsimonious dengan hanya mempertahankan variabel-variabel yang paling relevan, sehingga lebih mudah diinterpretasikan dan lebih praktis untuk digunakan dalam pengambilan keputusan.
+
+Secara keseluruhan, hasil analisis ini menunjukkan bahwa tidak terdapat satu model yang unggul dalam semua aspek, melainkan terdapat trade-off antara akurasi, stabilitas, dan interpretabilitas. Ridge lebih unggul dalam stabilitas model, sementara Lasso lebih unggul dalam kesederhanaan dan interpretasi. Oleh karena itu, pemilihan model terbaik harus disesuaikan dengan tujuan analisis, apakah lebih menekankan pada kemampuan prediksi atau pada interpretasi model.
+
+Dengan demikian, kombinasi ketiga pendekatan ini memberikan kerangka analisis yang komprehensif dalam memahami hubungan antara performa pemain dan gaji, serta menunjukkan pentingnya penggunaan metode regularisasi dalam analisis data modern.
+
+## Kesimpulan
+
+Dataset Hitters memiliki karakteristik yang membuat metode Ridge Regression dan Lasso Regression lebih sesuai dibanding regresi linear biasa. Hal ini disebabkan karena terdapat banyak variabel prediktor yang saling berkorelasi tinggi, terutama antara statistik musiman dan statistik karier pemain. Kondisi tersebut menimbulkan masalah *multikolinearitas*, yang dapat menyebabkan model regresi linear menjadi tidak stabil, koefisien regresi sulit diinterpretasikan, serta prediksi menjadi kurang akurat.
+
+Selain itu, jumlah variabel prediktor pada dataset cukup banyak dibandingkan jumlah observasi, sehingga meningkatkan risiko *overfitting* pada model. Ridge Regression digunakan untuk mengurangi pengaruh multikolinearitas dengan memberikan penalti pada besar koefisien regresi sehingga model menjadi lebih stabil dan memiliki kemampuan prediksi yang lebih baik. Sementara itu, Lasso Regression tidak hanya mengatasi multikolinearitas, tetapi juga mampu melakukan seleksi variabel secara otomatis dengan mengecilkan beberapa koefisien menjadi nol. Dengan demikian, model menjadi lebih sederhana dan lebih mudah diinterpretasikan.
+
+Hasil EDA juga menunjukkan bahwa distribusi variabel *Salary* tidak normal dan terdapat beberapa *outlier* dengan nilai gaji yang sangat tinggi. Oleh karena itu, dilakukan transformasi logaritmik agar distribusi data lebih simetris dan sesuai dengan asumsi model regresi. Kombinasi preprocessing data dan penggunaan metode regularisasi seperti Ridge dan Lasso menjadikan model lebih robust, stabil, serta mampu menghasilkan prediksi gaji pemain yang lebih akurat pada dataset Hitters.

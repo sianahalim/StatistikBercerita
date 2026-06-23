@@ -1,0 +1,242 @@
+---
+title: "Doctor Visits: Regresi Poisson dan Negative Binomial"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Dalam berbagai bidang penelitian, data yang diamati tidak selalu berupa nilai kontinu seperti pendapatan, berat badan, atau tinggi badan. Banyak fenomena yang menghasilkan data berupa jumlah kejadian atau frekuensi kemunculan suatu peristiwa, yang dikenal sebagai *count data*. Contohnya adalah jumlah kecelakaan lalu lintas yang terjadi dalam satu bulan @halim2013106, jumlah pelanggan yang datang ke sebuah toko setiap hari, jumlah publikasi ilmiah yang dihasilkan seorang peneliti, atau jumlah kunjungan pasien ke dokter dalam periode tertentu @cameron2013count.
+
+Karakteristik utama data count adalah nilainya berupa bilangan bulat non-negatif (0, 1, 2, dan seterusnya). Sifat ini menyebabkan model regresi linear tidak selalu sesuai digunakan karena asumsi normalitas dan homogenitas varians sering kali tidak terpenuhi. Oleh karena itu, diperlukan pendekatan pemodelan yang secara khusus dirancang untuk menangani data count. Salah satu metode yang paling banyak digunakan adalah Regresi Poisson @cameron2013count, yang mengasumsikan bahwa rata-rata dan varians dari variabel respon memiliki nilai yang sama.
+
+Dalam praktiknya, asumsi tersebut sering kali tidak terpenuhi. Banyak data count menunjukkan varians yang lebih besar daripada rata-ratanya, suatu kondisi yang dikenal sebagai *overdispersion*. Jika overdispersion diabaikan, model Regresi Poisson dapat menghasilkan standar error yang terlalu kecil sehingga kesimpulan statistik menjadi kurang akurat @payne2018overdispersion. Untuk mengatasi masalah tersebut, Regresi Negative Binomial dikembangkan sebagai perluasan dari Regresi Poisson dengan menambahkan parameter dispersi yang memungkinkan varians melebihi rata-rata @hilbe2011negative; @cameron2013count.
+
+Pada bab ini akan dibahas konsep dasar Regresi Poisson dan Regresi Negative Binomial menggunakan dataset DoctorVisits, yang berisi informasi mengenai frekuensi kunjungan individu ke dokter beserta berbagai faktor yang diduga memengaruhinya, seperti usia, pendapatan, kondisi kesehatan, dan kepemilikan asuransi kesehatan. Melalui studi kasus ini, pembaca akan mempelajari proses eksplorasi data, pembangunan model, evaluasi asumsi, identifikasi overdispersion, hingga pemilihan model yang paling sesuai untuk menganalisis data count.
+
+## Tujuan Analisis
+
+Analisis pada bab ini bertujuan untuk mengidentifikasi faktor-faktor yang memengaruhi frekuensi kunjungan individu ke dokter menggunakan data *DoctorVisits*. Karena variabel respon berupa jumlah kunjungan yang termasuk dalam kategori *count data*, pemodelan dilakukan menggunakan Regresi Poisson dan Regresi Negative Binomial. Analisis diawali dengan eksplorasi karakteristik data dan distribusi jumlah kunjungan ke dokter, dilanjutkan dengan pembangunan model Regresi Poisson serta evaluasi asumsi *equidispersion*. Jika ditemukan gejala *overdispersion*, maka akan dibangun model Regresi Negative Binomial sebagai alternatif yang lebih sesuai. Selanjutnya, kedua model akan dibandingkan untuk menentukan model terbaik dalam menjelaskan data, serta menginterpretasikan pengaruh faktor-faktor seperti usia, pendapatan, kondisi kesehatan, dan kepemilikan asuransi terhadap frekuensi kunjungan ke dokter.
+
+## Eksplorasi Data (Exploratory Data Analysis)
+
+Sebelum membangun model regresi, langkah pertama yang perlu dilakukan adalah memahami karakteristik data melalui proses *Exploratory Data Analysis* (EDA). Tahap ini bertujuan untuk mengenali struktur data, tipe variabel, distribusi variabel respon, serta mendeteksi adanya pola atau karakteristik khusus yang dapat memengaruhi proses pemodelan. Pada kasus *DoctorVisits*, perhatian utama diberikan pada variabel visits yang menyatakan jumlah kunjungan individu ke dokter selama periode pengamatan. Karena variabel ini berupa data hitungan (*count data*), penting untuk memeriksa distribusinya dan membandingkan nilai rata-rata dengan varians sebagai indikasi awal apakah model Regresi Poisson sesuai digunakan atau terdapat gejala *overdispersion* yang memerlukan pendekatan Regresi Negative Binomial.
+
+DoctorVisits merupakan cross-section data yang berasal dari Austalian Health Survey yang dilakukan pada tahun 1977-1978 @cameron2013count. Data ini terdiri dari 5190 observasi pada 12 variabel tercatat, yaitu:
+
+**Tabel 8.1** Variabel dan keterangannya
+
+| Variabel | Type | Keterangan |
+|----|----|----|
+| visits | Num | Jumlah kunjungan ke dokter yang dilakukan dalam 2 minggu terakhir |
+| gender | Factor | Jenis kelamin pengunjung |
+| age | Num | Umur dalam tahun dibagi 100 |
+| income | Num | Pendapatan tahunan dalam 10 ribu dollar |
+| illness | Num | Jumlah penyakit dalam 2 minggu terakhir |
+| reduced | Num | Jumlah berkurangnya aktivitas dalam 2 minggu terakhir yang dikarenakan sakit (dalam hari) |
+| health | Num | Score kesehatan umum menggunakan metode Goldberg |
+| private | Factor | Apakah pasien memiliki asuransi kesehatan pribadi |
+| freepoor | Factor | Apakah pasien memiliki asuransi kesehatan dari pemerintah untuk penduduk yang berpendapatan rendah |
+| freerepat | Factor | Apakah pasien memiliki asuransi kesehatan dari pemerintah untuk orang tua, cacat atau veteran |
+| nchronic | Factor | Terdapat kondisi kritis tidak membatasi aktivitas |
+| lchronic | Factor | Terdapat kondisi kritis yang membatasi aktivitas |
+
+```{r warning = FALSE, message = FALSE}
+library(AER)
+library(dplyr)
+
+data(DoctorVisits)
+visit <- DoctorVisits
+data.frame(
+  Variable = names(visit),
+  Type = sapply(visit, class)
+)
+```
+
+Untuk memahami pola distribusi variabel respon, digunakan grafik frekuensi yang menunjukkan jumlah observasi pada setiap nilai kunjungan ke dokter
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+freq <- as.data.frame(table(visit$visits))
+colnames(freq) <- c("Visits", "Frequency")
+
+ggplot(freq, aes(x = as.numeric(as.character(Visits)),
+                 y = Frequency)) +
+  geom_col(fill = "steelblue") +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Distribusi Jumlah Kunjungan ke Dokter",
+    x = "Jumlah Kunjungan",
+    y = "Frekuensi"
+  ) +
+  theme_minimal()
+```
+
+Grafik frekuensi menunjukkan bahwa sebagian besar individu memiliki jumlah kunjungan yang rendah, sedangkan jumlah individu dengan kunjungan yang tinggi relatif sedikit. Pola ini menghasilkan distribusi yang menceng ke kanan (*right-skewed*), yang merupakan karakteristik umum data count. Selain itu, frekuensi observasi menurun secara bertahap seiring bertambahnya jumlah kunjungan, menunjukkan bahwa kejadian dengan jumlah kunjungan tinggi relatif jarang terjadi.
+
+Karakteristik data count selanjutnya diperiksa dengan membandingkan nilai rata-rata dan varians dari variabel respon.
+
+```{r}
+mean(visit$visits) 
+var(visit$visits) 
+```
+
+Perbandingan antara nilai rata-rata dan varians menjadi langkah penting dalam analisis data count. Pada distribusi Poisson, rata-rata dan varians diasumsikan memiliki nilai yang relatif sama. Oleh karena itu, apabila varians jauh lebih besar daripada rata-rata, maka terdapat indikasi awal terjadinya *overdispersion* sehingga model Regresi Poisson mungkin kurang sesuai digunakan.
+
+### Memeriksa Karakteristik Data Count
+
+Salah satu karakteristik utama data count adalah nilai variabel respon berupa bilangan bulat non-negatif yang merepresentasikan jumlah kejadian dalam suatu periode pengamatan. Sebelum membangun model Regresi Poisson, perlu dilakukan pemeriksaan awal terhadap distribusi variabel respon untuk memastikan apakah asumsi dasar model Poisson berpotensi terpenuhi. Salah satu cara sederhana adalah dengan membandingkan nilai rata-rata dan varians dari variabel visits.
+
+Pada distribusi Poisson, rata-rata dan varians diasumsikan memiliki nilai yang sama (*equidispersion*). Oleh karena itu, apabila nilai varians jauh lebih besar daripada rata-rata, maka terdapat indikasi bahwa data mengalami *overdispersion*. Kondisi ini penting untuk diperhatikan karena dapat menyebabkan model Poisson menghasilkan standar error yang terlalu kecil sehingga uji signifikansi menjadi kurang akurat.
+
+Selain itu, distribusi frekuensi jumlah kunjungan dapat diamati secara lebih rinci menggunakan tabel frekuensi berikut.
+
+```{r}
+table(visit$visits)
+```
+
+Tabel frekuensi membantu mengidentifikasi banyaknya observasi yang memiliki nilai nol serta pola penyebaran jumlah kunjungan. Pada data kesehatan seperti *DoctorVisits*, ditemukan sejumlah besar individu yang tidak melakukan kunjungan sama sekali yaitu sebanyak 4141 orang atau hanya melakukan sedikit kunjungan selama periode pengamatan. Akibatnya, distribusi data cenderung tidak simetris dan memiliki ekor panjang ke arah kanan (*right-skewed*).
+
+Untuk memperoleh gambaran yang lebih jelas mengenai hubungan antara rata-rata dan varians, dapat dilakukan perhitungan rasio varians terhadap rata-rata.
+
+```{r}
+var(visit$visits)/mean(visit$visits)
+```
+
+Nilai rasio varians terhadap rata-rata sebesar 2,11 menunjukkan bahwa varians data jumlah kunjungan ke dokter lebih dari dua kali lipat nilai rata-ratanya. Pada distribusi Poisson, salah satu asumsi utama adalah rata-rata dan varians memiliki nilai yang sama (*equidispersion*). Oleh karena itu, rasio yang lebih besar dari 1 mengindikasikan adanya overdispersion, yaitu kondisi ketika keragaman data lebih besar daripada yang diharapkan oleh distribusi Poisson.
+
+Meskipun nilai rasio 2,11 tidak tergolong sangat ekstrem, hasil ini memberikan indikasi awal bahwa asumsi *equidispersion* kemungkinan tidak sepenuhnya terpenuhi. Dengan demikian, model Regresi Poisson yang akan dibangun perlu dievaluasi lebih lanjut melalui pemeriksaan statistik dispersi setelah pemodelan dilakukan. Jika overdispersion terbukti terjadi, maka Regresi Negative Binomial dapat menjadi alternatif yang lebih sesuai karena mampu mengakomodasi varians yang lebih besar daripada rata-rata. Oleh karena itu, pada tahap berikutnya akan dibangun model Regresi Poisson terlebih dahulu, kemudian dilakukan evaluasi untuk menentukan apakah model tersebut sudah memadai atau perlu digantikan oleh model Regresi Negative Binomial.
+
+## Regresi Poisson
+
+Setelah memperoleh pemahaman mengenai karakteristik data dan menemukan indikasi awal adanya *overdispersion*, langkah berikutnya adalah membangun model Regresi Poisson. Regresi Poisson merupakan salah satu bentuk generalized linear model (GLM) yang paling umum digunakan untuk menganalisis data count karena secara khusus dirancang untuk memodelkan hubungan antara variabel respon berupa jumlah kejadian dan satu atau lebih variabel prediktor. Dalam model ini, nilai harapan dari variabel respon diasumsikan mengikuti distribusi Poisson @cameron2013count.
+
+Dalam Regresi Poisson, hubungan antara rata-rata variable respon dan variabel prediktor dimodelkan melalui fungsi log link sehingga nilai prediksi yang dihasilkan selalu bernilai positif @agresti2015foundations.
+
+Secara matematis, model Regresi Poisson dapat dituliskan sebagai:
+
+$$Y_i \sim \text{Poisson}(\mu_i)$$
+\
+dengan
+
+$$\log(\mu_i) = \beta_0 + \beta_1 X_1+ \beta_2 X_2 + \dots+\beta_pX_p$$
+
+di mana ($Y_i$) menyatakan jumlah kunjungan ke dokter untuk individu ke-($i$), ($\mu_i$) merupakan rata-rata jumlah kunjungan yang diharapkan, dan ($\beta_j$) adalah parameter yang menunjukkan pengaruh masing-masing variabel prediktor.
+
+Salah satu asumsi utama Regresi Poisson adalah rata-rata dan varians variabel respon memiliki nilai yang sama atau dikenal sebagai *equidispersion* @hilbe2014modeling.
+
+Koefisien Regresi Poisson umumnya diinterpretasikan menggunakan *Incident Rate Ratio* (IRR), yaitu eksponensial dari koefisien model yang menggambarkan perubahan relatif pada rata-rata jumlah kejadian akibat perubahan satu satuan variabel prediktor @faraway2016extending.
+
+Model Regresi Poisson pada data *DoctorVisits* dapat dibangun menggunakan variabel usia, jenis kelamin, pendapatan, jumlah penyakit yang diderita, jumlah hari aktivitas yang terganggu akibat sakit, status kesehatan, dan kepemilikan asuransi kesehatan sebagai variabel penjelas.
+
+```{r}
+pois_full <- glm(
+  visits ~ .,
+  family = poisson,
+  data = DoctorVisits
+)
+
+summary(pois_full)
+```
+
+Untuk memudahkan interpretasi hasil Regresi Poisson, setiap koefisien dikonversi ke dalam bentuk *Incident Rate Ratio* (IRR) dengan menghitung nilai eksponensial dari koefisien model. Nilai IRR menunjukkan perubahan relatif pada rata-rata jumlah kunjungan ke dokter akibat perubahan satu satuan pada variabel prediktor, dengan asumsi variabel lain tetap konstan. Nilai IRR yang lebih besar dari 1 menunjukkan peningkatan frekuensi kunjungan, sedangkan nilai yang lebih kecil dari 1 menunjukkan penurunan frekuensi kunjungan. Hasil estimasi koefisien, nilai IRR, dan interpretasinya disajikan pada Tabel 8.2.
+
+Tabel 8.2 Interpretasi Regresi Poisson - Full model
+
+| Variabel | Koefisien (β) | IRR = exp(β) | p-value | Interpretasi |
+|----|----|----|----|----|
+| Gender (Female) | 0.156 | 1.169 | 0.005 | Perempuan memiliki frekuensi kunjungan ke dokter sekitar 16,9% lebih tinggi dibandingkan laki-laki. |
+| Age | 0.279 | 1.322 | 0.093 | Kenaikan usia cenderung meningkatkan frekuensi kunjungan ke dokter sebesar 32,2%, namun pengaruhnya hanya signifikan pada taraf 10%. |
+| Income | -0.187 | 0.829 | 0.028 | Kenaikan pendapatan menurunkan rata-rata jumlah kunjungan ke dokter sekitar 17,1%. |
+| Illness | 0.186 | 1.205 | \<0.001 | Setiap tambahan satu penyakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 20,5%. |
+| Reduced | 0.127 | 1.135 | \<0.001 | Setiap tambahan satu hari aktivitas yang terganggu akibat sakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 13,5%. |
+| Health | 0.031 | 1.031 | 0.002 | Penurunan kondisi kesehatan meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 3,1%. |
+| Private Insurance (Yes) | 0.126 | 1.135 | 0.077 | Individu yang memiliki asuransi kesehatan swasta cenderung memiliki frekuensi kunjungan 13,5% lebih tinggi, namun hanya signifikan pada taraf 10%. |
+| Freepoor (Yes) | -0.438 | 0.645 | 0.015 | Individu yang memperoleh bantuan kesehatan untuk kelompok miskin memiliki frekuensi kunjungan sekitar 35,5% lebih rendah dibandingkan kelompok referensi. |
+| Freerepat (Yes) | 0.084 | 1.087 | 0.364 | Tidak terdapat bukti yang cukup bahwa program ini memengaruhi frekuensi kunjungan ke dokter. |
+| Nchronic (Yes) | 0.117 | 1.124 | 0.078 | Individu dengan penyakit kronis memiliki frekuensi kunjungan sekitar 12,4% lebih tinggi, namun hanya signifikan pada taraf 10%. |
+| Lchronic (Yes) | 0.151 | 1.163 | 0.067 | Individu dengan penyakit kronis berat memiliki frekuensi kunjungan sekitar 16,3% lebih tinggi, namun hanya signifikan pada taraf 10%. |
+
+### Evaluasi Asumsi Equidispersion
+
+Salah satu asumsi utama dalam Regresi Poisson adalah bahwa nilai rata-rata dan varians dari variabel respon memiliki besaran yang relatif sama (*equidispersion*). Oleh karena itu, setelah model dibangun, perlu dilakukan evaluasi terhadap asumsi tersebut untuk memastikan bahwa model Poisson sesuai digunakan.
+
+Salah satu cara sederhana untuk memeriksa asumsi ini adalah dengan menghitung statistik dispersi, yaitu rasio antara *residual deviance* dan derajat bebas residual (*residual degrees of freedom*).
+
+```{r}
+deviance(pois_full) / df.residual(pois_full) 
+```
+
+Berdasarkan hasil pemodelan diperoleh nilai *residual deviance* sebesar 4381,1 dan derajat bebas residual sebesar 5178, sehingga nilai statistik dispersi adalah:
+
+$$\frac{4380.1}{5178}=0.846$$
+
+Nilai statistik dispersi sebesar 0,846 mendekati 1, yang menunjukkan bahwa model Poisson telah mampu menjelaskan variasi data dengan baik dan tidak terdapat indikasi kuat terjadinya *overdispersion*. Hasil ini berbeda dengan pemeriksaan awal menggunakan rasio varians terhadap rata-rata (2,11), yang mengindikasikan adanya *overdispersion*. Perbedaan tersebut menunjukkan bahwa sebagian besar variasi dalam jumlah kunjungan ke dokter berhasil dijelaskan oleh variabel-variabel prediktor yang dimasukkan ke dalam model.
+
+Selain itu, nilai *Residual Deviance* mengalami penurunan dari 5634,8 pada model tanpa prediktor menjadi 4380,1 pada model penuh. Penurunan ini menunjukkan bahwa variabel-variabel yang digunakan memberikan kontribusi dalam menjelaskan variasi jumlah kunjungan ke dokter.
+
+Nilai AIC yang diperoleh sebesar 6735,7 akan digunakan sebagai pembanding ketika model Regresi Negative Binomial dibangun pada tahap berikutnya. Model dengan nilai AIC yang lebih rendah akan dianggap memiliki keseimbangan yang lebih baik antara kecocokan model dan kompleksitas model.
+
+## Regresi Negative Binomial
+
+Pada bagian sebelumnya, Regresi Poisson digunakan untuk memodelkan jumlah kunjungan ke dokter karena variabel respon berupa data hitungan (*count data*). Namun, salah satu asumsi utama Regresi Poisson adalah bahwa nilai rata-rata dan varians variabel respon memiliki besaran yang sama (*equidispersion*). Dalam praktiknya, data count sering kali menunjukkan varians yang lebih besar daripada rata-ratanya (*overdispersion*), sehingga asumsi tersebut tidak selalu terpenuhi.
+
+Untuk mengatasi keterbatasan tersebut, dikembangkan Regresi Negative Binomial sebagai perluasan dari Regresi Poisson. Model ini menambahkan parameter dispersi yang memungkinkan varians menjadi lebih besar daripada rata-rata sehingga dapat memberikan estimasi parameter dan standar error yang lebih akurat ketika terjadi *overdispersion* @hilbe2011negative; @cameron2013count. Sama seperti Regresi Poisson, Regresi Negative Binomial menggunakan fungsi *log link* untuk menghubungkan rata-rata variabel respon dengan variabel prediktor @hilbe2011negative.
+
+Secara umum, model Regresi Negative Binomial memiliki bentuk yang sama dengan Regresi Poisson, yaitu:
+
+$$\log(\mu_i)=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p$$
+
+Perbedaannya terletak pada asumsi varians. Pada Regresi Poisson, varians diasumsikan sama dengan rata-rata ($(Var(Y)=\mu)$), sedangkan pada Regresi Negative Binomial varians dinyatakan sebagai:
+
+$$Var(Y)=\mu+\alpha\mu^2$$
+
+di mana ($\alpha$) merupakan parameter dispersi yang memungkinkan varians menjadi lebih besar daripada rata-rata. Dengan adanya parameter ini, Regresi Negative Binomial menjadi lebih fleksibel dalam menangani data count yang memiliki keragaman tinggi.
+
+Pada bagian berikutnya, model Regresi Negative Binomial akan dibangun menggunakan variabel prediktor yang sama dengan model Poisson, sehingga hasil kedua model dapat dibandingkan untuk menentukan model yang paling sesuai dalam menjelaskan frekuensi kunjungan ke dokter.
+
+```{r warning = FALSE, message = FALSE}
+library(MASS)
+nb_full <- glm.nb( visits ~ ., data = DoctorVisits) 
+summary(nb_full)
+```
+
+Sama seperti pada Regresi Poisson, interpretasi dilakukan menggunakan *Incident Rate Ratio* (IRR) yang diperoleh dari eksponensial koefisien model. Nilai IRR menunjukkan perubahan relatif pada rata-rata jumlah kunjungan ke dokter akibat perubahan satu satuan pada variabel prediktor, dengan asumsi variabel lain tetap konstan.
+
+Pada model Regresi Negative Binomial, variabel gender, illness, reduced, health, dan freepoor berpengaruh signifikan terhadap frekuensi kunjungan ke dokter. Variabel illness (IRR = 1,239) dan reduced (IRR = 1,154) tetap menjadi faktor yang paling kuat meningkatkan jumlah kunjungan, menunjukkan bahwa kondisi kesehatan individu merupakan penentu utama pemanfaatan layanan kesehatan. Sementara itu, setelah memperhitungkan dispersi tambahan dalam model Negative Binomial, beberapa variabel yang sebelumnya signifikan pada model Poisson, seperti income, tidak lagi menunjukkan pengaruh yang signifikan (lihat Tabel 8.3 untuk selengkapnya).
+
+Tabel 8.3 Hasil interpretasi regresi negative binomial - full model
+
+| Variabel | Koefisien (β) | IRR = exp(β) | p-value | Interpretasi |
+|----|----|----|----|----|
+| Gender (Female) | 0.216 | 1.241 | 0.0019 | Perempuan memiliki frekuensi kunjungan ke dokter sekitar 24,1% lebih tinggi dibandingkan laki-laki. |
+| Age | 0.331 | 1.393 | 0.111 | Kenaikan usia cenderung meningkatkan frekuensi kunjungan ke dokter sebesar 39,3%, namun pengaruhnya tidak signifikan pada taraf 5%. |
+| Income | -0.156 | 0.855 | 0.133 | Pendapatan yang lebih tinggi cenderung menurunkan frekuensi kunjungan ke dokter sebesar 14,5%, namun pengaruhnya tidak signifikan. |
+| Illness | 0.215 | 1.239 | \<0.001 | Setiap tambahan satu penyakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 23,9%. |
+| Reduced | 0.144 | 1.154 | \<0.001 | Setiap tambahan satu hari aktivitas yang terganggu akibat sakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 15,4%. |
+| Health | 0.038 | 1.038 | 0.0058 | Kondisi kesehatan yang lebih buruk meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 3,8%. |
+| Private Insurance (Yes) | 0.116 | 1.124 | 0.174 | Individu yang memiliki asuransi kesehatan swasta cenderung memiliki frekuensi kunjungan 12,4% lebih tinggi, namun pengaruhnya tidak signifikan. |
+| Freepoor (Yes) | -0.497 | 0.608 | 0.018 | Individu penerima bantuan kesehatan untuk kelompok miskin memiliki frekuensi kunjungan sekitar 39,2% lebih rendah dibandingkan kelompok referensi. |
+| Freerepat (Yes) | 0.146 | 1.158 | 0.209 | Tidak terdapat bukti yang cukup bahwa program ini memengaruhi frekuensi kunjungan ke dokter. |
+| Nchronic (Yes) | 0.098 | 1.103 | 0.216 | Individu dengan penyakit kronis memiliki frekuensi kunjungan sekitar 10,3% lebih tinggi, namun pengaruhnya tidak signifikan. |
+| Lchronic (Yes) | 0.183 | 1.201 | 0.075 | Individu dengan penyakit kronis berat memiliki frekuensi kunjungan sekitar 20,1% lebih tinggi, namun hanya signifikan pada taraf 10%. |
+| Intercept | -2.276 | 0.103 | \<0.001 | Nilai dasar rata-rata kunjungan ketika seluruh variabel prediktor bernilai nol. |
+
+## Perbandingan Model Poisson dan Negative Binomial
+
+Setelah model Poisson dan Negative Binomial dibangun, langkah selanjutnya adalah membandingkan performa kedua model untuk menentukan model yang paling sesuai. Salah satu ukuran yang umum digunakan adalah Akaike Information Criterion (AIC), di mana model dengan nilai AIC yang lebih rendah dianggap memiliki keseimbangan yang lebih baik antara kecocokan model dan kompleksitas model.
+
+Berdasarkan hasil pemodelan, nilai AIC untuk model Poisson adalah 6735,7, sedangkan model Negative Binomial menghasilkan nilai AIC sebesar 6423,7. Perbandingan kedua model disajikan pada tabel berikut.
+
+Nilai AIC yang lebih rendah pada model Regresi Negative Binomial menunjukkan bahwa model ini memberikan kecocokan yang lebih baik terhadap data dibandingkan model Poisson. Selain itu, jumlah variabel yang signifikan pada model Negative Binomial lebih sedikit dibandingkan model Poisson, yang mengindikasikan bahwa model Poisson cenderung menghasilkan standar error yang lebih kecil akibat asumsi *equidispersion*. Dengan memperhitungkan dispersi tambahan melalui parameter theta = 0,93, model Negative Binomial mampu memberikan estimasi yang lebih realistis terhadap variasi jumlah kunjungan ke dokter. Oleh karena itu, model Regresi Negative Binomial dipilih sebagai model yang lebih sesuai untuk menganalisis faktor-faktor yang memengaruhi frekuensi kunjungan ke dokter pada dataset *DoctorVisits*.
+
+## Kesimpulan
+
+Pada bab ini telah dibahas penggunaan Regresi Poisson dan Regresi Negative Binomial untuk menganalisis data count menggunakan dataset *DoctorVisits*. Hasil eksplorasi data menunjukkan bahwa jumlah kunjungan ke dokter memiliki karakteristik data hitungan dengan indikasi awal *overdispersion*, sehingga diperlukan evaluasi lebih lanjut melalui pemodelan statistik.
+
+Model Regresi Poisson menunjukkan bahwa beberapa faktor, seperti jenis kelamin, pendapatan, jumlah penyakit yang diderita, jumlah hari aktivitas yang terganggu akibat sakit, kondisi kesehatan, dan program bantuan kesehatan, berpengaruh terhadap frekuensi kunjungan ke dokter. Namun, setelah memperhitungkan variasi data yang lebih besar melalui Regresi Negative Binomial, hanya variabel gender, illness, reduced, health, dan freepoor yang tetap menunjukkan pengaruh signifikan.
+
+Perbandingan nilai AIC menunjukkan bahwa model Regresi Negative Binomial (AIC = 6423,7) memberikan kecocokan yang lebih baik dibandingkan model Regresi Poisson (AIC = 6735,7). Hasil ini menunjukkan bahwa Regresi Negative Binomial lebih sesuai digunakan untuk memodelkan frekuensi kunjungan ke dokter pada dataset ini. Selain itu, variabel yang berkaitan dengan kondisi kesehatan, khususnya jumlah penyakit yang diderita dan jumlah hari aktivitas yang terganggu akibat sakit, merupakan faktor yang paling dominan dalam meningkatkan frekuensi kunjungan ke dokter.
+
+Regresi Poisson dan Regresi Negative Binomial merupakan dua metode penting untuk menganalisis data count. Pemilihan model yang tepat sangat bergantung pada karakteristik data, khususnya hubungan antara rata-rata dan varians variabel respon. Pada bab berikutnya, pembaca akan mempelajari metode lain dalam kerangka *Generalized Linear Models* yang dirancang untuk menangani karakteristik data yang berbeda.

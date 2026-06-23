@@ -1,0 +1,1062 @@
+---
+title: "Fuel Efficiency: Simple Linear Regression"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Efisiensi bahan bakar merupakan salah satu indikator kinerja kendaraan yang paling sering digunakan dalam evaluasi desain otomotif. Ukuran ini tidak hanya berkaitan dengan performa teknis kendaraan, tetapi juga memiliki implikasi ekonomi dan lingkungan yang signifikan. Dalam konteks analisis statistik, efisiensi bahan bakar menjadi variabel respon yang menarik untuk dikaji karena dipengaruhi oleh berbagai karakteristik struktural kendaraan.
+
+Pendekatan yang digunakan dalam analisis ini adalah statistik deskriptif, regresi linear, regresi linear dengan dummy variabel, multivariate regresi.
+
+## Tujuan Analisis
+
+Secara konseptual, efisiensi bahan bakar dipengaruhi oleh karakteristik mekanis dan struktural kendaraan. Secara intuitif, kendaraan dengan bobot lebih besar cenderung memerlukan energi lebih besar untuk bergerak, sehingga diperkirakan memiliki efisiensi bahan bakar yang lebih rendah. Selain itu, tipe transmisi dapat memengaruhi efisiensi melalui perbedaan mekanisme perpindahan daya antara mesin dan roda.
+
+Namun, dugaan intuitif tersebut memerlukan pembuktian empiris. Oleh karena itu, analisis dalam bab ini dilakukan secara bertahap melalui:
+
+1.  Eksplorasi hubungan antar variabel menggunakan korelasi dan visualisasi,
+
+2.  Pemodelan regresi linear sederhana untuk mengukur pengaruh berat terhadap efisiensi bahan bakar,
+
+3.  Penggunaan variabel dummy untuk membandingkan kelompok transmisi,
+
+4.  Analisis interaksi untuk mengevaluasi apakah hubungan antara berat dan efisiensi berbeda antar kelompok,
+
+5.  Pemeriksaan asumsi model melalui diagnostic check.
+
+Pendekatan ini memungkinkan pembaca memahami tidak hanya kekuatan hubungan antarvariabel, tetapi juga validitas model yang digunakan.
+
+Analisis dataset mtcars dalam bab ini memiliki dua tujuan utama. Pertama, memberikan ilustrasi empiris mengenai bagaimana regresi linear digunakan untuk menjelaskan hubungan antara variabel kuantitatif dan kategorik. Kedua, memperkenalkan konsep interaksi dalam regresi, yang memungkinkan evaluasi apakah pengaruh suatu variabel bergantung pada kategori tertentu.
+
+Dengan memasukkan variabel dummy dan interaksi, model regresi tidak hanya membandingkan rata-rata antar kelompok, tetapi juga mengevaluasi apakah struktur hubungan antarvariabel berbeda secara signifikan. Hal ini penting dalam statistika terapan karena dalam banyak kasus, efek suatu variabel tidak bersifat homogen di seluruh populasi.
+
+## Exploratory Data Analysis
+
+Data yang digunakan untuk menganalisa efisiensi bahan bakar adalah mtcars. Data ini tersedia dalam paket car pada perangkat lunak R.
+
+```{r warning = FALSE, message = FALSE}
+
+library(car)
+library(corrplot)
+library(graphics)
+data(mtcars) 
+head(mtcars)
+names(mtcars)
+```
+
+Data mtcars terdiri dari 32 model mobil dari tahun 1973-74 dengan 11 variabel tercatat sebagai berikut: miles per gallon (mpg), jumlah silinder (cyl), displacement (dis) horsepower (hp), rear axle ratio (drat), weight (wt), 1/4 mile time (qsec), vs (0 = V-shape, 1 - straight), transmission type (am, 0 - automatic, 1 - manual), jumlah forward gears (gear), dan jumlah carburetors (carb)
+
+Korelasi digunakan untuk mengeksplorasi hubungan antar variabel, misalkan $X$ dan $Y$. Korelasi ini dapat divisualisasikan dengan menggunakan corrplot. Pada tahap ini, kita akan belajar untuk membedakan antara:
+
+- Relasi positif: Jika $X$ (input/penyebab) meningkat nilainya, maka $Y$ (output/response) meningkat juga nilainya. Sebaliknya ketika nilai $X$ meningkat, tetapi nilai $Y$ menjadi menurun, maka relasi ini disebut relasi negatif.
+
+- Relasi kuat dan lemah. Nilai sebuah relasi menunjukkan kuat lemahnya hubungan antara $X$ dan $Y$. Semakin besar nilai sebuah relasi maka semakin kuat hubungan tersebut. $X$ dan $Y$ dikatakan tidak memiliki relasi (independen) apabila nilai hubungan tersebut sama dengan nol (correlation = 0).
+
+- Perlu dicatat bahwa korelasi tidak serta merta menyatakan hubungan sebab akibat (causality). Korelasi hanya menyatakan relasi antar dua variabel saja. Statistik tidak pernah langsung mengatakan “X menyebabkan Y”. Ia hanya berkata, *“X dan Y bergerak bersama dengan pola tertentu.”*
+
+```{r}
+corrplot(
+  cor(mtcars),
+  method = "color",
+  addCoef.col = "black",
+  number.cex = 0.6,
+  tl.cex = 0.8,
+  tl.srt = 45
+)
+```
+
+Correlation plot pada Gambar korelasi menyajikan ringkasan hubungan linier antar seluruh variabel dalam data mtcars. Setiap sel pada grafik menunjukkan nilai koefisien korelasi Pearson, yang berkisar antara −1 hingga +1. Nilai positif menunjukkan hubungan searah, sedangkan nilai negatif menunjukkan hubungan berlawanan arah. Semakin besar nilai absolut korelasi, semakin kuat hubungan linier antar dua variabel tersebut.
+
+Pada tahap ini, tujuan analisis bukan untuk menyimpulkan sebab–akibat, melainkan untuk mengidentifikasi pola hubungan yang relevan dengan efisiensi bahan bakar sebagai variabel utama.
+
+### Hubungan antara effisiensi bahan bakar (mpg) dan karakteristik mesin
+
+```{r warning = FALSE, message = FALSE }
+library(GGally)  
+ggpairs(mtcars[, 
+    c("mpg","hp","wt","disp","drat")] )
+```
+
+Variabel miles per gallon (mpg) merupakan indikator efisiensi bahan bakar dan menjadi fokus utama analisis. Miles per gallon mengukur mile meter yang dapat ditempuh oleh sebuah kendaraan per gallon. Semakin besar nilai mpg maka bahan bakar tersebut semakin efisien, demikian sebaliknya.
+
+#### Variabel yang berkorelasi negative dengan mpg
+
+Correlation plot menunjukkan bahwa mpg memiliki hubungan negatif yang kuat dengan beberapa variabel desain mesin, khususnya:
+
+- Jumlah silinder (cyl) dengan korelasi sekitar −0.85
+
+- Displacement (disp) dengan korelasi sekitar −0.85
+
+- Horsepower (hp) dengan korelasi sekitar −0.78
+
+- Berat kendaraan (wt) dengan korelasi sekitar −0.87
+
+Interpretasi dari pola ini cukup intuitif namun penting: Mobil dengan mesin yang lebih besar, tenaga lebih tinggi, dan bobot lebih berat cenderung memiliki efisiensi bahan bakar yang lebih rendah. Dengan kata lain, semakin “besar dan kuat” sebuah mobil, semakin boros konsumsi bahan bakarnya.
+
+Hubungan negatif yang sangat kuat antara mpg dan berat kendaraan (wt) menunjukkan bahwa berat mobil merupakan salah satu faktor paling dominan yang berkaitan dengan efisiensi bahan bakar.
+
+#### Variabel yang berkorelasi positive dengan mpg
+
+Selain hubungan negatif, correlation plot juga menunjukkan beberapa hubungan positif antara mpg dan variabel lain, meskipun kekuatannya lebih moderat, antara lain:
+
+- Rear axle ratio (drat) dengan korelasi sekitar 0.68
+
+- Quarter mile time (qsec) dengan korelasi sekitar 0.42
+
+- Engine shape (vs) dengan korelasi sekitar 0.66
+
+- Transmission type (am) dengan korelasi sekitar 0.60
+
+Korelasi positif ini mengindikasikan bahwa mobil dengan rasio gardan tertentu, waktu akselerasi yang lebih lama (lebih lambat), mesin tipe straight, serta transmisi manual cenderung memiliki efisiensi bahan bakar yang lebih baik. Namun, karena nilai korelasinya tidak sekuat variabel berat atau jumlah silinder, variabel-variabel ini kemungkinan berperan sebagai faktor pendukung, bukan faktor utama.
+
+#### Hubungan antar variabel mesin: Indikasi multikolinearitas
+
+Correlation plot juga memperlihatkan hubungan yang sangat kuat antar variabel mesin itu sendiri. Sebagai contoh:
+
+- Jumlah silinder (cyl) dan displacement (disp) memiliki korelasi sekitar 0.90
+
+- Displacement (disp) dan berat kendaraan (wt) memiliki korelasi sekitar 0.89
+
+- Horsepower (hp) dan jumlah karburator (carb) memiliki korelasi sekitar 0.75
+
+Hubungan-hubungan ini menunjukkan bahwa banyak variabel desain mesin tidak berdiri sendiri, melainkan saling berkaitan erat. Dalam konteks data analytics, pola seperti ini merupakan indikasi awal adanya multikolinearitas, yang perlu diperhatikan pada tahap pemodelan regresi.
+
+Bagi analis pemula, temuan ini penting karena menjelaskan mengapa memasukkan terlalu banyak variabel yang saling berkorelasi kuat ke dalam satu model regresi dapat menyebabkan interpretasi koefisien menjadi tidak stabil.
+
+### Korelasi bukan Kausalitas
+
+Meskipun correlation plot menunjukkan banyak hubungan yang kuat, perlu ditekankan kembali bahwa korelasi tidak menyatakan hubungan sebab–akibat. Statistik tidak mengatakan bahwa “berat kendaraan menyebabkan efisiensi bahan bakar menurun”, tetapi hanya menyatakan bahwa keduanya bergerak bersama dengan pola tertentu.
+
+Correlation plot berfungsi sebagai alat eksplorasi awal, yang membantu analis menentukan:
+
+- variabel mana yang relevan untuk dianalisis lebih lanjut,
+
+- hubungan mana yang layak dimodelkan,
+
+- dan potensi masalah yang mungkin muncul pada tahap regresi.
+
+Dalam hal ini correlation plot berperan sebagai jembatan antara eksplorasi data dan pemodelan statistik. Grafik ini membantu kita memahami bahwa efisiensi bahan bakar bukanlah hasil dari satu faktor tunggal, melainkan hasil interaksi kompleks antara desain mesin, bobot kendaraan, dan karakteristik transmisi.
+
+Dengan memahami pola korelasi ini, kita dipersiapkan untuk langkah selanjutnya, yaitu membangun model regresi linear yang bertujuan tidak hanya untuk mengukur hubungan, tetapi juga untuk menjelaskan dan memprediksi efisiensi bahan bakar secara kuantitatif.
+
+## Regresi Linear Sederhana
+
+Setelah tahap eksplorasi hubungan antarvariabel melalui correlation plot, langkah berikutnya dalam alur data analitik adalah membangun model kuantitatif yang mampu menjelaskan hubungan tersebut secara lebih formal.
+
+Secara umum model regresi linear sederhana dapat dituliskan sebagai berikut: @montgomery2021introduction, @kutner2005applied
+
+$$Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2+ ...+ \beta_n X_n + \epsilon$$
+
+Persamaan ini memodelkan hubungan $Y$ (output/dependen variabel) secara linear terhadap $X$ (input/independen variabel/regresor/prediktor)
+
+dimana
+
+- $\beta_0$ disebut sebagai intercept dan
+
+- $\beta_1,\beta_2,...,\beta_n$ adalah slope
+
+- $\epsilon$ \~ $N(0, \sigma^2)$, $\sigma^2$ konstan dan bersifat Independent, Identik, Distibute, Normal (IIDN)
+
+Pada model regresi linear sederhana ini $\epsilon$ diasumsikan memiliki nilai mean nol dan varians konstan. Asumsi ini menjadi dasar untuk estimasi parameter serta uji inferensia ( @wooldridge2019introductory; @greene2018econometric).
+
+Dalam konteks data mtcars, hubungan antara berat kendaraan dan efisiensi bahan bahar pertama-tama akan dianalisis dengan menggunakan regresi linera sederhana. Pendekatan ini memungkinkan estimasi besarnya pengaruh berat terhadap mpg serta pengujian signifikansi statistiknya.
+
+### Model 1: Model dengan satu variabel dan intercept
+
+Pada tahap ini, analisis difokuskan pada hubungan antara efisiensi bahan bakar dan berat kendaraan, dua variabel yang sebelumnya menunjukkan korelasi negatif yang sangat kuat.
+
+Regresi linear sederhana dipilih sebagai model awal karena ia menawarkan cara paling langsung untuk menjawab pertanyaan berikut:
+
+> *Seberapa besar pengaruh berat kendaraan terhadap efisiensi bahan bakar sebuah mobil?*
+
+Model regresi linear sederhana yang digunakan adalah
+
+$$mpg = \beta_0 wt + \epsilon$$
+
+dimana: mpg menyatakan efisiensi bahan bakar (miles per galon), wt menyatakan berat kendaran, $\beta_0$ adalah intercept dan $\beta_1$ adalah slope yang merepresentasikan perubahan rata-rata mpg akibat perubahan berat, dan $\epsilon$ adalah error acak.
+
+```{r}
+Model1 = lm(mpg~wt, data = mtcars)
+SumMod1= summary(Model1)
+SumMod1
+coef1  = SumMod1$coefficients   #coefficients model
+rse1   = SumMod1$sigma          #residual standard error
+rsqr1  = SumMod1$r.squared      #r-square
+rsqrA1 = SumMod1$adj.r.squared  #r-square adjusted
+fstat  = SumMod1$fstatistic     #F-statistics
+PvalueMod = pf(fstat[1],fstat[2],fstat[3],lower.tail=F) #P-value anova
+
+plot(mtcars$wt,mtcars$mpg, xlab = "Weight", ylab = "GPM")
+abline(Model1, col = 'red')
+```
+
+#### Hasil estimasi model
+
+Hasil erstimasi regresi Model 1 menunjukkan persamaan berikut
+
+mpg = `r round(coef1[1,1],2)` `r round(coef1[2,1],4)` wt
+
+Intercept sebesar `r abs(round(coef1[1,1],2))` merepresentasikan nilai efisiensi bahan bakar yang diprediksi ketika berat kendaraan bernilai nol. Meskipun kondisi ini tidak realistis secara fisik, intercept tetap memiliki peran penting sebagai titik awal garis regresi.
+
+Koefisien berat kendaraan (`wt`) bernilai `r round(coef1[2,1],4)` . Hal ini menunjukkan setiap penambahan 1 unit berat (wt) maka mpg akan berkurang sebesar `r abs(round(coef1[2,1],4))`.Nilai negatif ini menunjukkan bahwa hubungan antara berat kendaraan dan efisiensi bahan bakar bersifat berlawanan arah. Semakin berat sebuah mobil, maka miles meter untuk setiap gallon bahan bakar yang dapat ditempuhnya semakin sedikit.
+
+Artinya, mobil yang lebih berat secara konsisten cenderung lebih boros dalam penggunaan bahan bakar. Temuan ini sejalan dengan intuisi teknis dan hasil eksplorasi sebelumnya, tetapi kini diperkuat oleh model matematis yang terukur.
+
+#### Signifikansi Statistik dan Kekuatan Model (Uji Inferensia)
+
+Pada bagian sebelumnya, kita telah membangun sebuah model regresi linear yang menggambarkan hubungan antara variabel prediktor dan variabel respon. Model tersebut menghasilkan persamaan matematis yang mampu menjelaskan pola data secara kuantitatif. Kita bahkan telah melihat bagaimana perubahan pada variabel input berkaitan dengan perubahan pada variabel output.
+
+Namun, muncul satu pertanyaan penting yang tidak bisa dijawab hanya dengan melihat persamaan:
+
+"*Apakah hubungan yang kita temukan benar-benar nyata atau hanya kebetulan dari sampel data yang kita miliki?*"
+
+Inilah titik di mana statistik inferensia mulai berperan.
+
+Jika regresi deskriptif membantu kita melihat pola, maka inferensia membantu kita memastikan apakah pola tersebut dapat dipercaya. Dalam konteks data analytics, kita tidak hanya ingin mengetahui bahwa berat kendaraan berkaitan dengan efisiensi bahan bakar, tetapi juga ingin mengetahui:
+
+- Apakah pengaruh tersebut signifikan secara statistik?
+
+- Seberapa yakin kita terhadap nilai koefisien yang diestimasi?
+
+- Apakah model secara keseluruhan memiliki kemampuan menjelaskan data yang lebih baik dibandingkan tanpa model?
+
+Pertanyaan-pertanyaan ini tidak dapat dijawab hanya dengan grafik atau nilai koefisien. Kita membutuhkan alat untuk mengukur ketidakpastian. Statistik inferensia menyediakan alat tersebut melalui konsep seperti uji hipotesis, p-value, interval kepercayaan, dan uji signifikansi model @montgomery2021introduction; @wooldridge2019introductory.
+
+Dalam regregsi, uji inferensia berfokus pada dua hal utama:
+
+1.  Signifikansi koefisien (Uji individual): Untuk menilai apakah suatu variabel benar-benar memiliki pengaruh terhadap variabel respon.
+
+    Uji Intercept:
+
+    $H_0: \beta_0 = 0$
+
+    $H_1: \beta_0 \neq 0$
+
+    Intercept model sebesar sekitar 37.29 juga signifikan secara statistik. Walaupun secara praktis nilai efisiensi bahan bakar pada kondisi berat nol tidak memiliki makna fisik, signifikansi intercept menunjukkan bahwa garis regresi memiliki posisi yang terdefinisi dengan baik dalam model.
+
+    Bagi analis pemula, penting untuk memahami bahwa signifikansi intercept tidak selalu menjadi fokus utama interpretasi, tetapi tetap merupakan bagian dari struktur model yang diperlukan.
+
+    Uji Slope:
+
+    $H_0: \beta_1 = 0$
+
+    $H_1: \beta_1 \neq 0$
+
+    Hasil estimasi menunjukkan bahwa koefisien variabel berat kendaraan (`wt`) bernilai sekitar −5.3445 dengan nilai *p-value* yang sangat kecil (jauh di bawah 0,05). Secara statistik, hal ini berarti hipotesis nol yang menyatakan bahwa berat kendaraan tidak berpengaruh terhadap efisiensi bahan bakar dapat ditolak.
+
+    Dengan kata lain, terdapat bukti statistik yang sangat kuat bahwa berat kendaraan memang berhubungan dengan efisiensi bahan bakar.
+
+2.  Signifikansi model secara keseluruhan (Uji serentak)
+
+    Untuk menilai apakah model regresi memberikan penjelasan yang lebih baik dibandingkan dengan model tanpa prediktor.
+
+    $H_0: \beta_1=\beta_2=...= \beta_n = 0$
+
+    $H_1: \beta_1=\beta_2=...= \beta_n \neq 0$
+
+    Nilai F-statistic sebesar 91.38 dengan *p-value* yang sangat kecil menunjukkan bahwa model regresi secara keseluruhan signifikan. Artinya, memasukkan variabel berat kendaraan ke dalam model memang memberikan peningkatan kemampuan penjelasan yang nyata dibandingkan tanpa variabel tersebut.
+
+    *"Model dengan berat kendaraan jauh lebih baik dalam menjelaskan efisiensi bahan bakar dibandingkan model tanpa informasi apa pun"*
+
+**Ketepatan Prediksi Model**
+
+Nilai R-squared sebesar 0.7528 menunjukkan bahwa sekitar 75% variasi efisiensi bahan bakar dalam data dapat dijelaskan oleh variasi berat kendaraan. Untuk model dengan satu variabel prediktor, nilai ini tergolong sangat tinggi dan menunjukkan bahwa berat kendaraan merupakan faktor dominan dalam menentukan efisiensi bahan bakar.
+
+Sementara itu, nilai Residual Standard Error (sekitar 3.046) memberikan gambaran mengenai rata-rata kesalahan prediksi model. Nilai ini menunjukkan bahwa meskipun model cukup baik, masih terdapat variasi lain yang belum dijelaskan oleh berat kendaraan saja. Hal ini menjadi indikasi bahwa variabel tambahan mungkin diperlukan pada model yang lebih kompleks.
+
+#### Diagnostic Check
+
+Dalam statistika, sebuah model tidak hanya dinilai dari nilai koefisien, p-value, atau R-squared. Model juga harus memenuhi asumsi-asumsi dasar yang menjadi fondasi metode regresi itu sendiri. Jika asumsi tersebut tidak terpenuhi, maka hasil analisis bisa menjadi menyesatkan, meskipun secara numerik terlihat meyakinkan @greene2018econometric .
+
+Simple linear regression memiliki asumsi bahwa error memiliki sifat: Independen, Identik, Distribusi, Normal (IIDN). Sifat IIDN dapat diuji secara visual ataupun melalui uji statistics. Untuk menguji apakah model regresi memenuhi asumsi IIDN ini maka diperlukan Diagnostic Check.
+
+Diagnostic check membantu kita menjawab pertanyaan yang lebih mendasar:
+
+- Apakah hubungan yang dimodelkan benar-benar linear?
+
+- Apakah error model berperilaku acak?
+
+- Apakah varians error stabil pada seluruh rentang data?
+
+- Apakah terdapat pengamatan yang sangat berpengaruh terhadap model?
+
+Error pada model diestimasi dengan menggunakan nilai residual. Residual adalah selisih antara nilai aktual dan nilai prediksi model. Residual dianggap sebagai bagian data yang tidak mampu dijelaskan oleh model.
+
+$$e = Y- \hat{Y}$$
+
+Diagnostic check dapat dilakukan secara visual ataupun secara uji statistik. Jika model benar, maka residual seharusnya:
+
+- tersebar secara acak,
+
+- memiliki rata-rata mendekati nol,
+
+- tidakmenunjukkan pola tertentu.
+
+- dan memiliki varians yang relatif konstan.
+
+Secara visual maka residual plot dapat memperlihatkan ke-empat hal ini apabila residual yang dimiliki tidak terlalu banyak jumlahnya.
+
+```{r}
+#| fig-width: 10
+#| fig-height: 8
+
+op = par(
+  cex.axis = 0.8,
+  cex.lab = 0.9,
+  cex.main = 1,
+  mfrow = c(2,2)
+)
+plot(Model1, id.n = 0)
+par(op)
+
+#op = par(mfrow =c(2,2))
+#plot(Model1)
+#par(op)
+```
+
+**Residuals vs Fitted: Memeriksa linearitas hubungan**
+
+Grafik *Residuals vs Fitted* menunjukkan bagaimana residual tersebar terhadap nilai prediksi model. Idealnya, titik-titik residual menyebar secara acak di sekitar garis nol tanpa pola tertentu.
+
+Pada grafik terlihat bahwa sebagian besar titik residual memang tersebar di sekitar garis horizontal nol, yang menunjukkan bahwa model linear secara umum cukup sesuai dengan data. Namun, terdapat sedikit pola lengkungan pada garis merah (smooth line), yang mengindikasikan kemungkinan adanya ketidaklinieran ringan pada hubungan antara berat kendaraan dan efisiensi bahan bakar.
+
+Beberapa observasi seperti *Chrysler Imperial* dan *Toyota Corolla* tampak memiliki residual yang relatif besar, namun masih berada dalam batas yang wajar.
+
+Secara keseluruhan, asumsi linearitas cukup terpenuhi, meskipun terdapat indikasi kecil bahwa model yang lebih kompleks mungkin dapat memberikan penjelasan yang lebih baik.
+
+**Normal Q-Q Plot: Memeriksa Normalitas Residual**
+
+Grafik *Normal Q–Q Plot* digunakan untuk memeriksa apakah residual mengikuti distribusi normal. Titik-titik yang berada dekat dengan garis diagonal menunjukkan kesesuaian dengan distribusi normal.
+
+Pada grafik terlihat bahwa sebagian besar titik mengikuti garis diagonal dengan cukup baik. Penyimpangan kecil terlihat pada bagian ekor distribusi, khususnya pada beberapa pengamatan ekstrem seperti *Fiat 128* dan *Toyota Corolla*. Namun, penyimpangan tersebut tidak terlalu besar.
+
+Hal ini menunjukkan bahwa asumsi normalitas residual relatif terpenuhi, terutama mengingat ukuran sampel yang tidak terlalu besar.
+
+**Scale-Location: Memeriksa Homoskedastisitas**
+
+Grafik *Scale–Location* (atau Spread–Location) bertujuan untuk memeriksa apakah varians residual konstan pada seluruh rentang nilai prediksi.
+
+Idealnya, titik-titik tersebar secara merata tanpa pola peningkatan atau penurunan tertentu. Pada grafik terlihat bahwa sebaran residual relatif stabil, meskipun terdapat sedikit kecenderungan peningkatan variasi pada nilai fitted yang lebih besar.
+
+Namun, pola tersebut tidak terlalu kuat, sehingga asumsi homoskedastisitas dapat dianggap cukup terpenuhi untuk tujuan analisis ini.
+
+**Residuals vs Leverage: Mendeteksi Pengamatan Berpengaruh**
+
+Grafik *Residuals vs Leverage* digunakan untuk mengidentifikasi observasi yang memiliki pengaruh besar terhadap model. Observasi dengan leverage tinggi dan residual besar berpotensi menjadi influential points.
+
+Pada grafik terlihat bahwa beberapa kendaraan seperti *Chrysler Imperial* memiliki leverage yang lebih tinggi dibandingkan observasi lainnya. Namun, tidak ada titik yang melampaui batas Cook’s distance secara ekstrem, yang berarti tidak ada observasi yang secara drastis mendistorsi model.
+
+Dengan demikian, model tidak terlalu dipengaruhi oleh satu atau dua pengamatan tertentu saja.
+
+Selain dengan melakukkan pengamatan pada graphics, diagnostic check juga dapat dilakukan dengan menggunakan uji statistics.
+
+**Uji Normalitas**
+
+$H_o: e \sim  N(0,\sigma^2)$
+
+$H_1: e \nsim N(0,\sigma^2)$
+
+```{r}
+res = resid(Model1)
+fit = fitted(Model1)
+
+op = par(mfrow=c(1,2))
+hist(res)
+qqPlot(res)
+par(op)
+
+#Uji Normalitas
+Test1 = shapiro.test(res)
+Test1
+Test2 = ks.test(res,'pnorm')
+Test2
+```
+
+- Pada shapiro test diperoleh p-value = `r Test1$p.value` Jika alpha yang digunakan = 0.05, maka residual dapat dianggap berdistribusi normal (gagal tolak Ho).
+
+- Pada KS.test diperoleh p-value = `r Test2$p.value`. Residual tidak berdistribusi normal.
+
+Ada banyak uji normalitas yang dapat digunakan. Tetapi KS. Test adalah uji normalitas yang sangat rentan terhadap "outlier". Pada uji di atas terlihat bahwa residual berdistribusi normal berdasarkan Shapiro.wilk test, tetapi tidak berdistribusi normal jika diuji menggunakan KS. Test.
+
+**Uji Identik (Homogenitas)**
+
+Uji yang dapat digunakan untuk menguji homogenitas (identik) dari residual adalah
+
+- Breusch–Pagan Test @breusch1979simple, apabila model harus memiliki intercept. Breusch–Pagan test bekerja dengan menguji apakah varians residual berkaitan secara sistematis dengan variabel prediktor dalam model. Secara konsep, uji ini memeriksa apakah error model menjadi lebih besar atau lebih kecil seiring perubahan nilai variabel independen.
+
+$H_0:\sigma_e^2 = C$ (varians residual konstan, homoskedastisitas)
+
+$H_1: \sigma_e^2 \neq C$ (varians residual tidak konstan, heteroskedastisitas)
+
+- Goldfeld–Quandt Test @goldfeld1965some, model tidak harus memiliki intercept. Berbeda dengan Breusch–Pagan, Goldfeld–Quandt test menggunakan pendekatan yang lebih spesifik. Data diurutkan berdasarkan variabel prediktor (atau nilai fitted), kemudian dibagi menjadi dua kelompok. Varians residual kedua kelompok tersebut dibandingkan untuk melihat apakah terdapat perbedaan yang signifikan.
+
+  $H_0: \sigma_1^2 = \sigma_2^2$ (varians kedua kelompok sama)
+
+  $H_1: \sigma_1^2 \neq \sigma_2^2$ (varians kedua kelompok tidak sama)
+
+```{r warning = FALSE, message = FALSE}
+#install.packages(lmtest)
+library(lmtest)
+
+plot(res,fit, main = "residual vs fitted value plot")
+
+#Breusch–Pagan Test: model harus memiliki intercept
+
+Test3 = bptest(Model1) 
+Test3 
+
+#The Goldfeld–Quandt Test model tidak harus memiliki intercept
+
+Test3 = gqtest(Model1)
+Test3
+
+```
+
+Hasil dari BP test menunjukkan nilai *p-value* sebesar 0.8406, yang jauh lebih besar dari tingkat signifikansi 0.05. Dengan demikian, tidak terdapat bukti yang cukup untuk menolak hipotesis nol. Menurut BP-test, syarat homogenitas terpenuhi. Model tidak menunjukkan indikasi heteroskedastisitas yang kuat.
+
+Namun demikian, pada GC-test diperoleh nilai *p-value* sebesar 0.008189, yang lebih kecil dari 0.05. Artinya, hipotesis nol ditolak, sehingga terdapat indikasi bahwa varians residual meningkat dari satu segmen data ke segmen lainnya.
+
+Hasil kedua uji ini bertolak belakang. Kedua metode ini menggunakan cara yang berbeda dalam mendeteksi homogenitas pada residual. Hal ini dapat terjadi diantaranya karena:
+
+1.  Sensitivitas terhadap pola yang berbeda.
+
+- BP mendeteksi hubungan varians secara global terhadap prediktor
+
+- GQ fokus pada perubahan varians antara dua bagian data.
+
+  Jika heteroskedastisitas hanya terjadi pada bagian tertentu dari data, GQ bisa mendeteksi sedangkan BP tidak.
+
+2.  Ukuran sampel relatif kecil. Akibatnya kekuatan uji statistik terbatas, dan hasil antar metode bisa lebih mudah berbeda.
+3.  Bentuk heteroskedastisitas tidak linear. BP mengasumsikan hubungan tertentu antar varians dan prediktor. Jika pola varians tidak mengikuti bentuk tersebut, BP bisa saja gagal mendeksi heteroskedastisitas. Sedangkan GQ hanya berdasarkan pada pembagian kelompok yang masih dapat menangkap perbedaan varians.
+4.  Variasi lokal vs global. Pada Model 1 secara umum varians residual cukup stabil (hasil dari BP), tetapi terdapat peningkatan varians pada bagian tertentu dari data (Hasil GQ).
+
+Dalam praktik statistika terapan, perbedaan hasil seperti ini cukup umum terjadi. Oleh karena itu, interpretasi tidak boleh hanya bergantung pada satu uji statistik saja, tetapi juga mempertimbangkan: grafik residual, konteks data, tujuan analisis, serta tingkat pelanggaran asumsi.
+
+**Uji Independent**
+
+$H_o: \rho_e = 0$ (residual independent)
+
+$H_1: \rho_e \neq 0$ (residual dependent)
+
+```{r}
+plot(res, type='l', main="residual vs order")
+Test4 = durbinWatsonTest(Model1)
+Test4
+acf(res)
+```
+
+Dari Durbin Watson Test diperoleh p-value = `r Test4$p.value` (tolak Ho). Residual dependent. Sedangkan dari ACF plot, nilai semua acf berada di dalam garis s.e, sehingga residual dapat dikatakan independen.
+
+**Kesimpulan Model 1:**
+
+Secara umum, hasil diagnostic check menunjukkan bahwa Model 1 berada dalam kondisi yang cukup baik dan layak digunakan sebagai model penjelas hubungan antara berat kendaraan dan efisiensi bahan bakar.
+
+Dari sudut pandang statistik, Model 1 memenuhi asumsi regresi linear dengan tingkat pelanggaran yang minimal. Dari sudut pandang praktis, model ini mampu menjelaskan sekitar 75% variasi efisiensi bahan bakar hanya dengan satu variabel prediktor, yaitu berat kendaraan.
+
+Hal ini menunjukkan bahwa Model 1 tidak hanya signifikan secara inferensial, tetapi juga stabil secara struktural.
+
+Namun, diagnostic check juga mengingatkan bahwa model ini masih sederhana. Terdapat indikasi kecil bahwa hubungan mungkin tidak sepenuhnya linear atau bahwa varians error mungkin meningkat pada nilai prediktor tertentu. Artinya, model ini kuat sebagai fondasi, tetapi masih bisa dikembangkan lebih lanjut.
+
+### Model 2: Regresi dengan Dummy Variabel
+
+Selain variabel numerik, analisis regresi sering kali melibatkan variabel kategorik. Variabel dummy digunakan untuk merepresentasikan kategori dalam model regresi sehingga memungkinkan perbandingan antar kelompok @gujarati2009basic; @kutner2005applied .
+
+Pada model ini kita akan menggunakan am (tipe transmisi ) sebagai dummy variabel. Model ini mengembangkan Model1 dengan menambahkan am sebagai dummy variabel. Penggunaan dummy variabel memungkinkan model:
+
+1.  Membandingkan perbedaan rata-rata antar kelompok (dummy in intercept),
+2.  Menguji perbedaan pengaruh variabel numerik antar kelompok melalui interaksi (dummy in slope)
+
+Konsep interaksi dalam regresi penting karena efek suatu variabel dapat bergantung pada kategori tertentu @aiken1991multiple. Dengan memasukkan interaksi antara wt dan am, analisis dapat mengevaluasi apakah hubungan antara berat dan efisiensi bahan bahar berbeda secara signifikan antara mobil manual dan automatic.
+
+#### Dummy in intecept
+
+Model yang dibangun adalah:
+
+$$ mpg = \beta_0 + \beta_1 wt + \beta_2 am + \epsilon $$
+
+am adalah variabel dummy, dimana am = 0 (bila tipe transmisi adalah automatic); am = 1 (bila tipe transmisi adalah manual).
+
+Model ini sebenarnya terdiri dari dua persamaan garis regresi paralel:
+
+Untuk mobil automatic (am = 0)
+
+$$ mpg = \beta_0 + \beta_1 wt $$
+
+Untuk mobil manual (am = 1)
+
+$$mpg = (\beta_0 + \beta_2) + \beta_1 wt$$
+
+Kedua tipe mobil ini memiliki kemiringan (slope) yang sama, tetapi interceptnya berbeda. Dengan kata lain, transmisi tidak mengubah bagaimana berat mempengaruhi $mpg$, tetapi hanya menggeser level efisiensi secara keseluruhan.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+# Ubah am menjadi factor agar label lebih jelas
+mtcars$am <- factor(mtcars$am, 
+                    levels = c(0,1),
+                    labels = c("Automatic","Manual"))
+
+Model2A = lm(mpg~wt+am, data = mtcars)
+SumMod2A= summary(Model2A)
+SumMod2A
+coef2A  = SumMod2A$coefficients   #coefficients model
+
+# Buat data prediksi
+newdata <- expand.grid(
+  wt = seq(min(mtcars$wt), max(mtcars$wt), length = 100),
+  am = levels(mtcars$am)
+)
+
+newdata$mpg_pred <- predict(Model2A, newdata)
+
+# Plot
+ggplot() +
+  # Observed data
+  geom_point(data = mtcars,
+             aes(x = wt, y = mpg, color = "Observed Data"),
+             size = 3) +
+  
+  # Regression lines
+  geom_line(data = newdata,
+            aes(x = wt, y = mpg_pred, color = am),
+            size = 1.2) +
+  
+  scale_color_manual(values = c("Observed Data" = "gray",
+                                "Automatic" = "red",
+                                "Manual" = "blue"),
+                     name = "") +
+  
+  labs(title = "Dummy in Intercept Model",
+       subtitle = "Parallel Lines (Same Slope, Different Intercepts)",
+       x = "Weight (wt)",
+       y = "Miles per Gallon (mpg)") +
+  
+  theme_minimal()
+```
+
+**Interpretasi koefisien:**
+
+Jika am = 0 diperoleh:
+
+mpg = `r round(coef2A[1,1],4)` `r round(coef2A[2,1],4)` wt
+
+Jika am = 1 diperoleh:
+
+mpg = `r round(coef2A[1,1],4)+round(coef2A[3,1],4)` `r round(coef2A[2,1],4)` wt
+
+Karena intercept pada am = 1 lebih kecil bila dibandingkan dengan intercept pada am=0, maka dapat disimpulkan mobil dengan engine dengan transmisi manual lebih hemat. Namun demikian penghematan penggunaan bahan bakar ini tidak signifikan. Hal ini ditunjukkan dengan nilai p-value pada intercept amManual ( `r round(coef2A[3,4],4)`) yang tidak signifikan. Pada plot terlihat bahwa kedua garis linear untuk mobil dengan tipe transmisi automatic atau manual berimpit.
+
+#### Dummy in Slope
+
+Model yang digunakan adalah:
+
+$$mpg = \beta_0 + \beta_1 wt + \beta_2 (wt  \times am) + \epsilon$$
+
+Pada model ini intercept untuk kedua kelompok dipaksa sama. Model ini menghasilkan dua persamaan:
+
+Untuk mobil dengan tipe transmisi automatic (am = 0)
+
+$$mpg = \beta_0 + \beta_1 wt$$
+
+Untuk mobil dengan tipe transmisi manual (am = 1)
+
+$$mpg = \beta_0 + (\beta_1 + \beta_2) wt$$
+
+Kedua tipe mobil memiliki intercept yang sama, tetapi memiliki kemiringan (slope) yang berbeda. Secara visual, kedua garis akan bertemu pada intercept yang sama, lalu menyebar dengan kemiringan yang berbeda
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+Model2B <- lm(mpg ~ wt + wt:am, data = mtcars)
+SumMod2B = summary(Model2B)
+SumMod2B
+coef2B  = SumMod2B$coefficients   #coefficients model
+
+# Pastikan am adalah factor
+mtcars$am <- factor(mtcars$am,
+                    levels = c(0,1),
+                    labels = c("Automatic","Manual"))
+
+# Buat grid prediksi
+newdata <- expand.grid(
+  wt = seq(min(mtcars$wt), max(mtcars$wt), length = 100),
+  am = levels(mtcars$am)
+)
+
+# Prediksi
+newdata$mpg_pred <- predict(Model2B, newdata)
+
+# Plot
+ggplot() +
+  # Observed data
+  geom_point(data = mtcars,
+             aes(x = wt, y = mpg, shape = "Observed Data"),
+             size = 3, color = "gray") +
+  
+  # Regression lines
+  geom_line(data = newdata,
+            aes(x = wt, y = mpg_pred, color = am),
+            size = 1.2) +
+  
+  scale_shape_manual(name = "",
+                     values = 16) +
+  
+  labs(title = "Dummy in Slope Model",
+       subtitle = "Same Intercept, Different Slopes",
+       x = "Weight (wt)",
+       y = "Miles per Gallon (mpg)",
+       color = "Transmission") +
+  
+  theme_minimal()
+```
+
+**Interpretasi koefisien:**
+
+Jika am = 0 diperoleh:
+
+mpg = `r round(coef2B[1],4)` `r round(coef2B[2],4)` wt
+
+Jika am = 1 diperoleh:
+
+mpg = `r round(coef2B[1],4)` `r round(coef2B[2],4)+ round(coef2B[3],4)`wt
+
+Dapat disimpulkan bahwa, pada tipe transisi automatic (am=0) setiap penambahan berat mobil (WT) sebesar 1 unit, maka mpg menurun sebesar `r round(coef2B[2],4)`.
+
+Pada mobil dengan tipe transmisi manual (am = 1), setiap penambahan berat mobil (wt) sebesar 1 unit, maka mpg hanya berkurang sebesar `r round(coef2B[2],4)+ round(coef2B[3],4)`.
+
+#### Dummy in intercept and slope
+
+Model ini memungkinkan pengujian tiga hal sekaligus:
+
+1.  Apakah berat kendaraan mempengaruhi efisiensi bahan bakar
+2.  Apakah terdapat perbedaan efisiensi antara mobil manual dan automatic
+3.  Apakah pengaruh berat terhadap efisiensi berbeda antara kedua tipe transmisi.
+
+Jika koefisien interaksi signifikan, maka mobil tanpa interaksi (model dummy in intercept saja) tidak cukup untuk menggambarkan hubungan dalam data.
+
+Model regresi ini dapat dituliskan sebagai berikut:
+
+$$mpg = \beta_0 + \beta_1 wt + \beta_2 am + \beta_3 (wt \times am) + \epsilon$$
+
+Model ini sebenarnya terdiri dari dua persamaan garis regresi paralel:
+
+Untuk mobil automatic (am = 0)
+
+$$mpg = \beta_0 + \beta_1 wt + \epsilon$$
+
+Untuk mobil manual (am = 1)
+
+$$mpg = (\beta_0+\beta_2) + (\beta_1 + \beta_3) wt + \epsilon$$
+
+Kedua tipe mobil memiliki intercept dan kemiringan (slope) yang berbeda.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+data(mtcars)
+mtcars$am <- factor(mtcars$am,
+                    levels = c(0,1),
+                    labels = c("Automatic","Manual"))
+Model2C <- lm(mpg ~ wt * am, data = mtcars)
+SumMod2C = summary(Model2C)
+SumMod2C
+coef2C  = SumMod2C$coefficients   #coefficients model
+
+newdata <- expand.grid(
+  wt = seq(min(mtcars$wt), max(mtcars$wt), length = 100),
+  am = levels(mtcars$am)
+)
+
+newdata$mpg_pred <- predict(Model2C, newdata)
+
+ggplot() +
+  geom_point(data = mtcars,
+             aes(x = wt, y = mpg, color = "Observed Data"),
+             size = 3) +
+  
+  geom_line(data = newdata,
+            aes(x = wt, y = mpg_pred, color = am),
+            size = 1.2) +
+  
+  scale_color_manual(values = c("Observed Data" = "gray",
+                                "Automatic" = "red",
+                                "Manual" = "blue"),
+                     name = "") +
+  
+  labs(title = "Dummy in Intercept and Slope Model",
+       subtitle = "Different Intercepts and Slopes",
+       x = "Weight (wt)",
+       y = "Miles per Gallon (mpg)") +
+  
+  theme_minimal()
+```
+
+**Interpretasi Koefisien**
+
+Jika am = 0 diperoleh:
+
+mpg = `r round(coef2C[1],4)` `r round(coef2C[2],4)` wt
+
+Jika am = 1 diperoleh:
+
+mpg = `r round(coef2C[1],4)+ round(coef2C[4],4)`- `r round(coef2C[2],4)+round(coef2C[3],4)` wt
+
+Secara praktis, model ini menunjukkan bahwa tipe transmisi tidak hanya memengaruhi tingkat efisiensi bahan bakar, tetapi juga memengaruhi bagaimana berat kendaraan memengaruhi efisiensi tersebut.
+
+Selain itu dapat dilihat bahwa:
+
+- Berat kendaraan merupakan faktor penting yang mempengaruhi efisiensi bahan bakar.
+
+- Tipe transmisi dapat menyebabkan perbedaan rata-rata efisiensi bahan bakar
+
+- Hubungan antara berat kendaraan dan efisiensi bahan bakar dapat berbeda antara mobil manual dan automatic.
+
+Dengan demikian, model ini memberikan gambaran yang lebih fleksibel dan realistis dibandingkan model tanpa interaksi, karena memungkinkan adanya perbedaan baik pada tingkat dasar efisiensi maupun pada sensitivitas terhadap perubahan berat.
+
+## Model 3: Multivariate Regression
+
+Pada bagian sebelumnya, analisis regresi difokuskan pada hubungan antara efisiensi bahan bakar (*fuel efficiency*) dan satu variabel penjelas utama, yaitu berat kendaraan (wt). Model regresi sederhana tersebut memberikan gambaran awal mengenai bagaimana perubahan berat kendaraan berkaitan dengan perubahan efisiensi bahan bakar. Namun dalam praktiknya, efisiensi bahan bakar tidak hanya dipengaruhi oleh satu faktor saja.
+
+Desain kendaraan melibatkan berbagai karakteristik teknis yang saling berkaitan, seperti ukuran mesin, jumlah silinder, tenaga mesin, serta tipe transmisi. Setiap faktor tersebut berpotensi memengaruhi konsumsi bahan bakar secara simultan. Oleh karena itu, analisis yang hanya mempertimbangkan satu variabel penjelas sering kali belum mampu menggambarkan hubungan yang lebih kompleks dalam data.
+
+Untuk mengatasi keterbatasan tersebut, digunakan model regresi multivariat (multiple regression). Model ini memungkinkan beberapa variabel independen dimasukkan secara bersamaan ke dalam model sehingga pengaruh masing-masing variabel dapat dianalisis dengan mengendalikan variabel lainnya.
+
+Secara umum, model regresi multivariat dapat dituliskan sebagai:
+
+$$Y = \beta_0 + \beta_1 X_1+ \beta_2 X_2+ ... + \beta_k X_k + \epsilon$$
+
+dimana $Y$ adalah variabel respon, $X_1, X_2, ..., X_k$ adalah variabel independen atau prediktor, dan $\epsilon$ adalah random error. Parameter $\beta_1, \beta_2,..., \beta_k$ mengukur perubahan rata-rata pada varibel respon akibat perubahan satu unit pada masing-masing variabel independen dengan asumsi variabel lainnya tetap konstan.
+
+Dalam konteks data mtcars, model regresi multivariat memungkinkan analisis yang lebih komprehensif terhadap efisiensi bahan bakar dengan mempertimbangkan beberapa faktor sekaligus, seperti berat kendaraan (wt), tenaga mesin (hp), jumlah silinder (cyl), dan tipe transmisi (am). Dengan memasukkan beberapa variabel penjelas secara simultan, model ini dapat memberikan estimasi pengaruh yang lebih akurat serta membantu mengidentifikasi faktor mana yang paling berkontribusi terhadap variasi efisiensi bahan bakar.
+
+Selain memberikan pemahaman yang lebih lengkap mengenai hubungan antarvariabel, model regresi multivariat juga memungkinkan evaluasi yang lebih baik terhadap kualitas model melalui pengujian signifikansi parameter, koefisien determinasi, serta pemeriksaan asumsi model. Oleh karena itu, pendekatan ini merupakan salah satu metode yang paling banyak digunakan dalam statistika terapan untuk menjelaskan fenomena yang dipengaruhi oleh banyak faktor secara bersamaan.
+
+### Visualisasi Partial Effect
+
+Dalam regresi multivariat, pengaruh suatu variabel harus diinterpretasikan dengan mengontrol variabel lain. Salah satu cara visualisasi yang umum digunakan adalah partial effect plot.
+
+Plot ini menunjukkan hubungan antara satu variabel independen dan variable respons setelah efek variabel lain dikendalikan.
+
+#### Model yang digunakan
+
+$$mpg = \beta_0 + \beta_1 wt + \beta_2 hp + \beta_3 am + \epsilon$$
+
+```{r warning = FALSE, message = FALSE}
+library(effects)
+
+model_multi <- lm(mpg ~ wt + hp + am, data = mtcars)
+
+plot(allEffects(model_multi))
+```
+
+Interpretasi Plot:\
+Efek berat kendaraan (wt): Plot menunjukkan tren menurun. Hal ini menunjukkan bahwa semakin berat kendaraan, efisiensi bahan bakar menurun, bahkan setelah mempertimbangan tenaga mesin (hp) dan tipe transmisi (am)
+
+Efek Horsepower (hp): Efek horsepower juga negatif, namun lebih lemah dibandingkan berat kendaraan. Hal ini menandakan bahwa mesin dengan tenaga lebih besar cenderungn mengkonsumsi lebih banyak bahan bakar.
+
+Efek Transmisi (am): Plot menunjukkan bahwa mobil dengan transmisi manual memiliki efisiensi bahan bakar lebih tinggi dibandingkan dengan mobil automatic setelah mengontrol berat kendaraan dan horsepower.
+
+#### Visualisasi Partial Regression Plot
+
+Alternatif visualisasi lain adalah partial regression plot. Plot ini menunjukkan hubungan antara residual dari dua regresi:
+
+1.  residual mpg terhadap variable lain
+2.  residual variabel independen terhadap variabel lain
+
+```{r warning = FALSE, message = FALSE}
+library(car)
+
+crPlots(model_multi)
+```
+
+Interpretasi:
+
+Partial regression plot membantu melihat:
+
+- Apakah hubungan variabel tetap linear setelah mengontrol variabel lain
+
+- Apakah terdapat outlier yang mempengaruhi model.
+
+Visualisasi dengan menggunakan partial regression plot menunjukkan hasil yang senada dengan plot dari partial effect.
+
+### Pemodelan Regresi Multivariat berdasarkan nilai VIF dan P-value
+
+Setelah model regresi multivariat awal dibangun, langkah selanjutnya adalah melakukan evaluasi terhadap variabel-variabel yang dimasukkan dalam model. Tujuan dari evaluasi ini adalah untuk memastikan bahwa model yang dihasilkan tidak hanya memiliki kemampuan prediksi yang baik, tetapi juga memenuhi prinsip parsimonious model, yaitu model yang sederhana namun tetap mampu menjelaskan variasi data secara memadai.
+
+Dalam analisis regresi multivariat, dua kriteria yang sering digunakan dalam proses pemilihan variabel adalah
+
+- Signifikansi statistik koefisien regresi (p-value). Nilai p-value digunakan untuk menguji apakah suatu variabel independen memiliki pengaruh yang signifikan terhadap variabel respons. Jika nilai p-value suatu variabel lebih besar dari tingkat signifikansi yang ditentukan (misalnya 5%), maka variabel tersebut dianggap tidak memberikan kontribusi yang signifikan dalam model.
+
+- Tingkat multikolinearitas antar variabel independen yang diukur dengan menggunakan Variance Inflation Factor (VIF). Prediktor($X$) adalah independen variables. Setiap variabel $X$ harus saling independen terhadap variable $X$ yang lain. Jika terdapat salah satu dari variable $X$ ini yang dependen terhadap variable $X$ yang lain, maka akan timbul masalah yang disebut Multikolinear. Multikolinearitas dapat menyebabkan estimasi koefisien regresi menjadi tidak stabil dan sulit diinterpretasikan. Secara umum nilai VIF yang lebih besar dari 10 menunjukkan adanya multikolinearitas yang serius. Jika VIF berada antara 5 hingga 10, maka kondisi tersebut biasanya dianggap sebagai indikasi multikolinearitas moderat, sedangkan nilai di bawah 5 umumnya masih dapat diterima (Montgomery et al., 2021).
+
+Pada pemodelan ini variable dengan VIF tertinggi dibuang satu persatu.
+
+```{r}
+model_finalA <- lm(mpg ~ ., data = mtcars)
+summary(model_finalA)
+vif(model_finalA)
+```
+
+Pada model_finalA ini vif tertinggi pada variabel disp, maka variabel ini akan kita buang dari model
+
+```{r}
+model_finalB <- lm(mpg ~ . - disp, data = mtcars)
+summary(model_finalB)
+vif(model_finalB)
+```
+
+Pada model_finalB vif tertinggi terdapat pada variabel cyl, variabel ini juga kita buang dari model_final
+
+```{r}
+model_finalc <- lm(mpg ~ . - disp - cyl, data = mtcars)
+summary(model_finalc)
+vif(model_finalc)
+```
+
+VIF pada model_finalC sudah berada di bawah 5, dan ada dua variabel yang memiliki VIF dikisaran 6, moderat. Untuk itu, kita akan melihat pada nilai p-value dari setiap variabel. Nilai p-value tertinggi terdapat pada variabel vs, variabel ini akan kita buang dari model_finalc.
+
+```{r}
+model_finald <- lm(mpg ~ . - disp - cyl-vs, data = mtcars)
+summary(model_finald)
+vif(model_finald)
+
+model_finale <- lm(mpg ~ . - disp - cyl-vs-gear, data = mtcars)
+summary(model_finale)
+vif(model_finale)
+
+model_final1 <- lm(mpg ~ carb+wt+am , data = mtcars)
+summary(model_final1)
+vif(model_final1)
+
+model_final2 <- lm(mpg ~ hp+wt+am , data = mtcars)
+summary(model_final2)
+vif(model_final2)
+
+AIC(model_final1, model_final2)
+```
+
+Setelah melakukan pengurangan variabel berdasarkan nilai vif dan p-value. Terdapat dua kemungkinan model-final yang dapat digunakan yaitu:
+
+$$mpg = \beta_0 + \beta_1 carb + \beta_2 wt + \beta_3 am + \epsilon$$
+
+atau
+
+$$ mpg = \beta_0 + \beta_1 hp + \beta_2 wt + \beta_3 am + \epsilon $$
+
+Untuk menentukan model mana yang terbaik, kita dapat melihat nilai r-square ataupun r-square adjusted.
+
+model_final1 memiliki r-square = 0.8085 sedangkan model_final2 memiliki nilai r-square = 0.8399. model_final2 mengukur total variasi data yang dapat diwakili oleh model bila dibandingkan dengan model_final1.
+
+Efisiensi bahan bakar dapat dimodel lebih baik dengan menggunakan model_final2.
+
+Seleksi model yang lain adalah dengan menggunakan Akaike Information Criterion (AIC). AIC menyeimbangkan dua hal: goodness of fit dan kompleksitas model. Model dengan AIC lebih kecil dianggap lebih baik.
+
+Pada kasus efisiensi bahan bakar model_final1 memiliki AIC sebesar 161.8613, sedangkan model_final2 memiliki AIC sebesar 156.1348. Berdasarkan AIC, model_final2 adalah model yang dianggap lebih baik.
+
+```{r}
+anova(Model1, model_final2)
+```
+
+Untuk melihat apakah model_final2 lebih baik dari model awal (Model1) dapat digunakan anova. Dari hasil anova terlihat bahwa model_final2 memberikan hasil yang berbeda dari model awal, dan dari nilai R-sq dapat dikatakan bahwa model_final2 (R-sq = 0.8399) lebih baik dari Model1 ( R-sq = 0.7528).
+
+### Best subsets regression
+
+Dalam analisis regresi multivariat, sering kali tersedia banyak variabel independen yang berpotensi memengaruhi variabel respon. Meskipun memasukkan semua variabel ke dalam model mungkin memberikan nilai koefisien determinasi yang tinggi, model yang terlalu kompleks dapat menimbulkan beberapa masalah, seperti multikolinearitas, interpretasi yang sulit, serta risiko *overfitting*. Oleh karena itu, salah satu tahap penting dalam pemodelan regresi adalah pemilihan variabel (variable selection) untuk memperoleh model yang lebih sederhana namun tetap memiliki kemampuan penjelasan yang baik.
+
+Salah satu pendekatan yang umum digunakan dalam pemilihan variabel adalah best subsets regression. Metode ini mengevaluasi semua kemungkinan kombinasi variabel independen yang dapat dibentuk dari sekumpulan kandidat variabel. Untuk setiap kombinasi variabel, model regresi diestimasi dan kemudian dibandingkan menggunakan beberapa kriteria statistik.
+
+Secara umum, jika terdapat $k$ variabel independen, maka jumlah model yang mungkin dibentuk adalah $2^k$ Setiap model tersebut kemudian dievaluasi menggunakan ukuran kinerja tertentu, seperti koefisien determinasi ($R^2$) , adjusted ($R^2$), *Mallow's* $C_p$​, atau *Bayesian Information Criterion (BIC)*. Model yang dipilih adalah model yang memberikan keseimbangan terbaik antara kemampuan menjelaskan variasi data dan kompleksitas model.
+
+Pendekatan best subsets regression memiliki keunggulan karena mempertimbangkan seluruh kemungkinan model sehingga peluang menemukan kombinasi variabel terbaik menjadi lebih besar dibandingkan metode seleksi bertahap seperti *forward selection* atau *backward elimination*. Namun demikian, metode ini juga memiliki keterbatasan, terutama ketika jumlah variabel kandidat sangat besar, karena jumlah model yang harus dievaluasi meningkat secara eksponensial.
+
+Dalam konteks analisis efisiensi bahan bakar menggunakan data mtcars, metode best subsets regression dapat digunakan untuk menentukan kombinasi variabel kendaraan yang paling efektif dalam menjelaskan variasi nilai *miles per gallon (mpg)*. Variabel seperti berat kendaraan, tenaga mesin, jumlah silinder, dan tipe transmisi dapat dipertimbangkan sebagai kandidat variabel dalam proses seleksi model. Dengan pendekatan ini, model regresi yang diperoleh diharapkan tidak hanya memiliki kemampuan prediksi yang baik tetapi juga tetap sederhana dan mudah diinterpretasikan.
+
+Pada bagian berikutnya, metode best subsets regression akan diterapkan untuk mengidentifikasi model terbaik yang menjelaskan efisiensi bahan bakar berdasarkan variabel-variabel yang tersedia dalam dataset *mtcars*.
+
+```{r warning = FALSE, message = FALSE}
+library(leaps)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+best_model <- regsubsets(mpg ~ wt + hp + cyl + disp + am,
+                         data = mtcars,nvmax = 5)
+
+best_summary <- summary(best_model)
+out     = summary(best_model)
+tab     = cbind(out$which,out$rsq,out$adjr2)
+tab
+
+model_size <- 1:5
+
+plot_data <- data.frame(
+  Variables = model_size,
+  Adj_R2 = best_summary$adjr2,
+  Cp = best_summary$cp,
+  BIC = best_summary$bic
+)
+```
+
+#### Plot Adjusted $R^2$
+
+$R^2$ menunjukkan proposi variasi pada $mpg$ yang dapat dijelaskan oleh model. Semakin besar nilai $R^2$ semakin baik model menjelaskan data. Namun $R^2$ selalu meningkat ketika variabel ditambahkan sehingga tidak selalu menjadi indikator yang terbaik. Untuk itu digunakan adjusted $R^2$ yang mempertimbangkan jumlah variabel dalam model dan jumlah data. Adjusted $R^2$ lebih cocok digunakan untuk membandingkan model dengan kompleksitas yang berbeda. Model terbaik biasanya memiliki Adjusted $R^2$ terbesar.
+
+```{r}
+# Plot Adjusted R2
+ggplot(plot_data, aes(x = Variables, y = Adj_R2)) +
+  geom_point(size = 3) +
+  geom_line() +
+  labs(title = "Adjusted R² vs Number of Variables",
+       x = "Number of Predictors",
+       y = "Adjusted R²") +
+  theme_minimal()
+```
+
+Pada kasus ini model dengan dua prediktor merupakan model terbaik. Plot Adjusted $R^2$ menunjukkan nilai tertinggi, ketika efisiensi bahan bakara dimodelkan dengan menggunakan dua variabel.
+
+#### Plot Mallows $C_p$
+
+Mallows $C_p$ digunakan untuk mengevaluasi keseimbangan antara bias dan varians pada model. Model yang baik biasanya memiliki nilai $C_p$ yang mendekati jumlah paramater ($p$)
+
+$$C_p \approx p$$
+
+```{r}
+#Plot Mallows CP
+ggplot(plot_data, aes(x = Variables, y = Cp)) +
+  geom_point(size = 3) +
+  geom_line() +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed") +
+  labs(title = "Mallows Cp vs Number of Variables",
+       x = "Number of Predictors",
+       y = "Cp") +
+  theme_minimal()
+
+```
+
+Model yang baik memiliki $C_p$ mendekati jumlah parameter dalam model.
+
+#### Plot BIC
+
+BIC memberikan penalti yang lebih besar terhadap model yang terlalu kompleks. Model terbaik biasanya memiliki nilai BIC yang paling kecil.
+
+```{r}
+#Plot BIC
+ggplot(plot_data, aes(x = Variables, y = BIC)) +
+  geom_point(size = 3) +
+  geom_line() +
+  labs(title = "BIC vs Number of Variables",
+       x = "Number of Predictors",
+       y = "BIC") +
+  theme_minimal()
+```
+
+Pada kasus ini, BIC terkecil ketika model memiliki dua variabel prediktor.
+
+#### Plot Best Subset Matrix
+
+Plot best subsets regression menunjukkan kombinasi variabel yang dipilih pada model terbaik untuk setiap jumlah prediktor. Kotak berwarna menunjukkan bahwa variabel tersebut termasuk dalam model yang dipilih. Dengan membandingkan pola pada grafik ini, peneliti dapat mengidentifikasi variabel yang paling sering muncul pada model terbaik serta menentukan jumlah prediktor optimal.
+
+Plot ini membantu kita untuk melihat proses pemilihan model secara visual.
+
+```{r}
+vars <- names(coef(best_model,1))[-1]
+
+model_matrix <- as.data.frame(best_summary$which)
+
+model_matrix$Variables <- 1:nrow(model_matrix)
+
+model_long <- model_matrix %>%
+  pivot_longer(cols = -Variables,
+               names_to = "Predictor",
+               values_to = "Included")
+
+ggplot(model_long,
+       aes(x = Variables,
+           y = Predictor,
+           fill = Included)) +
+
+  geom_tile(color = "white") +
+
+  scale_fill_manual(values = c("white","steelblue"),
+                    labels = c("Not Included","Included"),
+                    name = "") +
+
+  labs(title = "Best Subsets Regression",
+       subtitle = "Model Selection Matrix",
+       x = "Number of Predictors in Model",
+       y = "Predictor Variables") +
+
+  theme_minimal(base_size = 14)
+```
+
+Pada grafik ini dapat kita lihat bahwa:
+
+- Model dengan 1 variabel terbaik hanya dengan menggunakan wt
+
+- Model dengan 2-3 variabel sering memberikan peningkatan performa terbesar
+
+- Variabel wt hampir selalu muncul pada model terbaik
+
+- Variabel lain mungkin hanya muncul pada model dengan kompleksitas yang lebih tinggi.
+
+### Cross Validation
+
+Dalam proses pemodelan statistik dan pembelajaran mesin (*machine learning*), tujuan utama dari suatu model tidak hanya menjelaskan data yang tersedia, tetapi juga menghasilkan prediksi yang akurat pada data baru yang belum pernah diamati sebelumnya. Oleh karena itu, penting untuk mengevaluasi kemampuan generalisasi suatu model sebelum model tersebut digunakan dalam praktik.
+
+Salah satu metode yang umum digunakan untuk mengevaluasi kinerja model adalah cross validation. Cross validation merupakan teknik evaluasi model yang dilakukan dengan membagi data menjadi beberapa bagian, kemudian secara bergantian menggunakan sebagian data untuk melatih model dan sebagian lainnya untuk menguji kinerja model tersebut.
+
+Pendekatan ini membantu mengurangi risiko overfitting, yaitu kondisi di mana model terlalu menyesuaikan diri dengan data pelatihan sehingga kinerjanya menurun ketika diterapkan pada data baru.
+
+### Konsep Dasar Cross Validation
+
+Secara umum, prosedur cross validation dilakukan dengan membagi dataset menjadi dua bagian utama:
+
+1.  Training set, yaitu bagian data yang digunakan untuk membangun model.
+
+2.  Testing set, yaitu bagian data yang digunakan untuk mengevaluasi kinerja model.
+
+Model pertama-tama dilatih menggunakan training set, kemudian digunakan untuk memprediksi nilai pada testing set. Selanjutnya, performa model diukur menggunakan ukuran kesalahan tertentu, seperti *Mean Squared Error (MSE)* atau *Root Mean Squared Error (RMSE)*.
+
+Mean Squared Error (MSE) merupakan ukuran rata-rata kuadrat selisih antara nilai aktual dan nilai prediksi yang dihasilkan model
+
+$$MSE = \frac{1}{n} \sum {(y_i-\hat{y_i})^2}$$
+
+Sedangkan Root Mean Square Error (RMSE) adalah akar dari MSE
+
+$$RMSE = \sqrt {MSE}$$
+
+Dengan cara ini, evaluasi model tidak hanya didasarkan pada kemampuan model dalam menyesuaikan data pelatihan, tetapi juga pada kemampuannya memprediksi data yang tidak digunakan dalam proses pelatihan.
+
+Cross-validation pada kasus efisiensi ini dapat dilakukan dengan cara sebagai berikut:
+
+```{r}
+n        = length(mtcars$mpg)
+diff     = c()
+percdiff = c()
+
+for(k in 1:n)
+{ train1 = 1:n
+  train  = train1[train1 != k]
+  Model  = lm(mpg ~ wt + hp + cyl + disp + am,data = mtcars[train,])
+  pred   = predict(Model, newdata= mtcars[-train,])
+  obs    = mtcars$mpg[-train]
+  diff[k]= obs - pred
+  percdiff[k] = abs(diff[k])/obs
+}
+me = mean(diff)            # mean
+mse= sqrt(mean(diff**2))   # mean square error
+mape = 100*mean(percdiff)  # mean absolute percentage error
+
+me
+mse
+mape
+```
+
+Hasil cross-validasi ini menunjukkan nilai mean square error (mse) sebesar 2.75. MSE mengukur rata-rata kuadrat selisih antara nilai akutaul dan nilai prediksi. Selain itu diperoleh nilai mean absolute percentage error (MAPE) sebesar 11.73. MAPE mengukur rata-rata persentase kesalahan prediksi terhadap nilai aktual. Pada kasus ini nilai MAPE dapat diartikan bahwa rata-rata kesalahan prediksi sekitar 11.73% dari nilai aktual.
+
+## Kesimpulan
+
+Model regresi yang dihasilkan menunjukkan bahwa efisiensi bahan bakar kendaraan dipengaruhi secara signifikan oleh berat kendaraan, tenaga mesin, dan tipe transmisi. Variabel berat kendaraan umumnya memiliki pengaruh negatif terhadap efisiensi bahan bakar, yang berarti kendaraan yang lebih berat cenderung mengonsumsi bahan bakar lebih banyak. Selain itu, kendaraan dengan tenaga mesin yang lebih besar juga cenderung memiliki efisiensi bahan bakar yang lebih rendah. Sementara itu, tipe transmisi dapat memberikan perbedaan efisiensi antara kendaraan manual dan automatic.
+
+Dengan mempertimbangkan nilai p-value dan VIF, model yang diperoleh tidak hanya signifikan secara statistik tetapi juga relatif bebas dari masalah multikolinearitas, sehingga hasil estimasi dapat diinterpretasikan dengan lebih reliabel.

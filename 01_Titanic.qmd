@@ -1,0 +1,922 @@
+---
+title: "Titanic: Statistics Descriptive"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+RMS Titanic merupakan kapal penumpang asal Inggris yang dioperasikan oleh perusahaan pelayaran White Star Line. Kapal ini dibangun di Belfast, Irlandia, sebagai salah satu kapal terbesar dan termewah pada masanya. Pada tanggal 2 April 1912, Titanic memulai pelayaran percobaannya dari Belfast menuju Southampton, Inggris. Setelah pelayaran percobaan tersebut dinyatakan berhasil, Titanic kemudian melanjutkan persiapan untuk pelayaran perdananya.
+
+Pada tanggal 10 April 1912, Titanic resmi memulai pelayaran perdananya dari Southampton, Inggris, dengan tujuan akhir New York, Amerika Serikat. Kapal ini diperkirakan mengangkut sekitar 2.224 orang yang terdiri dari penumpang dan awak kapal. Titanic membawa penumpang dari berbagai latar belakang sosial dan ekonomi, mulai dari penumpang kelas satu yang menikmati fasilitas mewah hingga penumpang kelas tiga yang sebagian besar merupakan imigran yang berharap memulai kehidupan baru di Amerika Serikat.
+
+Namun, pelayaran yang semula diharapkan menjadi simbol kemajuan teknologi maritim tersebut berakhir dengan tragedi besar. Pada tanggal 15 April 1912, Titanic menabrak gunung es di Samudra Atlantik Utara dan akhirnya tenggelam. Peristiwa ini menyebabkan lebih dari 1.500 orang kehilangan nyawa dan menjadikan tragedi Titanic sebagai salah satu bencana maritim terbesar dalam sejarah modern.
+
+Sebagian besar penumpang Titanic, yaitu sekitar 920 orang, berangkat dari Southampton, Inggris. Dari jumlah tersebut, tercatat sekitar 179 penumpang kelas satu, 247 penumpang kelas dua, dan 494 penumpang kelas tiga. Selain Southampton, penumpang Titanic juga berasal dari pelabuhan lain seperti Cherbourg di Prancis, Queenstown, serta Belfast di Irlandia. Keberagaman asal, kelas, dan karakteristik penumpang ini menjadikan data Titanic sangat menarik untuk dianalisis dari sudut pandang statistika dan data analytics (@titanicwiki)
+
+## Tujuan Analisis
+
+Berdasarkan data penumpang Titanic, analisis ini bertujuan untuk menelusuri apakah setiap penumpang memiliki **kesempatan yang sama untuk selamat (survived)** dalam peristiwa tenggelamnya kapal tersebut. Dengan kata lain, analisis ini berusaha menjawab pertanyaan mendasar berikut:
+
+*Apakah keselamatan penumpang Titanic bersifat acak, ataukah dipengaruhi oleh karakteristik tertentu dari penumpang tersebut?*
+
+Untuk menjawab pertanyaan tersebut, digunakan data Titanic yang tersedia dalam paket stablelearner pada perangkat lunak R @rCore2024. Pendekatan yang digunakan dalam analisis ini adalah pendekatan statistika terapan dan data analytics dasar, dengan fokus pada eksplorasi data awal dan identifikasi pola yang muncul dari data historis. Selain itu akan dilakukan Cross Tabulasi dan Chi-Square Test, t-test dan ANOVA untuk menjawab pertanyaan di atas.
+
+```{r warning = FALSE, message = FALSE}
+
+library(stablelearner)
+data("titanic")
+head(titanic)
+size = dim(titanic)
+```
+
+## Deskripsi Data
+
+Dataset Titanic yang digunakan dalam analisis ini terdiri dari `r size[1]` penumpang dengan `r size[2]` variabel yang tercatat. Variabel-variabel yang tercatat adalah `r names(titanic)` . Dua variabel tidak dapat kita olah, yaitu name dan ticketno, sedangkan variabel-variabel yang lain adalah:
+
+- name: nama penumpang
+
+- gender: data kategori yang menyatakan jenis kelamin dari penumpang, pria (male) atau wanita (female)
+
+- age: data numerik yang merepresentasikan umur penumpang
+
+- class: data kategori yang menyatakan kelas penumpang yang menaiki Kapal Titanic dan awak kapal. Terdapat tiga kelas: 1st, 2nd, 3rd dan crew
+
+- embarked: data kategori yang menyatakan pelabuhah embarkasi
+
+- country: data kategori yang menyatakan asal dari penumpang
+
+- ticketno: nomor tiket penumpang
+
+- fare: data numerik yang merepresentasikan biaya tiket yang dibayarkan oleh penumpang
+
+- sibsp: data numerik yang merepresentasikan jumlah saudara/pasangan yang ikut serta dalam pelayaran
+
+- parch: data numerik yang merepresentasikan jumlah orang tua/anak yang ikut serta dalam pelayaran
+
+- survived: data kategori yang menyatakan apakah penumpang selamat (yes) atau meninggal (no)
+
+Dari seluruh variabel tersebut, variabel `name` dan `ticketno` tidak dianalisis lebih lanjut karena tidak memberikan kontribusi informasi yang relevan secara statistik. Variabel-variabel lainnya dianalisis sesuai dengan tujuan dan kebutuhan penelitian ini.
+
+## Ekporasi Data Awal
+
+Eksplorasi data awal atau *Exploratory Data Analysis (EDA)* dilakukan untuk memahami karakteristik data, mengidentifikasi pola umum, serta mendeteksi adanya kejanggalan atau data yang hilang (*missing value*). Salah satu langkah awal dalam eksplorasi data adalah melakukan ringkasan statistik (*summary statistics*) pada variabel numerik. EDA untuk data Titanic ini dibahas juga di Halim @halim2025statistika
+
+### Karakteristik Penumpang Berdasarkan Data Kategori
+
+#### Gender, Class dan Survival Penumpang
+
+```{r}
+L = length(titanic$gender)
+
+summary(titanic$gender)
+summary(titanic$gender)/L
+
+summary(titanic$survived)
+summary(titanic$survived)/L
+
+summary(titanic$class)
+
+```
+
+Berdasarkan data kategori, tercatat bahwa 1.718 penumpang (77,8%) adalah pria, sedangkan 489 penumpang (22,2%) adalah wanita. Dari seluruh penumpang Titanic yang tercatat dalam data, 711 orang (32,2%) dinyatakan selamat, sementara 1.496 orang (67,8%) tidak selamat.
+
+Variabel kelas penumpang (`class`) pada data awal terdiri dari tujuh kategori, yaitu 1st, 2nd, 3rd, deck crew, engineering crew, restaurant staff, dan victualling crew. Untuk mempermudah analisis dan interpretasi, seluruh kategori awak kapal digabungkan menjadi satu kategori yang disebut crew. Setelah pengelompokan ini dilakukan, diperoleh empat kategori kelas penumpang, yaitu 1st, 2nd, 3rd, dan crew.
+
+```{r}
+Kelas = titanic$class
+Kelas = as.character(Kelas)
+Kelas[Kelas == "deck crew"] = "crew"
+Kelas[Kelas == "engineering crew"] = "crew"
+Kelas[Kelas == "restaurant staff"] = "crew"
+Kelas[Kelas == "victualling crew"] = "crew"
+
+Kelas = factor(Kelas)
+levels(Kelas)
+titanic$class = Kelas
+summary(titanic$class)
+summary(titanic$class)/L
+```
+
+Hasil ringkasan menunjukkan bahwa sebagian besar penumpang Titanic adalah crew kapal (40,3%), diikuti oleh penumpang kelas tiga (32,1%), penumpang kelas satu (14,7%), dan penumpang kelas dua (12,9%). Distribusi ini menunjukkan bahwa awak kapal dan penumpang kelas bawah merupakan kelompok terbesar dalam data Titanic.
+
+#### Pelabuhan Keberangkatan
+
+```{r}
+summary(titanic$embarked)
+```
+
+Variabel pelabuhan keberangkatan (`embarked`) pada data awal dituliskan dalam bentuk singkatan satu huruf, yaitu B, C, Q, dan S. Untuk menghindari kebingungan dalam interpretasi, singkatan tersebut diubah menjadi nama pelabuhan lengkap, yaitu Belfast, Cherbourg, Queenstown, dan Southampton.
+
+```{r}
+Embarkasi = titanic$embarked
+Embarkasi = as.character(Embarkasi)
+Embarkasi[Embarkasi == "B"] = "Belfast"
+Embarkasi[Embarkasi == "C"] = "Cherbough"
+Embarkasi[Embarkasi == "Q"] = "Queentown"
+Embarkasi[Embarkasi == "S"] = "Southampton"
+titanic$embarked = as.factor(Embarkasi)
+summary(titanic$embarked)
+```
+
+Hasil distribusi menunjukkan bahwa sebagian besar penumpang Titanic berangkat dari Southampton, diikuti oleh penumpang dari Cherbourg, Belfast, dan Queenstown. Distribusi pelabuhan keberangkatan ini memberikan gambaran awal mengenai asal penumpang serta kemungkinan keterkaitannya dengan kelas dan karakteristik penumpang lainnya.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# Pilih variabel kategorik
+cat_data <- titanic %>%
+  select(survived, gender, class, embarked) %>%
+  pivot_longer(everything(),
+               names_to = "Variable",
+               values_to = "Category")
+
+ggplot(cat_data,
+       aes(x = Category, fill = Category)) +
+  geom_bar() +
+  facet_wrap(~Variable, scales = "free_x") +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold"),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  ) +
+  labs(x = NULL, y = "Count")
+
+```
+
+```{r}
+summary(titanic$sibsp) 
+summary(titanic$parch)
+head(summary(titanic$country))
+sum(is.na(titanic$country)==TRUE)
+```
+
+Variabel country, sibsp dan parch memiliki banyak *missing value*, oleh sebab itu tidak akan dianalisa lebih lanjut.
+
+### Karakteristik Penumpang Berdasarkan Data Numerik
+
+Ketika kita melihat data Titanic, hal pertama yang muncul bukanlah siapa yang selamat, tetapi siapa yang ada di kapal.
+
+```{r}
+summary(titanic$age)
+```
+
+#### Distribusi Usia Penumpang
+
+Ringkasan statistik menunjukkan bahwa usia penumpang Titanic berkisar antara 0,1667 tahun, yang merepresentasikan bayi, hingga 74 tahun, dengan rata-rata usia penumpang sekitar 30 tahun. Pada variabel usia (`age`), terdapat dua data yang hilang (*missing value*). Mengingat data Titanic merupakan data historis dan jumlah data hilang relatif sangat kecil, kedua observasi tersebut dihapus menggunakan metode *list deletion*. Setelah penghapusan data tersebut, jumlah penumpang yang dianalisis berkurang menjadi `r size[1]-2`.
+
+```{r}
+titanic = titanic[is.na(titanic$age)==FALSE,] 
+summary(titanic$age)
+```
+
+Untuk menggambarkan distribusi dari umur penumpang, maka dapat digunakan histogram ataupun density plot.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)  
+ggplot(data = titanic, aes(x = age)) +   
+  geom_histogram(aes(y = after_stat(density)),                   
+                 bins = 30,alpha = 0.5,fill = "skyblue",                   
+                 color = "black") +   
+  geom_density(color = "red", linewidth = 1.2) +   
+               labs(title = "Histogram + Density Plot",        
+               x = "Age",y = "Density") + 
+  theme_minimal() 
+```
+
+Terlihat bahwa distribusi dari usia penumpang Titanic miring ke kanan (right-skewed) dan memiliki satu puncak (unimodal). Jumlah penumpang yang berusia antara 50 hingga 70 tahun relatif sedikit. Demikian pula dengan jumlah penumpang anak-anak yang berusia di bawah 20 tahun. Mayoritas penumpang berada pada kelompok usia muda hingga dewasa, khususnya pada rentang usia 20–30 tahun.
+
+##### Harga Tiket
+
+Selain data usia (age), dapat pula dilihat ringkasan dari harga tiket kapal Titanic ini.
+
+```{r}
+summary(titanic$fare)
+```
+
+Harga tiket Titanic termurah tercatat sebesar 3,03 Pounds, sedangkan harga tiket termahal mencapai 512,06 Pounds, dengan rata-rata harga tiket sekitar 33,45 Pounds. Namun demikian, pada variabel ini terdapat 916 data yang hilang (*missing value*). Oleh karena jumlah data hilang yang sangat besar, variabel `fare` tidak dianalisis lebih lanjut dalam laporan ini agar tidak menghasilkan interpretasi yang bias atau menyesatkan.
+
+## Fokus Analisis Keselamatan Penumpang
+
+Pada bagian sebelumnya, telah dilakukan eksplorasi data untuk memahami karakteristik umum penumpang Titanic, termasuk distribusi usia, jenis kelamin, kelas penumpang, serta pelabuhan keberangkatan. Eksplorasi ini memberikan gambaran awal mengenai struktur data dan komposisi populasi penumpang.
+
+Pada bagian ini, fokus analisis diarahkan secara khusus pada status keselamatan penumpang (`survived`). Tujuan utama analisis survival ini adalah untuk menyelidiki apakah peluang keselamatan penumpang Titanic berkaitan dengan karakteristik tertentu, ataukah terjadi secara acak.
+
+Pada bagian ini, fokus analisis diarahkan secara khusus pada status keselamatan penumpang (`survived`). Tujuan utama analisis survival ini adalah untuk menyelidiki apakah peluang keselamatan penumpang Titanic berkaitan dengan karakteristik tertentu, ataukah terjadi secara acak.
+
+Dalam konteks data analytics, analisis ini bertujuan untuk menjawab pertanyaan berikut:
+
+*Faktor apa saja yang paling membedakan antara penumpang yang selamat dan yang tidak selamat?*
+
+### Variabel Respon dan Variabel Penjelas (Prediktor)
+
+Variabel respon utama dalam analisis ini adalah:
+
+`survived`, yaitu status keselamatan penumpang dengan dua kategori:
+
+- `yes` : penumpang selamat
+
+- `no` : penumpang tidak selamat
+
+Variabel-variabel penjelas yang akan dianalisis hubungannya dengan variabel `survived` meliputi:
+
+Pendekatan yang digunakan bersifat **statistika terapan**, sehingga analisis difokuskan pada perbandingan kelompok, visualisasi, serta pengujian hubungan antarvariabel secara sederhana dan interpretatif.
+
+1.  Jenis kelamin penumpang (gender)
+
+2.  Kelas penumpang (class)
+
+3.  Pelabuhan keberangkatan (embarked)
+
+4.  Umur penumpang (age)
+
+Pendekatan yang digunakan bersifat statistika terapan, sehingga analisis difokuskan pada perbandingan kelompok, visualisasi, serta pengujian hubungan antarvariabel secara sederhana dan interpretatif.
+
+### Analisis Survival Berdasarkan Gender
+
+#### Distribusi Keselamatan Berdasarkan Gender
+
+Langkah pertama dalam analisis survival adalah membandingkan proporsi penumpang yang selamat dan tidak selamat berdasarkan jenis kelamin.
+
+```{r warning = FALSE, message = FALSE}
+
+survived = titanic$survived
+gender   = titanic$gender
+class    = titanic$class
+embark   = titanic$embarked
+age      = titanic$age
+
+Tab_surv_gender0= table(survived,gender)
+Tab_surv_gender = table(survived,gender)
+Tot_surv        = apply(Tab_surv_gender,1,sum)
+Tab_surv_gender = cbind(Tab_surv_gender,Tot_surv)
+Tot_gender      = apply(Tab_surv_gender,2,sum)
+Tab_surv_gender = rbind(Tab_surv_gender,Tot_gender)
+Tab_surv_gender
+
+ggplot(titanic, aes(x = survived, 
+                    y = after_stat(count)/sum(after_stat(count)), 
+                    fill = factor(gender))) +
+geom_bar(position = "dodge") +
+       labs(x = "Survived", y = "Percentage", fill = "Age",
+       title = "Clustered Bar Chart: Survived vs Gender") +
+theme_minimal()
+```
+
+Hasil tabulasi menunjukkan perbedaan yang sangat mencolok antara penumpang pria dan wanita. Secara proporsional, penumpang wanita memiliki peluang selamat yang jauh lebih besar dibandingkan penumpang pria.
+
+Temuan ini memberikan indikasi awal bahwa jenis kelamin merupakan faktor penting dalam keselamatan penumpang Titanic.
+
+##### Visualisasi Survival Berdasarkan Gender
+
+Cluster barchart ini menunjukkan bahwa dari seluruh penumpang kapal Titanic
+
+- Prosentase penumpang wanita dan selamat adalah 16,28%; sedangkan penumpang pria dan selamat ada 15,95% .
+
+- Prosentase penumpang wanita dan tidak selamat adalah 5,90%; sedangkan penumpang pria dan tidak selamat ada 61,86%;
+
+```{r}
+PercentByTotal = Tab_surv_gender0/L
+PercentByTotal = round(PercentByTotal*100,2)
+PercentByTotal
+```
+
+Namun demikian, apabila kita mengkondisikan distribusi gender ini berdasarkan survived maka kita dapatkan bahwa:
+
+- Dari seluruh penumpang yang selamat: 50, 49% adalah wanita dan 49,51% adalah pria.
+
+- Dari seluruh penumpang yang tidak selamat: 8,70 % adalah wanita dan 91,30 % adalah pria.
+
+```{r}
+PercentByRow = Tab_surv_gender0/Tot_surv 
+PercentByRow = round(PercentByRow*100,2)
+PercentByRow
+```
+
+Sebaliknya, kita juga dapat mengkondisikan distribusi survived berdasarkan gender, maka kita dapatkan bahwa
+
+- Dari seluruh wanita: 26, 58% tidak selamat dan 73,42% selamat
+
+- Dari seluruh pria: 79,49% tidak selamat dan 20,51% selamat.
+
+```{r}
+Tab_gender_surv = table(gender,survived)
+Tot_gender0     = apply(Tab_surv_gender0,2,sum)
+PercentByCol    = Tab_gender_surv/Tot_gender0 
+PercentByCol    = round(PercentByCol*100,2)
+PercentByCol
+```
+
+Visualisasi ini menunjukkan bahwa:
+
+- Proporsi penumpang wanita yang selamat jauh lebih besar
+
+- Mayoritas penumpang pria berada pada kategori tidak selamat
+
+Dalam perspektif data analytics, pola ini tergolong kuat dan konsisten, bahkan sebelum dilakukan pengujian statistik formal.
+
+#### Uji Independensi: Gender dan Keselamatan
+
+Intuisi yang diperoleh baik melalui bar-chart maupun kontigensi tabel, dapat diuji dengan menggunakan Pearson Chi-Square test (Pearson test of goodness of fit). Perason test of goodness of fit dapat dilihat secara detail pada de Veaux et al., @deveaux2024stats. Secara intuisi dinyatakan bahwa prosentase penumpang wanita dan selamat adalah 16,28%; sedangkan penumpang pria dan selamat ada 15,95% . Apakah prosentase penumpang wanita dan pria yang selamat selamat berbeda secara signifikan? Apakah Keselamatan penumpang ini tidak dipengaruhi oleh gender, baik pria maupun wanita memiliki proporsi yang sama untuk selamat? Hipotesa dari pernyataan ini dapat dituliskan sebagai berikut:
+
+$H_o:$ Survived independen terhadap Gender
+
+$H_1:$ Survived dependen terhadap Gender
+
+```{r}
+Test1 = chisq.test(survived,gender)
+Test1
+```
+
+Pada uji ini diperoleh P-value = `r round( Test1$p.value,2)` yang nilainya kurang dari signifikan level $\alpha = 0,05$. Hal ini mengindikasikan bahwa status keselamatan penumpang tidak independen terhadap jenis kelamin (Tolak Ho).
+
+Dengan demikian, secara statistik dapat disimpulkan bahwa gender memiliki hubungan yang signifikan dengan peluang selamat penumpang Titanic.
+
+#### Analisis Survival Berdasarkan Kelas Penumpang
+
+##### Distribusi Keselamatan Berdasarkan Kelas
+
+Selanjutnya, analisis difokuskan pada kelas penumpang (`class`).
+
+```{r}
+table(titanic$survived, titanic$class)
+prop.table(table(titanic$survived, titanic$class))
+```
+
+Hasil tabulasi menunjukkan bahwa:
+
+- Penumpang kelas satu memiliki proporsi keselamatan tertinggi
+
+- Penumpang kelas tiga dan crew mendominasi kelompok yang tidak selamat
+
+Perbedaan ini mengindikasikan adanya ketimpangan peluang keselamatan antar kelas penumpang.
+
+##### Visualisasi Survival Berdasarkan Kelas
+
+```{r}
+ggplot(titanic, aes(x = class, fill = survived)) +
+  geom_bar(position = "fill") +
+  labs(
+    y = "Proporsi",
+    x = "Class",
+    title = "Proporsi Keselamatan Penumpang 
+    Berdasarkan Kelas") +
+  theme_minimal()
+```
+
+Grafik ini memperlihatkan secara visual bahwa semakin rendah kelas penumpang, semakin kecil proporsi penumpang yang selamat. Dalam konteks statistika terapan, kelas penumpang dapat dipandang sebagai proxy terhadap akses sumber daya, termasuk akses terhadap sekoci dan jalur evakuasi.
+
+##### Uji independesi: Kelas dan Keselamatan
+
+```{r}
+chisq.test(titanic$survived, titanic$class)
+```
+
+Hasil uji Chi-Square kembali menunjukkan *p-value* yang sangat kecil. Dengan demikian, dapat disimpulkan bahwa status keselamatan penumpang sangat bergantung pada kelas penumpang.
+
+#### Analisis Survival Berdasarkan Pelabuhan Keberangkatan
+
+##### Distribusi Keselamatan Berdasarkan Embarkasi
+
+```{r}
+table(titanic$survived, titanic$embarked)
+prop.table(table(titanic$survived, titanic$embarked))
+```
+
+Hasil tabulasi menunjukkan bahwa penumpang yang berangkat dari Southampton memiliki jumlah korban tidak selamat yang paling besar. Namun demikian, hal ini perlu diinterpretasikan secara hati-hati karena Southampton juga merupakan pelabuhan dengan jumlah penumpang terbanyak.
+
+Visualisasi Keselamatan Berdasarkan Embarkasi
+
+```{r}
+ggplot(titanic, aes(x = embarked, fill = survived)) +
+  geom_bar(position = "fill") +
+  labs(
+    x = "Pelabuhan Keberangkatan",
+    y = "Proporsi",
+    title = "Proporsi Keselamatan Penumpang Berdasarkan Pelabuhan Keberangkatan"
+  ) +
+  theme_minimal()
+```
+
+Dari visualisasi tersebut, dapat diamati beberapa pola penting:
+
+**Southampton**\
+Pelabuhan Southampton menunjukkan proporsi penumpang tidak selamat yang paling besar dibandingkan pelabuhan lainnya. Hal ini sejalan dengan hasil analisis sebelumnya yang menunjukkan bahwa Southampton merupakan pelabuhan dengan jumlah penumpang terbanyak, khususnya dari kelas tiga dan crew.
+
+**Cherbourg**\
+Penumpang yang berangkat dari Cherbourg memiliki proporsi keselamatan yang relatif lebih tinggi. Secara visual, bagian batang yang menunjukkan penumpang selamat terlihat lebih besar dibandingkan pelabuhan lainnya.
+
+**Queenstown dan Belfast**\
+Kedua pelabuhan ini memiliki jumlah penumpang yang lebih sedikit. Oleh karena itu, meskipun proporsi keselamatannya dapat terlihat berbeda, interpretasi harus dilakukan dengan hati-hati karena ukuran sampel yang relatif kecil.
+
+Dalam perspektif data analytics, visualisasi ini menegaskan bahwa **pelabuhan keberangkatan berhubungan dengan keselamatan penumpang**, namun hubungan tersebut tidak dapat langsung diartikan sebagai hubungan sebab-akibat.
+
+##### Uji independesi: Embarkasi dan Keselamatan
+
+```{r}
+chisq.test(titanic$survived, titanic$embarked)
+```
+
+Hasil uji menunjukkan hubungan yang signifikan antara pelabuhan keberangkatan dan keselamatan penumpang. Dalam sudut pandang data analytics, variabel embarkasi lebih tepat dipahami sebagai variabel kontekstual, yang kemungkinan berkaitan dengan distribusi kelas dan karakteristik penumpang lainnya.
+
+### Analisis Survival Berdasarkan Gender, Class dan Embarkasi
+
+Jika dilihat secara keseluruhan apakah ada pengaruh Gender, Class dan Embarkasi terhadap Survived
+
+```{r}
+
+ft   = ftable(survived,gender, class, embark)
+ft
+```
+
+Dari Tabel ini terlihat bahwa:
+
+- Belfast: Semua angka 0 kecuali crew laki-laki. Tidak selamat 145 orang dan selamat 43 orang. Hal ini menunjukkan bahwa Belfast adalah basis pekerja kapal, bukan penumpang. Crew dari Belfast banyak yang tidak selamat.
+
+- Cherbourg adalah pelabuhan keberangkatan untuk banyak penumpang kelas atas. Tingkat keselamatan 1st class dari Cherbourg sangat tinggi terutama untuk penumpang perempuan. Pada 3rd class penumpang perempuang juga lebih banyak yang selamat daripada penumpang laki-laki. Hal ini menunjukkan bahwa gender sangat berpengaruh terhadap survived.
+
+- Queenstown adalah titik keberangkatan dari para penumpang emigran Irlandia, sebagian besar adalah penumpang kelas 2. Tingkat keselamatan perempuan yang berasal dari Queenstown baik walaupun tidak setinggi yang berasal dari Cherbourg. Hampir semua pria yang berasal dari Queenstown tidak selamat, dari 57 orang penumpang hanya 7 saja yang selamat.
+
+- Southampton adalah pelabuhan terbesar di England. Sebagian besar penumpang berasal dari pelabuhan ini. Penumpang wanita Kelas 1 dari Southampton hampir semuanya selamat (63 dari 65 orang penumpang). Penumpang Kelas 3 dari Southampton memiliki peluang selamat lebih buruk dibandingkan Cherourgn dan Queenstown.
+
+  Secara intuitive peluang selamat dipengaruhi oleh gender, kelas dan embarkasi. Cherbourg adalah port dengan kelangsungan hidup tinggi. Southampton dan Belfast memiliki tingkat kematian tinggi. Kelas 3 laki-laki dari semua port adalah kelompok paling berisiko, terutama dari Southampton. Pola penyelamatan menunjukkan bias yang sangat kuat menuju: perempuan, kelas atas, dan non-crew.
+
+#### Analisis Survival Berdasarkan Umur: Ketika Intuisi Tidak Selalu Benar
+
+Setelah menganalisis faktor-faktor kategori seperti jenis kelamin, kelas penumpang, dan pelabuhan keberangkatan, perhatian analisis kini diarahkan pada umur penumpang. Berbeda dengan variabel-variabel sebelumnya, umur (`age`) merupakan variabel numerik, sehingga pendekatan analisis yang digunakan juga berbeda.
+
+Secara intuitif, banyak orang beranggapan bahwa umur memiliki peran penting dalam menentukan keselamatan penumpang Titanic. Anak-anak sering diasumsikan memiliki peluang selamat yang lebih tinggi, sementara penumpang lanjut usia dianggap lebih rentan dalam situasi darurat. Namun, dalam data analytics, intuisi semacam ini tidak dapat diterima begitu saja. Ia harus diuji menggunakan data.
+
+##### Karakteristik Data Umur Penumpang
+
+Pada data Titanic yang digunakan dalam analisis ini, terdapat dua variabel numerik utama, yaitu umur (age) dan harga tiket (fare). Namun, variabel harga tiket sangat bergantung pada kelas penumpang—penumpang kelas satu secara alami membayar lebih mahal dibandingkan penumpang kelas tiga. Selain itu, variabel `fare` memiliki jumlah *missing value* yang sangat besar. Oleh karena itu, analisis numerik difokuskan hanya pada variabel umur.
+
+Data umur juga memiliki *missing value*. Mengingat bahwa data Titanic merupakan data historis dan tidak memungkinkan dilakukan imputasi yang akurat, pendekatan yang digunakan adalah list deletion, yaitu menghapus observasi yang tidak memiliki informasi umur. Setelah proses ini dilakukan, data yang dianalisis dianggap cukup representatif untuk menggambarkan pola umum usia penumpang Titanic.
+
+##### Distribusi Umum dan Gambaran Awal
+
+```{r}
+#dataNum = titanic[,c("gender","age","class","embarked","survived")]
+dataNum = titanic[,c(2,3,4,5,11)]
+age     = dataNum$age
+idx     = which(dataNum$embarked != " ")
+dataNum = dataNum[idx,]   #List deletion
+idx     = which(is.na(age)== FALSE)
+dataNum = dataNum[idx,]   #List deletion
+age     = dataNum$age
+summary(age)
+```
+
+```{r warning = FALSE, message = FALSE}
+library(tidyverse)
+
+titanic_long <- titanic %>%
+  pivot_longer(
+    cols = c(gender, survived, class, embarked),
+    names_to = "Variable",
+    values_to = "Category"
+  )
+
+ggplot(titanic_long,
+       aes(x = Category, y = age)) +
+  geom_boxplot(na.rm=TRUE, fill = "lightblue") +
+  facet_wrap(~Variable,
+             scales = "free_x",
+             ncol = 2) +
+  labs(
+    x = NULL,
+    y = "Age"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    strip.text = element_text(face = "bold"),
+    axis.text.x = element_text(angle = 30, hjust = 1)
+  )
+```
+
+Ringkasan statistik menunjukkan bahwa usia penumpang Titanic berkisar dari sekitar 0,17 tahun (bayi) hingga 74 tahun, dengan rata-rata usia sekitar 30 tahun. Distribusi usia bersifat miring ke kanan (right-skewed) dan memiliki satu puncak (unimodal), dengan mayoritas penumpang berada pada rentang usia 20–30 tahun.
+
+Temuan ini memberikan konteks penting: sebagian besar penumpang Titanic adalah usia muda hingga dewasa, sementara anak-anak dan penumpang lanjut usia hanya merupakan sebagian kecil dari populasi. Dengan komposisi seperti ini, pengaruh umur terhadap keselamatan tidak bisa dilepaskan dari struktur data itu sendiri.
+
+##### Perbandingan Umur Berdasarkan Gender
+
+Langkah awal dalam analisis umur adalah membandingkan rata-rata usia penumpang pria dan wanita. Visualisasi menggunakan boxplot menunjukkan bahwa rata-rata usia pria dan wanita tampak relatif mirip, meskipun terdapat sedikit perbedaan.
+
+Untuk menguji apakah perbedaan tersebut signifikan secara statistik, dilakukan uji parametrik (*two-sample t-test*) dan uji nonparametrik (*Wilcoxon rank-sum test*) - selengkapnya lihat @bhattacharya2016theory. Hasil kedua uji ini konsisten dan menunjukkan bahwa penumpang wanita memiliki rata-rata usia yang lebih muda dibandingkan penumpang pria, dan perbedaan tersebut signifikan.
+
+Namun, dalam konteks survival analysis, temuan ini belum menjawab pertanyaan utama. Perbedaan umur antar gender belum tentu berarti perbedaan peluang keselamatan.
+
+Ho: $\mu_F = \mu_M$
+
+H1: $\mu_F \neq \mu_M$
+
+```{r}
+#Parametrik test: Two-sample t-test
+UjiP1 = t.test(age~gender, data = dataNum)
+
+#Nonparametrik test: Wilcoxon sum-rank test
+UjiNP1 = wilcox.test(age~gender, data = dataNum)
+```
+
+Ho: $\mu_F = \mu_M$
+
+H1: $\mu_F < \mu_M$
+
+```{r warning = FALSE, message = FALSE}
+library(broom)
+library(knitr)
+library(dplyr)
+
+#Parametrik test: Two-sample t-test
+UjiP1B = t.test(age~gender, data = dataNum, alternative = "less")
+
+#Nonparametrik test: Wilcoxon sum-rank test
+UjiNP1B = wilcox.test(age~gender, data = dataNum, alternative = "less")
+
+t.test(age ~ gender, data = dataNum) |>
+  tidy() |>
+  select(
+    statistic,
+    p.value,
+    conf.low,
+    conf.high,
+    method,
+    alternative
+  ) |>
+  kable(
+    digits = 3,
+    caption = "Two Sample t-test: Age - Gender"
+  )
+
+wilcox.test(age ~ gender, data = dataNum) |>
+   tidy() |>
+   kable(
+    digits = 3,
+    caption = "Wilcoxon t-test: Age - Gender"
+  )
+
+```
+
+Pada uji ini bisa dikatakan bahwa penumpang wanita memiliki rata-rata usia lebih muda daripada penumpang pria.
+
+Pada uji parameterik diperoleh p-value = `r UjiP1$p.value` (\< \$\alpha\$ = 0.05). Hal ini menandakan bahwa kita menolak Ho. Perbedaan mean usia wanita dan mean usia pria sebesar `r UjiP1$estimate[1]-UjiP1$estimate[2]` adalah signifikan. 95% Confidence interval dari perbedaan mean usia ini berada pada `r UjiP1$conf.int` . Hasil uji ini sejalan dengan uji nonparametrik yaitu menolak Ho dengan p-value = `r UjiNP1$p.value`
+
+##### Umur dan Keselamatan: Apakah Penumpang yang Selamat Lebih Muda?
+
+Pertanyaan utama pada bagian ini adalah:\
+Apakah rata-rata umur penumpang yang selamat berbeda dari penumpang yang tidak selamat?
+
+Untuk menjawab pertanyaan tersebut, dilakukan perbandingan rata-rata umur antara dua kelompok:
+
+- penumpang yang selamat (*survived = yes*), dan
+
+- penumpang yang tidak selamat (*survived = no*).
+
+Ho: $\mu_N = \mu_Y$
+
+H1: $\mu_N \neq \mu_Y$
+
+```{r}
+#| output-width: 80%
+#Parametrik test: Two-sample t-test
+UjiP2 = t.test(age~survived, data = dataNum)
+#Nonparametrik test: Wilcoxon sum-rank test
+UjiNP2 = wilcox.test(age~survived, data = dataNum)
+
+t.test(age ~ survived, data = dataNum) |>
+  tidy() |>
+  select(
+    statistic,
+    p.value,
+    conf.low,
+    conf.high,
+    method,
+    alternative
+  ) |>
+  kable(
+    digits = 3,
+    caption = "Two Sample t-test: Age - Survived"
+  )
+
+wilcox.test(age ~ survived, data = dataNum) |>
+  tidy() |>
+  kable(
+    digits = 3,
+    caption = "Wilcoxon t-test: Age - Survived"
+  )
+
+
+```
+
+Penumpang Kapal Titanic yang selamat ataupun tidak memiliki rata-rata umur yang sama. Uji parameterik memberikan p-value = `r UjiP2$p.value` dan Uji nonparametrik memberikan p-value = `r UjiNP2$p.value`. 95% Confidence interval dari perbedaan umur berada pada \[`r UjiP2$conf.int`\]
+
+Hasil uji menunjukkan bahwa secara numerik, penumpang yang selamat memiliki rata-rata usia yang sedikit lebih muda dibandingkan yang tidak selamat. Namun, ketika diuji lebih lanjut menggunakan uji parametrik dan nonparametrik, hasilnya tidak konsisten secara kuat. Uji nonparametrik secara khusus menunjukkan bahwa perbedaan umur tersebut tidak signifikan secara statistik.
+
+Dengan kata lain, berdasarkan data yang tersedia, penumpang yang selamat dan yang tidak selamat memiliki rata-rata umur yang relatif sama.
+
+### Makna Analitik dari Hasil Ini
+
+Temuan ini sangat penting dalam konteks data analytics pemula. Banyak analis pemula cenderung mempercayai intuisi awal—bahwa umur pasti berpengaruh terhadap keselamatan. Namun, data Titanic menunjukkan bahwa umur bukan faktor utama yang membedakan peluang selamat.
+
+Hal ini tidak berarti umur sama sekali tidak relevan dalam situasi darurat, tetapi dalam konteks Titanic:
+
+- efek umur tertutupi oleh faktor lain yang jauh lebih kuat, seperti gender dan kelas penumpang,
+
+- struktur evakuasi dan kebijakan penyelamatan lebih menentukan daripada kondisi biologis semata.
+
+## ANOVA
+
+Pada bagian sebelumnya telah dibahas bahwa umur penumpang tidak menunjukkan perbedaan yang signifikan antara kelompok penumpang yang selamat dan tidak selamat. Namun, sebelum menarik kesimpulan lebih lanjut mengenai peran umur, perlu dilakukan analisis tambahan untuk melihat bagaimana distribusi umur berbeda antar kelas penumpang.
+
+Kelas penumpang pada Titanic merepresentasikan perbedaan sosial dan ekonomi yang jelas. Oleh karena itu, wajar jika terdapat perbedaan karakteristik demografis, termasuk umur, antar kelas tersebut. Untuk menguji apakah rata-rata umur penumpang berbeda secara signifikan antar kelas, digunakan Analisis Varians satu arah @montgomery2020design (One-Way ANOVA).
+
+Analisis of variance (ANOVA) digunakan untuk membandingkan grups (lebih dari 3 grup). Dalam kasus Titanic ini, terlihat bahwa boxplot dari rata-rata umur (age) pada First, Second dan Third class berbeda. Demikian juga dengan rata-rata umur pada Embarkasi Cherbourgh, Queenstown dan Southampton. Mean dan standard deviasi umur penumpang dari ketiga class ini dapat dinyatakan sebagai berikut:
+
+```{r}
+dataNum$class = as.factor(dataNum$class)
+
+aggregate(age~class, data = dataNum, 
+function(x) round(c(mean = mean(x), sd = sd(x)),2))
+```
+
+Terlihat bahwa penumpang First Class memiliki rata-rata umur paling tua, bila dibandingakan dengan penumpang class yang lain dan standard deviasi terbesar. Sedangkan penumpang Third Class memiliki rata-rata umur termuda dengan standard deviasi paling kecil, bila dibandingkan dengan penumpang class yang lain. Hal ini menandakan bahwa rentang usia dari penumpang class tiga lebih merata bila dibandingkan dengan penumpang class lain.
+
+Untuk menguji dugaan ini, yaitu rata-rata mean dari class penumpang Kapal Titanic tidaklah sama, akan digunakan ANOVA dengan hipotesa sebagai berikut:
+
+$H_0: \mu_1 = \mu_2 = \mu_3 = \mu$
+
+$H_1: \mu_1 \neq \mu_2 \neq \mu_3 \neq \mu$
+
+```{r}
+#Cara 1
+oneway.test(age ~ class, data = dataNum)
+
+#cara 2
+res_aov = aov(age ~ class, data = dataNum)
+summary(res_aov)
+```
+
+Pada uji ANOVA ini diperoleh nilai p.value = `r res_aov$p.value`. Hal ini menandakan bahwa setidak nya ada satu dari mean umur dari penumpang kalal Titanic berdasarkan Class ini berbeda (Tolak $H_0$). Dengan demikian, dapat disimpulkan bahwa terdapat perbedaan rata-rata umur penumpang yang signifikan antar kelas penumpang Titanic.
+
+### Diagnostic Check
+
+Meskipun hasil ANOVA menunjukkan perbedaan yang signifikan, hasil ini tidak dapat langsung diinterpretasikan tanpa memastikan bahwa asumsi-asumsi dasar ANOVA terpenuhi. Dalam statistika terapan, pemeriksaan asumsi (diagnostic check) merupakan langkah penting agar kesimpulan yang diambil valid.
+
+Hal ini dikarenakan uji ANOVA didasarkan pada distribusi F. Distribusi F dibentuk dari Distribusi Normal yang saling independent (IIDN - Independent, Identik Distributed Normal). Untuk itu pada uji anova perlu dilakukan diagnostic check. Diagnostic check ini dilakukan untuk menguji apakah asumsi IIDN ini terpenuhi.
+
+Asumsi utama ANOVA meliputi:
+
+1.  Normalitas residual
+
+2.  Homogenitas varians
+
+3.  Independensi observasi
+
+#### **Normality Test**
+
+Uji normalitas ini dilakukan untuk melihat apakah asumsi residual berdistribusi normal terpenuhi.
+
+Uji ini dapat dilakukan secara visual, yaitu dengan melihat histogram dari residual ataupun dengan melihat QQ-Plot (Quantile- Quantile Plot). Apabila residual berdistribusi normal, maka histogramnya akan simetris dan berbentuk menyerupai lonceng. Selain itu QQ-Plot nya akan mendekati diagonal garis lurus dari kiri bawah ke kanan atas.
+
+```{r warning = FALSE, message = FALSE}
+library(car)
+op = par(mfrow = c(1,2))
+hist(res_aov$residuals)
+qqPlot(res_aov$residuals,id = FALSE)
+par(op)
+```
+
+Dari kedua gambar ini terlihat bahwa residual memiliki distribusi normal. Namun bila dilihat pada QQ_Plot memperlihatkan bahwa sebagian besar titik residual mengikuti garis diagonal, dengan sedikit penyimpangan pada bagian ekor. Hal ini dapat diperkuat dengan melakukan uji normality. Ada berbagai normality test. Pada kali ini akan digunakan Shapiro. Wilk test
+
+$H_0$: res berdistribusi Normal
+
+$H_1$: res tidak berdistribusi Normal
+
+```{r}
+NormTest = shapiro.test(res_aov$residuals)
+```
+
+Pada uji Shapiro-Wilk menunjukkan bahwa residual tidak berdistribusi normal (Tolak $H_0$ dengan p-value = `r round(NormTest$p.value,0)`). Pada uji ini, syarat normalitas tidak terpenuhi.
+
+Namun demikian, dalam konteks data berukuran besar seperti Titanic, penyimpangan kecil dari normalitas masih dapat ditoleransi, sehinggga asumsi normalitas residual dianggap cukup terpenuhi.
+
+#### **Equality of variances - homogeneity: Homogenitas Varians**
+
+Homogenitas varians diuji untuk memastikan bahwa varians umur pada masing-masing kelas penumpang relatif sama.
+
+Uji ini untuk melihat apakah variance residual antara grup adalah sama.
+
+$H_0: \sigma^2_1 = \sigma^2_2 = \sigma^2_3 = \sigma^2$
+
+$H_1: \sigma^2_1 \neq \sigma^2_2 \neq \sigma^2_3 \neq \sigma^2$
+
+Secara visual hal ini dapat dilihat melalui boxplot ataupun dotplot
+
+```{r}
+library("lattice")
+dotplot(age~class, data = dataNum)
+```
+
+Terlihat bahwa ketiga Class ini memiliki variasi umum yang hampir sama. Selain itu dapat juga digunakan plot berikut, untuk melihat normalitas dan homogenitas secara visual.
+
+```{r}
+par(mfrow = c(1, 2)) # combine plots
+
+# 1. Homogeneity of variances
+plot(res_aov, which = 3)
+
+# 2. Normality
+plot(res_aov, which = 2)
+```
+
+Untuk mengujinya digunakan Levene' Test
+
+```{r}
+leveneTest(age ~ class, data = dataNum)
+bartlett.test(age ~ class, data = titanic)
+```
+
+Pada uji ini variance Class tidak memiliki kesamaan (Pvalue = 0, tolak $H_o$). Dapat disimpulkan pada data ini uji IIDN tidak terpenuhi.
+
+Hasil uji Levene maupun Bartlett menunjukkan p-value yang kecil, yang mengindikasikan bahwa varians antar kelas tidak sepenuhnya homogen. Namun, ANOVA relatif robust terhadap pelanggaran homogenitas varians, terutama ketika ukuran sampel cukup besar dan tidak terlalu timpang antar kelompok.
+
+Sebagai catatan penting bagi data analytics pemula, pelanggaran asumsi tidak selalu berarti analisis harus dibatalkan, tetapi perlu dicatat dalam interpretasi hasil.
+
+#### **Independence Test**
+
+Asumsi independensi observasi diasumsikan terpenuhi karena setiap baris data merepresentasikan satu penumpang yang berbeda, dan tidak terdapat pengulangan observasi pada individu yang sama.
+
+Namun demikian, secara statistik hal ini perlu dilakukan uji independensi. Uji indendensi ini menguji asumsi bahwa pengukuran yang terjadi pada 3 sampel ini tidak saling terkait.
+
+Statistik test yang digunakan salah satu nya adalah "Durbin-Watson Test". Uji ini dilakukan pada residual dari ANOVA
+
+$H_o : \rho = 0$
+
+$H_1 : \rho \neq 0$
+
+```{r}
+library(car) 
+DW_Test = durbinWatsonTest(res_aov)
+```
+
+Pada uji independensi ini diperoleh nilai $\rho$ = `r DW_Test[1]` dan p.value = `DW_Test[3]`. Hal ini menandakan bahwa terdapat korelasi antar residual. Nilai korelasi sebesar = `r DW_Test[1]` signifikan. Pada uji ini, syarat independence tidak terpenuhi.
+
+### **Post-hoc Test**
+
+Pada uji ANOVA diperoleh bahwa, mean dari ketiga class penumpang Kapal Titanic ini tidak sama, paling tidak terdapat satu yang tidak sama. Untuk itu pada Post-hoc Test akan dilakukan uji yang membandingkan mean dari umur penumpang Kapal Titanic berdasar Class secara comparative, yaitu Mean umur dari penumpang
+
+- Class 1 vs Class 2
+
+- Class 1 vs Class 3
+
+- Class 2 vs Class 3
+
+Ada tiga macam test yang dapat digunakan yaitu
+
+- Tukey HSD @abdi2010tukey, digunakan untuk membandingkan semua kelompok satu sama lain (jadi semua kemungkinan perbandingan antara 2 kelompok).
+
+- Dunnett @dunnett1964new, digunakan untuk membuat perbandingan dengan kelompok referensi. Misalnya, pertimbangkan 2 kelompok perlakuan dan satu kelompok kontrol. Jika kita hanya ingin membandingkan 2 kelompok perlakuan terhadap kelompok kontrol, dan kita tidak ingin membandingkan 2 kelompok perlakuan satu sama lain, uji Dunnett lebih disukai.
+
+- Koreksi Bonferroni @hochberg1988sharper jika seseorang memiliki serangkaian perbandingan yang direncanakan untuk dilakukan.
+
+#### **Tukey HSD test**
+
+Bila tidak ada "referensi" pembanding, maka rata-rata umur dari tiap Class dapat dibandingkan dengan menggunakan Tukey HSD test
+
+```{r warning = FALSE, message = FALSE}
+library(multcomp)
+
+post_test = glht(res_aov,
+  linfct = mcp(class = "Tukey")
+)
+
+summary(post_test)
+```
+
+Perbandingan berpasangan dari rata-rata umur dari ketiga class ini semuanya menunjukkan tolok $H_0$ dengan p-value = 0. Hal ini menunjukkan bahwa rata-rata umur dari ketiga Class ini berbeda secara signifikan di setiap class nya. Hal ini dapat ditunjukkan secara visual pada grafik berikut
+
+```{r}
+par(mar = c(3, 8, 3, 3))
+plot(post_test)
+```
+
+Ketiga confidence interval dari perbedaan rata-rata umur di setiap perbandingan tidak menangkap nilai "nol" di dalam confidence interval tersebut. Hal ini memperkuat hasil hipotesa (Tolak Ho), yaitu perbandingkan rata-rata dari ketiga class ini tidak sama dengan nol secara signifikan. Plot lain juga menunjukkan hasil yang sama.
+
+```{r}
+plot(TukeyHSD(res_aov))
+```
+
+#### **Dunnett's Test**
+
+Pada uji ini rata-rata umur penumpang First class dianggap sebagai reference, sehingga rata-rata umur dari class yang lain akan dibandingkan dengan rata-rata umur dari penumpang First Class.
+
+```{r warning = FALSE, message = FALSE}
+library(multcomp)
+
+# Dunnett's test:
+post_test <- glht(res_aov,
+  linfct = mcp(class = "Dunnett")
+)
+
+summary(post_test)
+
+par(mar = c(3, 8, 3, 3))
+plot(post_test)
+```
+
+Jika kita ingin mengubah refence Class dari First Class menjadi Thrid Class, maka level pada data Class harus diubah dulu.
+
+```{r}
+#Change reference category:
+dataNum$Class = relevel(dataNum$class, ref = "3rd")
+levels(dataNum$class)
+
+res_aov2 = aov(age~class, data = dataNum)
+post_test <- glht(res_aov2,
+  linfct = mcp(class = "Dunnett"))
+  
+par(mar = c(3, 8, 3, 3))
+plot(post_test)
+```
+
+## Sintesis Analisis Survival: Ketika Data Menyatukan Cerita
+
+Setelah seluruh faktor dianalisis secara terpisah—jenis kelamin, kelas penumpang, pelabuhan keberangkatan, dan umur—langkah berikutnya dalam data analytics adalah menyatukan seluruh temuan tersebut ke dalam satu cerita yang koheren. Pada tahap ini, fokus analisis tidak lagi berada pada masing-masing uji statistik, melainkan pada pola besar yang muncul dari keseluruhan data.
+
+Data Titanic menunjukkan bahwa keselamatan penumpang bukanlah hasil peristiwa acak. Sebaliknya, peluang selamat sangat dipengaruhi oleh karakteristik tertentu yang melekat pada penumpang sejak awal perjalanan.
+
+### Faktor yang Paling Kuat: Gender dan Kelas Penumpang
+
+Dari seluruh analisis yang dilakukan, dua faktor muncul secara konsisten sebagai pembeda paling kuat antara penumpang yang selamat dan yang tidak selamat, yaitu gender dan kelas penumpang.
+
+Analisis berdasarkan gender menunjukkan pola yang sangat jelas:\
+penumpang wanita memiliki peluang selamat yang jauh lebih besar dibandingkan penumpang pria. Pola ini tidak hanya terlihat pada tabel kontingensi, tetapi juga diperkuat oleh visualisasi dan uji statistik. Dalam konteks Titanic, hasil ini mencerminkan kebijakan evakuasi yang memprioritaskan perempuan, sebuah keputusan yang secara langsung tercermin dalam data.
+
+Sementara itu, kelas penumpang menunjukkan ketimpangan yang tidak kalah kuat. Penumpang kelas satu memiliki peluang selamat yang jauh lebih tinggi dibandingkan penumpang kelas dua, kelas tiga, maupun awak kapal. Sebaliknya, penumpang kelas tiga dan crew mendominasi kelompok yang tidak selamat. Temuan ini menegaskan bahwa akses terhadap sumber daya dan jalur evakuasi memainkan peran penting dalam menentukan keselamatan.
+
+### Peran Pelabuhan Keberangkatan sebagai Variabel Kontekstual
+
+Pelabuhan keberangkatan juga menunjukkan hubungan yang signifikan dengan keselamatan penumpang. Namun, dalam perspektif data analytics, variabel ini tidak dapat diinterpretasikan secara langsung sebagai penyebab.
+
+Pelabuhan keberangkatan lebih tepat dipahami sebagai variabel kontekstual, yang mencerminkan komposisi penumpang dari sisi kelas sosial, gender, dan peran di kapal. Misalnya, Southampton sebagai pelabuhan utama memiliki jumlah penumpang terbesar, khususnya dari kelas tiga dan crew, sehingga secara alami juga mencatat jumlah korban yang lebih tinggi.
+
+Dengan demikian, pelabuhan keberangkatan berperan sebagai indikator struktur sosial, bukan sebagai faktor risiko independen.
+
+### Umur: Faktor yang Penting Secara Demografis, tetapi Lemah Secara Survival
+
+Analisis umur memberikan pelajaran penting dalam data analytics. Meskipun terdapat perbedaan rata-rata umur antar gender dan antar kelas penumpang, umur tidak terbukti sebagai faktor utama yang membedakan keselamatan penumpang.
+
+Penumpang yang selamat dan yang tidak selamat memiliki rata-rata usia yang relatif sama. Temuan ini menunjukkan bahwa dalam situasi darurat seperti tenggelamnya Titanic, faktor struktural dan kebijakan evakuasi jauh lebih dominan dibandingkan karakteristik biologis seperti umur.
+
+Bagi analis data pemula, hasil ini menjadi contoh nyata bahwa variabel yang intuitif tidak selalu memiliki daya prediktif yang kuat.
+
+### Pola Besar yang Terbentuk dari Data Titanic
+
+Jika seluruh temuan digabungkan, data Titanic menyampaikan satu cerita besar:
+
+- Keselamatan penumpang dipengaruhi secara signifikan oleh **gender**, **kelas penumpang**, dan **konteks keberangkatan**
+
+- Umur bukan pembeda utama antara hidup dan mati
+
+- Struktur sosial yang ada sebelum kapal berlayar tetap berperan bahkan dalam kondisi darurat ekstrem
+
+Dengan kata lain, data Titanic menunjukkan bahwa ketimpangan sosial tidak tenggelam bersama kapal, melainkan justru terlihat jelas ketika dianalisis secara statistik.
+
+### Pelajaran Utama bagi Data Analytics Pemula
+
+Dari keseluruhan analisis survival ini, terdapat beberapa pelajaran penting yang relevan bagi mahasiswa dan analis data pemula:
+
+1.  Mulailah dari eksplorasi, bukan dari uji\
+    Pola besar sering kali sudah terlihat sejak tahap EDA dan visualisasi.
+
+2.  Pisahkan intuisi dari bukti\
+    Tidak semua dugaan awal didukung oleh data.
+
+3.  Interpretasi lebih penting daripada angka\
+    Uji statistik adalah alat bantu, bukan tujuan akhir.
+
+4.  Konteks sosial sangat penting\
+    Data tidak pernah berdiri sendiri; ia selalu merekam keputusan manusia dan struktur yang melatar belakanginya.
+
+## Kesimpulan
+
+Penumpang Titanic dalam laporan ini bertujuan untuk menelusuri apakah keselamatan penumpang terjadi secara acak atau dipengaruhi oleh karakteristik tertentu. Melalui pendekatan statistika terapan dan data analytics dasar, analisis dilakukan secara bertahap, dimulai dari eksplorasi data, visualisasi, hingga pengujian statistik sederhana untuk memvalidasi pola yang ditemukan.
+
+Hasil analisis menunjukkan bahwa keselamatan penumpang Titanic tidak bersifat acak. Terdapat beberapa faktor yang secara konsisten berhubungan signifikan dengan peluang selamat, sementara faktor lain yang secara intuitif dianggap penting ternyata tidak memiliki pengaruh yang kuat secara statistik.
+
+Jenis kelamin merupakan salah satu faktor yang paling berpengaruh terhadap keselamatan penumpang. Penumpang wanita memiliki peluang selamat yang jauh lebih besar dibandingkan penumpang pria. Pola ini terlihat jelas pada analisis deskriptif, visualisasi, serta diperkuat oleh uji statistik. Temuan ini mencerminkan kebijakan evakuasi yang diterapkan pada saat tragedi, di mana perempuan diprioritaskan dalam proses penyelamatan.
+
+Selain gender, kelas penumpang juga terbukti memiliki hubungan yang sangat kuat dengan keselamatan. Penumpang kelas satu memiliki proporsi keselamatan tertinggi, sedangkan penumpang kelas tiga dan awak kapal mendominasi kelompok yang tidak selamat. Hal ini menunjukkan bahwa akses terhadap sumber daya, jalur evakuasi, dan posisi sosial memainkan peran penting dalam menentukan peluang hidup pada situasi darurat.
+
+Pelabuhan keberangkatan juga menunjukkan hubungan yang signifikan dengan keselamatan penumpang. Namun, variabel ini tidak dapat diinterpretasikan sebagai penyebab langsung. Dalam konteks data analytics, pelabuhan keberangkatan lebih tepat dipahami sebagai variabel kontekstual, yang merefleksikan perbedaan komposisi penumpang berdasarkan kelas, gender, dan peran di kapal. Dengan demikian, pengaruh embarkasi terhadap keselamatan bersifat tidak langsung.
+
+Berbeda dengan variabel-variabel tersebut, umur penumpang tidak terbukti sebagai faktor utama yang membedakan keselamatan. Meskipun terdapat perbedaan rata-rata umur antar gender dan antar kelas penumpang, analisis menunjukkan bahwa penumpang yang selamat dan yang tidak selamat memiliki rata-rata usia yang relatif sama. Temuan ini menegaskan bahwa variabel yang terlihat masuk akal secara intuitif belum tentu memiliki daya prediktif yang kuat dalam data.
+
+Secara keseluruhan, analisis survival pada data Titanic memperlihatkan bahwa struktur sosial dan kebijakan evakuasi memiliki pengaruh yang jauh lebih besar dibandingkan karakteristik biologis individu. Data Titanic merekam bagaimana ketimpangan sosial tetap berperan bahkan dalam situasi darurat ekstrem.
+
+Bagi mahasiswa dan analis data pemula, studi kasus Titanic memberikan pelajaran penting bahwa data analytics bukan sekadar proses menghitung atau menjalankan uji statistik, melainkan proses memahami konteks, membaca pola, dan menafsirkan hasil secara kritis. Statistik digunakan sebagai alat untuk mendukung pengambilan kesimpulan, bukan sebagai tujuan akhir analisis.
+
+Dengan demikian, tragedi Titanic tidak hanya menjadi peristiwa sejarah, tetapi juga menjadi contoh kuat bagaimana data dapat digunakan untuk mengungkap pola tersembunyi di balik keputusan manusia. Melalui pendekatan data analytics, kita belajar bahwa angka tidak hanya menyimpan informasi, tetapi juga menyimpan cerita—cerita tentang ketimpangan, kebijakan, dan peluang hidup.

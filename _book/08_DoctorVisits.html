@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id-ID" xml:lang="id-ID"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Doctor Visits: Regresi Poisson dan Negative Binomial – Statistik Bercerita</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./references.html" rel="next">
+<link href="./07_LogisticRegression.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9e3e5b9121e68b3f077afb32f2c64d95.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Tidak ada hasil",
+    "search-matching-documents-text": "dokumen cocok",
+    "search-copy-link-title": "Salin tautan untuk mencari",
+    "search-hide-matches-text": "Sembunyikan kecocokan lainnya",
+    "search-more-match-text": "kecocokan lainnya di dokumen ini",
+    "search-more-matches-text": "kecocokan lainnya di dokumen ini",
+    "search-clear-button-title": "Hapus",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Batal",
+    "search-submit-button-title": "Kirim",
+    "search-label": "Mencari"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08_DoctorVisits.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Mencari" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistik Bercerita</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Mencari"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_Titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Titanic: Statistics Descriptive</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_FuelEficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_Hitters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hitters: Ridge - Lasso Regressions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_Exam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exam: A Mixed-Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_ExamMultiple.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_HighSchoolMultivariate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_LogisticRegression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_DoctorVisits.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daftar Pustaka</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+  <li><a href="#pendahuluan" id="toc-pendahuluan" class="nav-link active" data-scroll-target="#pendahuluan"><span class="header-section-number">8.1</span> Pendahuluan</a></li>
+  <li><a href="#tujuan-analisis" id="toc-tujuan-analisis" class="nav-link" data-scroll-target="#tujuan-analisis"><span class="header-section-number">8.2</span> Tujuan Analisis</a></li>
+  <li><a href="#eksplorasi-data-exploratory-data-analysis" id="toc-eksplorasi-data-exploratory-data-analysis" class="nav-link" data-scroll-target="#eksplorasi-data-exploratory-data-analysis"><span class="header-section-number">8.3</span> Eksplorasi Data (Exploratory Data Analysis)</a>
+  <ul class="collapse">
+  <li><a href="#memeriksa-karakteristik-data-count" id="toc-memeriksa-karakteristik-data-count" class="nav-link" data-scroll-target="#memeriksa-karakteristik-data-count"><span class="header-section-number">8.3.1</span> Memeriksa Karakteristik Data Count</a></li>
+  </ul></li>
+  <li><a href="#regresi-poisson" id="toc-regresi-poisson" class="nav-link" data-scroll-target="#regresi-poisson"><span class="header-section-number">8.4</span> Regresi Poisson</a>
+  <ul class="collapse">
+  <li><a href="#evaluasi-asumsi-equidispersion" id="toc-evaluasi-asumsi-equidispersion" class="nav-link" data-scroll-target="#evaluasi-asumsi-equidispersion"><span class="header-section-number">8.4.1</span> Evaluasi Asumsi Equidispersion</a></li>
+  </ul></li>
+  <li><a href="#regresi-negative-binomial" id="toc-regresi-negative-binomial" class="nav-link" data-scroll-target="#regresi-negative-binomial"><span class="header-section-number">8.5</span> Regresi Negative Binomial</a></li>
+  <li><a href="#perbandingan-model-poisson-dan-negative-binomial" id="toc-perbandingan-model-poisson-dan-negative-binomial" class="nav-link" data-scroll-target="#perbandingan-model-poisson-dan-negative-binomial"><span class="header-section-number">8.6</span> Perbandingan Model Poisson dan Negative Binomial</a></li>
+  <li><a href="#kesimpulan" id="toc-kesimpulan" class="nav-link" data-scroll-target="#kesimpulan"><span class="header-section-number">8.7</span> Kesimpulan</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="pendahuluan" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="pendahuluan"><span class="header-section-number">8.1</span> Pendahuluan</h2>
+<p>Dalam berbagai bidang penelitian, data yang diamati tidak selalu berupa nilai kontinu seperti pendapatan, berat badan, atau tinggi badan. Banyak fenomena yang menghasilkan data berupa jumlah kejadian atau frekuensi kemunculan suatu peristiwa, yang dikenal sebagai <em>count data</em>. Contohnya adalah jumlah kecelakaan lalu lintas yang terjadi dalam satu bulan <span class="citation" data-cites="halim2013106">Halim dan Jiang (<a href="references.html#ref-halim2013106" role="doc-biblioref">2013</a>)</span>, jumlah pelanggan yang datang ke sebuah toko setiap hari, jumlah publikasi ilmiah yang dihasilkan seorang peneliti, atau jumlah kunjungan pasien ke dokter dalam periode tertentu <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>.</p>
+<p>Karakteristik utama data count adalah nilainya berupa bilangan bulat non-negatif (0, 1, 2, dan seterusnya). Sifat ini menyebabkan model regresi linear tidak selalu sesuai digunakan karena asumsi normalitas dan homogenitas varians sering kali tidak terpenuhi. Oleh karena itu, diperlukan pendekatan pemodelan yang secara khusus dirancang untuk menangani data count. Salah satu metode yang paling banyak digunakan adalah Regresi Poisson <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>, yang mengasumsikan bahwa rata-rata dan varians dari variabel respon memiliki nilai yang sama.</p>
+<p>Dalam praktiknya, asumsi tersebut sering kali tidak terpenuhi. Banyak data count menunjukkan varians yang lebih besar daripada rata-ratanya, suatu kondisi yang dikenal sebagai <em>overdispersion</em>. Jika overdispersion diabaikan, model Regresi Poisson dapat menghasilkan standar error yang terlalu kecil sehingga kesimpulan statistik menjadi kurang akurat <span class="citation" data-cites="payne2018overdispersion">Payne dkk. (<a href="references.html#ref-payne2018overdispersion" role="doc-biblioref">2018</a>)</span>. Untuk mengatasi masalah tersebut, Regresi Negative Binomial dikembangkan sebagai perluasan dari Regresi Poisson dengan menambahkan parameter dispersi yang memungkinkan varians melebihi rata-rata <span class="citation" data-cites="hilbe2011negative">Hilbe (<a href="references.html#ref-hilbe2011negative" role="doc-biblioref">2011</a>)</span>; <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>.</p>
+<p>Pada bab ini akan dibahas konsep dasar Regresi Poisson dan Regresi Negative Binomial menggunakan dataset DoctorVisits, yang berisi informasi mengenai frekuensi kunjungan individu ke dokter beserta berbagai faktor yang diduga memengaruhinya, seperti usia, pendapatan, kondisi kesehatan, dan kepemilikan asuransi kesehatan. Melalui studi kasus ini, pembaca akan mempelajari proses eksplorasi data, pembangunan model, evaluasi asumsi, identifikasi overdispersion, hingga pemilihan model yang paling sesuai untuk menganalisis data count.</p>
+</section>
+<section id="tujuan-analisis" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="tujuan-analisis"><span class="header-section-number">8.2</span> Tujuan Analisis</h2>
+<p>Analisis pada bab ini bertujuan untuk mengidentifikasi faktor-faktor yang memengaruhi frekuensi kunjungan individu ke dokter menggunakan data <em>DoctorVisits</em>. Karena variabel respon berupa jumlah kunjungan yang termasuk dalam kategori <em>count data</em>, pemodelan dilakukan menggunakan Regresi Poisson dan Regresi Negative Binomial. Analisis diawali dengan eksplorasi karakteristik data dan distribusi jumlah kunjungan ke dokter, dilanjutkan dengan pembangunan model Regresi Poisson serta evaluasi asumsi <em>equidispersion</em>. Jika ditemukan gejala <em>overdispersion</em>, maka akan dibangun model Regresi Negative Binomial sebagai alternatif yang lebih sesuai. Selanjutnya, kedua model akan dibandingkan untuk menentukan model terbaik dalam menjelaskan data, serta menginterpretasikan pengaruh faktor-faktor seperti usia, pendapatan, kondisi kesehatan, dan kepemilikan asuransi terhadap frekuensi kunjungan ke dokter.</p>
+</section>
+<section id="eksplorasi-data-exploratory-data-analysis" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="eksplorasi-data-exploratory-data-analysis"><span class="header-section-number">8.3</span> Eksplorasi Data (Exploratory Data Analysis)</h2>
+<p>Sebelum membangun model regresi, langkah pertama yang perlu dilakukan adalah memahami karakteristik data melalui proses <em>Exploratory Data Analysis</em> (EDA). Tahap ini bertujuan untuk mengenali struktur data, tipe variabel, distribusi variabel respon, serta mendeteksi adanya pola atau karakteristik khusus yang dapat memengaruhi proses pemodelan. Pada kasus <em>DoctorVisits</em>, perhatian utama diberikan pada variabel visits yang menyatakan jumlah kunjungan individu ke dokter selama periode pengamatan. Karena variabel ini berupa data hitungan (<em>count data</em>), penting untuk memeriksa distribusinya dan membandingkan nilai rata-rata dengan varians sebagai indikasi awal apakah model Regresi Poisson sesuai digunakan atau terdapat gejala <em>overdispersion</em> yang memerlukan pendekatan Regresi Negative Binomial.</p>
+<p>DoctorVisits merupakan cross-section data yang berasal dari Austalian Health Survey yang dilakukan pada tahun 1977-1978 <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>. Data ini terdiri dari 5190 observasi pada 12 variabel tercatat, yaitu:</p>
+<p><strong>Tabel 8.1</strong> Variabel dan keterangannya</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabel</th>
+<th>Type</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>visits</td>
+<td>Num</td>
+<td>Jumlah kunjungan ke dokter yang dilakukan dalam 2 minggu terakhir</td>
+</tr>
+<tr class="even">
+<td>gender</td>
+<td>Factor</td>
+<td>Jenis kelamin pengunjung</td>
+</tr>
+<tr class="odd">
+<td>age</td>
+<td>Num</td>
+<td>Umur dalam tahun dibagi 100</td>
+</tr>
+<tr class="even">
+<td>income</td>
+<td>Num</td>
+<td>Pendapatan tahunan dalam 10 ribu dollar</td>
+</tr>
+<tr class="odd">
+<td>illness</td>
+<td>Num</td>
+<td>Jumlah penyakit dalam 2 minggu terakhir</td>
+</tr>
+<tr class="even">
+<td>reduced</td>
+<td>Num</td>
+<td>Jumlah berkurangnya aktivitas dalam 2 minggu terakhir yang dikarenakan sakit (dalam hari)</td>
+</tr>
+<tr class="odd">
+<td>health</td>
+<td>Num</td>
+<td>Score kesehatan umum menggunakan metode Goldberg</td>
+</tr>
+<tr class="even">
+<td>private</td>
+<td>Factor</td>
+<td>Apakah pasien memiliki asuransi kesehatan pribadi</td>
+</tr>
+<tr class="odd">
+<td>freepoor</td>
+<td>Factor</td>
+<td>Apakah pasien memiliki asuransi kesehatan dari pemerintah untuk penduduk yang berpendapatan rendah</td>
+</tr>
+<tr class="even">
+<td>freerepat</td>
+<td>Factor</td>
+<td>Apakah pasien memiliki asuransi kesehatan dari pemerintah untuk orang tua, cacat atau veteran</td>
+</tr>
+<tr class="odd">
+<td>nchronic</td>
+<td>Factor</td>
+<td>Terdapat kondisi kritis tidak membatasi aktivitas</td>
+</tr>
+<tr class="even">
+<td>lchronic</td>
+<td>Factor</td>
+<td>Terdapat kondisi kritis yang membatasi aktivitas</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AER)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(DoctorVisits)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>visit <span class="ot">&lt;-</span> DoctorVisits</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">names</span>(visit),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Type =</span> <span class="fu">sapply</span>(visit, class)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           Variable    Type
+visits       visits numeric
+gender       gender  factor
+age             age numeric
+income       income numeric
+illness     illness numeric
+reduced     reduced numeric
+health       health numeric
+private     private  factor
+freepoor   freepoor  factor
+freerepat freerepat  factor
+nchronic   nchronic  factor
+lchronic   lchronic  factor</code></pre>
+</div>
+</div>
+<p>Untuk memahami pola distribusi variabel respon, digunakan grafik frekuensi yang menunjukkan jumlah observasi pada setiap nilai kunjungan ke dokter</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>freq <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">table</span>(visit<span class="sc">$</span>visits))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(freq) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Visits"</span>, <span class="st">"Frequency"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(freq, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">as.numeric</span>(<span class="fu">as.character</span>(Visits)),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">y =</span> Frequency)) <span class="sc">+</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Distribusi Jumlah Kunjungan ke Dokter"</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Jumlah Kunjungan"</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frekuensi"</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="08_DoctorVisits_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik frekuensi menunjukkan bahwa sebagian besar individu memiliki jumlah kunjungan yang rendah, sedangkan jumlah individu dengan kunjungan yang tinggi relatif sedikit. Pola ini menghasilkan distribusi yang menceng ke kanan (<em>right-skewed</em>), yang merupakan karakteristik umum data count. Selain itu, frekuensi observasi menurun secara bertahap seiring bertambahnya jumlah kunjungan, menunjukkan bahwa kejadian dengan jumlah kunjungan tinggi relatif jarang terjadi.</p>
+<p>Karakteristik data count selanjutnya diperiksa dengan membandingkan nilai rata-rata dan varians dari variabel respon.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(visit<span class="sc">$</span>visits) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3017341</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(visit<span class="sc">$</span>visits) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6370176</code></pre>
+</div>
+</div>
+<p>Perbandingan antara nilai rata-rata dan varians menjadi langkah penting dalam analisis data count. Pada distribusi Poisson, rata-rata dan varians diasumsikan memiliki nilai yang relatif sama. Oleh karena itu, apabila varians jauh lebih besar daripada rata-rata, maka terdapat indikasi awal terjadinya <em>overdispersion</em> sehingga model Regresi Poisson mungkin kurang sesuai digunakan.</p>
+<section id="memeriksa-karakteristik-data-count" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="memeriksa-karakteristik-data-count"><span class="header-section-number">8.3.1</span> Memeriksa Karakteristik Data Count</h3>
+<p>Salah satu karakteristik utama data count adalah nilai variabel respon berupa bilangan bulat non-negatif yang merepresentasikan jumlah kejadian dalam suatu periode pengamatan. Sebelum membangun model Regresi Poisson, perlu dilakukan pemeriksaan awal terhadap distribusi variabel respon untuk memastikan apakah asumsi dasar model Poisson berpotensi terpenuhi. Salah satu cara sederhana adalah dengan membandingkan nilai rata-rata dan varians dari variabel visits.</p>
+<p>Pada distribusi Poisson, rata-rata dan varians diasumsikan memiliki nilai yang sama (<em>equidispersion</em>). Oleh karena itu, apabila nilai varians jauh lebih besar daripada rata-rata, maka terdapat indikasi bahwa data mengalami <em>overdispersion</em>. Kondisi ini penting untuk diperhatikan karena dapat menyebabkan model Poisson menghasilkan standar error yang terlalu kecil sehingga uji signifikansi menjadi kurang akurat.</p>
+<p>Selain itu, distribusi frekuensi jumlah kunjungan dapat diamati secara lebih rinci menggunakan tabel frekuensi berikut.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(visit<span class="sc">$</span>visits)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+   0    1    2    3    4    5    6    7    8    9 
+4141  782  174   30   24    9   12   12    5    1 </code></pre>
+</div>
+</div>
+<p>Tabel frekuensi membantu mengidentifikasi banyaknya observasi yang memiliki nilai nol serta pola penyebaran jumlah kunjungan. Pada data kesehatan seperti <em>DoctorVisits</em>, ditemukan sejumlah besar individu yang tidak melakukan kunjungan sama sekali yaitu sebanyak 4141 orang atau hanya melakukan sedikit kunjungan selama periode pengamatan. Akibatnya, distribusi data cenderung tidak simetris dan memiliki ekor panjang ke arah kanan (<em>right-skewed</em>).</p>
+<p>Untuk memperoleh gambaran yang lebih jelas mengenai hubungan antara rata-rata dan varians, dapat dilakukan perhitungan rasio varians terhadap rata-rata.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(visit<span class="sc">$</span>visits)<span class="sc">/</span><span class="fu">mean</span>(visit<span class="sc">$</span>visits)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.111189</code></pre>
+</div>
+</div>
+<p>Nilai rasio varians terhadap rata-rata sebesar 2,11 menunjukkan bahwa varians data jumlah kunjungan ke dokter lebih dari dua kali lipat nilai rata-ratanya. Pada distribusi Poisson, salah satu asumsi utama adalah rata-rata dan varians memiliki nilai yang sama (<em>equidispersion</em>). Oleh karena itu, rasio yang lebih besar dari 1 mengindikasikan adanya overdispersion, yaitu kondisi ketika keragaman data lebih besar daripada yang diharapkan oleh distribusi Poisson.</p>
+<p>Meskipun nilai rasio 2,11 tidak tergolong sangat ekstrem, hasil ini memberikan indikasi awal bahwa asumsi <em>equidispersion</em> kemungkinan tidak sepenuhnya terpenuhi. Dengan demikian, model Regresi Poisson yang akan dibangun perlu dievaluasi lebih lanjut melalui pemeriksaan statistik dispersi setelah pemodelan dilakukan. Jika overdispersion terbukti terjadi, maka Regresi Negative Binomial dapat menjadi alternatif yang lebih sesuai karena mampu mengakomodasi varians yang lebih besar daripada rata-rata. Oleh karena itu, pada tahap berikutnya akan dibangun model Regresi Poisson terlebih dahulu, kemudian dilakukan evaluasi untuk menentukan apakah model tersebut sudah memadai atau perlu digantikan oleh model Regresi Negative Binomial.</p>
+</section>
+</section>
+<section id="regresi-poisson" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="regresi-poisson"><span class="header-section-number">8.4</span> Regresi Poisson</h2>
+<p>Setelah memperoleh pemahaman mengenai karakteristik data dan menemukan indikasi awal adanya <em>overdispersion</em>, langkah berikutnya adalah membangun model Regresi Poisson. Regresi Poisson merupakan salah satu bentuk generalized linear model (GLM) yang paling umum digunakan untuk menganalisis data count karena secara khusus dirancang untuk memodelkan hubungan antara variabel respon berupa jumlah kejadian dan satu atau lebih variabel prediktor. Dalam model ini, nilai harapan dari variabel respon diasumsikan mengikuti distribusi Poisson <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>.</p>
+<p>Dalam Regresi Poisson, hubungan antara rata-rata variable respon dan variabel prediktor dimodelkan melalui fungsi log link sehingga nilai prediksi yang dihasilkan selalu bernilai positif <span class="citation" data-cites="agresti2015foundations">Agresti (<a href="references.html#ref-agresti2015foundations" role="doc-biblioref">2015</a>)</span>.</p>
+<p>Secara matematis, model Regresi Poisson dapat dituliskan sebagai:</p>
+<p><span class="math display">\[Y_i \sim \text{Poisson}(\mu_i)\]</span><br>
+dengan</p>
+<p><span class="math display">\[\log(\mu_i) = \beta_0 + \beta_1 X_1+ \beta_2 X_2 + \dots+\beta_pX_p\]</span></p>
+<p>di mana (<span class="math inline">\(Y_i\)</span>) menyatakan jumlah kunjungan ke dokter untuk individu ke-(<span class="math inline">\(i\)</span>), (<span class="math inline">\(\mu_i\)</span>) merupakan rata-rata jumlah kunjungan yang diharapkan, dan (<span class="math inline">\(\beta_j\)</span>) adalah parameter yang menunjukkan pengaruh masing-masing variabel prediktor.</p>
+<p>Salah satu asumsi utama Regresi Poisson adalah rata-rata dan varians variabel respon memiliki nilai yang sama atau dikenal sebagai <em>equidispersion</em> <span class="citation" data-cites="hilbe2014modeling">Hilbe (<a href="references.html#ref-hilbe2014modeling" role="doc-biblioref">2014</a>)</span>.</p>
+<p>Koefisien Regresi Poisson umumnya diinterpretasikan menggunakan <em>Incident Rate Ratio</em> (IRR), yaitu eksponensial dari koefisien model yang menggambarkan perubahan relatif pada rata-rata jumlah kejadian akibat perubahan satu satuan variabel prediktor <span class="citation" data-cites="faraway2016extending">Faraway (<a href="references.html#ref-faraway2016extending" role="doc-biblioref">2016</a>)</span>.</p>
+<p>Model Regresi Poisson pada data <em>DoctorVisits</em> dapat dibangun menggunakan variabel usia, jenis kelamin, pendapatan, jumlah penyakit yang diderita, jumlah hari aktivitas yang terganggu akibat sakit, status kesehatan, dan kepemilikan asuransi kesehatan sebagai variabel penjelas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pois_full <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  visits <span class="sc">~</span> .,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> poisson,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> DoctorVisits</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(pois_full)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = visits ~ ., family = poisson, data = DoctorVisits)
+
+Coefficients:
+              Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)  -2.097821   0.101554 -20.657  &lt; 2e-16 ***
+genderfemale  0.156490   0.056139   2.788  0.00531 ** 
+age           0.279123   0.165981   1.682  0.09264 .  
+income       -0.187416   0.085478  -2.193  0.02834 *  
+illness       0.186156   0.018263  10.193  &lt; 2e-16 ***
+reduced       0.126690   0.005031  25.184  &lt; 2e-16 ***
+health        0.030683   0.010074   3.046  0.00232 ** 
+privateyes    0.126498   0.071552   1.768  0.07707 .  
+freepooryes  -0.438462   0.179799  -2.439  0.01474 *  
+freerepatyes  0.083640   0.092070   0.908  0.36365    
+nchronicyes   0.117300   0.066545   1.763  0.07795 .  
+lchronicyes   0.150717   0.082260   1.832  0.06692 .  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 5634.8  on 5189  degrees of freedom
+Residual deviance: 4380.1  on 5178  degrees of freedom
+AIC: 6735.7
+
+Number of Fisher Scoring iterations: 6</code></pre>
+</div>
+</div>
+<p>Untuk memudahkan interpretasi hasil Regresi Poisson, setiap koefisien dikonversi ke dalam bentuk <em>Incident Rate Ratio</em> (IRR) dengan menghitung nilai eksponensial dari koefisien model. Nilai IRR menunjukkan perubahan relatif pada rata-rata jumlah kunjungan ke dokter akibat perubahan satu satuan pada variabel prediktor, dengan asumsi variabel lain tetap konstan. Nilai IRR yang lebih besar dari 1 menunjukkan peningkatan frekuensi kunjungan, sedangkan nilai yang lebih kecil dari 1 menunjukkan penurunan frekuensi kunjungan. Hasil estimasi koefisien, nilai IRR, dan interpretasinya disajikan pada Tabel 8.2.</p>
+<p>Tabel 8.2 Interpretasi Regresi Poisson - Full model</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabel</th>
+<th>Koefisien (β)</th>
+<th>IRR = exp(β)</th>
+<th>p-value</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gender (Female)</td>
+<td>0.156</td>
+<td>1.169</td>
+<td>0.005</td>
+<td>Perempuan memiliki frekuensi kunjungan ke dokter sekitar 16,9% lebih tinggi dibandingkan laki-laki.</td>
+</tr>
+<tr class="even">
+<td>Age</td>
+<td>0.279</td>
+<td>1.322</td>
+<td>0.093</td>
+<td>Kenaikan usia cenderung meningkatkan frekuensi kunjungan ke dokter sebesar 32,2%, namun pengaruhnya hanya signifikan pada taraf 10%.</td>
+</tr>
+<tr class="odd">
+<td>Income</td>
+<td>-0.187</td>
+<td>0.829</td>
+<td>0.028</td>
+<td>Kenaikan pendapatan menurunkan rata-rata jumlah kunjungan ke dokter sekitar 17,1%.</td>
+</tr>
+<tr class="even">
+<td>Illness</td>
+<td>0.186</td>
+<td>1.205</td>
+<td>&lt;0.001</td>
+<td>Setiap tambahan satu penyakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 20,5%.</td>
+</tr>
+<tr class="odd">
+<td>Reduced</td>
+<td>0.127</td>
+<td>1.135</td>
+<td>&lt;0.001</td>
+<td>Setiap tambahan satu hari aktivitas yang terganggu akibat sakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 13,5%.</td>
+</tr>
+<tr class="even">
+<td>Health</td>
+<td>0.031</td>
+<td>1.031</td>
+<td>0.002</td>
+<td>Penurunan kondisi kesehatan meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 3,1%.</td>
+</tr>
+<tr class="odd">
+<td>Private Insurance (Yes)</td>
+<td>0.126</td>
+<td>1.135</td>
+<td>0.077</td>
+<td>Individu yang memiliki asuransi kesehatan swasta cenderung memiliki frekuensi kunjungan 13,5% lebih tinggi, namun hanya signifikan pada taraf 10%.</td>
+</tr>
+<tr class="even">
+<td>Freepoor (Yes)</td>
+<td>-0.438</td>
+<td>0.645</td>
+<td>0.015</td>
+<td>Individu yang memperoleh bantuan kesehatan untuk kelompok miskin memiliki frekuensi kunjungan sekitar 35,5% lebih rendah dibandingkan kelompok referensi.</td>
+</tr>
+<tr class="odd">
+<td>Freerepat (Yes)</td>
+<td>0.084</td>
+<td>1.087</td>
+<td>0.364</td>
+<td>Tidak terdapat bukti yang cukup bahwa program ini memengaruhi frekuensi kunjungan ke dokter.</td>
+</tr>
+<tr class="even">
+<td>Nchronic (Yes)</td>
+<td>0.117</td>
+<td>1.124</td>
+<td>0.078</td>
+<td>Individu dengan penyakit kronis memiliki frekuensi kunjungan sekitar 12,4% lebih tinggi, namun hanya signifikan pada taraf 10%.</td>
+</tr>
+<tr class="odd">
+<td>Lchronic (Yes)</td>
+<td>0.151</td>
+<td>1.163</td>
+<td>0.067</td>
+<td>Individu dengan penyakit kronis berat memiliki frekuensi kunjungan sekitar 16,3% lebih tinggi, namun hanya signifikan pada taraf 10%.</td>
+</tr>
+</tbody>
+</table>
+<section id="evaluasi-asumsi-equidispersion" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="evaluasi-asumsi-equidispersion"><span class="header-section-number">8.4.1</span> Evaluasi Asumsi Equidispersion</h3>
+<p>Salah satu asumsi utama dalam Regresi Poisson adalah bahwa nilai rata-rata dan varians dari variabel respon memiliki besaran yang relatif sama (<em>equidispersion</em>). Oleh karena itu, setelah model dibangun, perlu dilakukan evaluasi terhadap asumsi tersebut untuk memastikan bahwa model Poisson sesuai digunakan.</p>
+<p>Salah satu cara sederhana untuk memeriksa asumsi ini adalah dengan menghitung statistik dispersi, yaitu rasio antara <em>residual deviance</em> dan derajat bebas residual (<em>residual degrees of freedom</em>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">deviance</span>(pois_full) <span class="sc">/</span> <span class="fu">df.residual</span>(pois_full) </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.8459121</code></pre>
+</div>
+</div>
+<p>Berdasarkan hasil pemodelan diperoleh nilai <em>residual deviance</em> sebesar 4381,1 dan derajat bebas residual sebesar 5178, sehingga nilai statistik dispersi adalah:</p>
+<p><span class="math display">\[\frac{4380.1}{5178}=0.846\]</span></p>
+<p>Nilai statistik dispersi sebesar 0,846 mendekati 1, yang menunjukkan bahwa model Poisson telah mampu menjelaskan variasi data dengan baik dan tidak terdapat indikasi kuat terjadinya <em>overdispersion</em>. Hasil ini berbeda dengan pemeriksaan awal menggunakan rasio varians terhadap rata-rata (2,11), yang mengindikasikan adanya <em>overdispersion</em>. Perbedaan tersebut menunjukkan bahwa sebagian besar variasi dalam jumlah kunjungan ke dokter berhasil dijelaskan oleh variabel-variabel prediktor yang dimasukkan ke dalam model.</p>
+<p>Selain itu, nilai <em>Residual Deviance</em> mengalami penurunan dari 5634,8 pada model tanpa prediktor menjadi 4380,1 pada model penuh. Penurunan ini menunjukkan bahwa variabel-variabel yang digunakan memberikan kontribusi dalam menjelaskan variasi jumlah kunjungan ke dokter.</p>
+<p>Nilai AIC yang diperoleh sebesar 6735,7 akan digunakan sebagai pembanding ketika model Regresi Negative Binomial dibangun pada tahap berikutnya. Model dengan nilai AIC yang lebih rendah akan dianggap memiliki keseimbangan yang lebih baik antara kecocokan model dan kompleksitas model.</p>
+</section>
+</section>
+<section id="regresi-negative-binomial" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="regresi-negative-binomial"><span class="header-section-number">8.5</span> Regresi Negative Binomial</h2>
+<p>Pada bagian sebelumnya, Regresi Poisson digunakan untuk memodelkan jumlah kunjungan ke dokter karena variabel respon berupa data hitungan (<em>count data</em>). Namun, salah satu asumsi utama Regresi Poisson adalah bahwa nilai rata-rata dan varians variabel respon memiliki besaran yang sama (<em>equidispersion</em>). Dalam praktiknya, data count sering kali menunjukkan varians yang lebih besar daripada rata-ratanya (<em>overdispersion</em>), sehingga asumsi tersebut tidak selalu terpenuhi.</p>
+<p>Untuk mengatasi keterbatasan tersebut, dikembangkan Regresi Negative Binomial sebagai perluasan dari Regresi Poisson. Model ini menambahkan parameter dispersi yang memungkinkan varians menjadi lebih besar daripada rata-rata sehingga dapat memberikan estimasi parameter dan standar error yang lebih akurat ketika terjadi <em>overdispersion</em> <span class="citation" data-cites="hilbe2011negative">Hilbe (<a href="references.html#ref-hilbe2011negative" role="doc-biblioref">2011</a>)</span>; <span class="citation" data-cites="cameron2013count">Cameron dan Trivedi (<a href="references.html#ref-cameron2013count" role="doc-biblioref">2013</a>)</span>. Sama seperti Regresi Poisson, Regresi Negative Binomial menggunakan fungsi <em>log link</em> untuk menghubungkan rata-rata variabel respon dengan variabel prediktor <span class="citation" data-cites="hilbe2011negative">Hilbe (<a href="references.html#ref-hilbe2011negative" role="doc-biblioref">2011</a>)</span>.</p>
+<p>Secara umum, model Regresi Negative Binomial memiliki bentuk yang sama dengan Regresi Poisson, yaitu:</p>
+<p><span class="math display">\[\log(\mu_i)=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p\]</span></p>
+<p>Perbedaannya terletak pada asumsi varians. Pada Regresi Poisson, varians diasumsikan sama dengan rata-rata (<span class="math inline">\((Var(Y)=\mu)\)</span>), sedangkan pada Regresi Negative Binomial varians dinyatakan sebagai:</p>
+<p><span class="math display">\[Var(Y)=\mu+\alpha\mu^2\]</span></p>
+<p>di mana (<span class="math inline">\(\alpha\)</span>) merupakan parameter dispersi yang memungkinkan varians menjadi lebih besar daripada rata-rata. Dengan adanya parameter ini, Regresi Negative Binomial menjadi lebih fleksibel dalam menangani data count yang memiliki keragaman tinggi.</p>
+<p>Pada bagian berikutnya, model Regresi Negative Binomial akan dibangun menggunakan variabel prediktor yang sama dengan model Poisson, sehingga hasil kedua model dapat dibandingkan untuk menentukan model yang paling sesuai dalam menjelaskan frekuensi kunjungan ke dokter.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>nb_full <span class="ot">&lt;-</span> <span class="fu">glm.nb</span>( visits <span class="sc">~</span> ., <span class="at">data =</span> DoctorVisits) </span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(nb_full)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm.nb(formula = visits ~ ., data = DoctorVisits, init.theta = 0.9301535861, 
+    link = log)
+
+Coefficients:
+              Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)  -2.276138   0.122749 -18.543  &lt; 2e-16 ***
+genderfemale  0.216333   0.069681   3.105  0.00191 ** 
+age           0.331326   0.207755   1.595  0.11076    
+income       -0.156214   0.103907  -1.503  0.13273    
+illness       0.214937   0.023521   9.138  &lt; 2e-16 ***
+reduced       0.143729   0.007305  19.674  &lt; 2e-16 ***
+health        0.037535   0.013609   2.758  0.00581 ** 
+privateyes    0.116379   0.085666   1.359  0.17430    
+freepooryes  -0.497256   0.210696  -2.360  0.01827 *  
+freerepatyes  0.145683   0.115851   1.258  0.20857    
+nchronicyes   0.097905   0.079153   1.237  0.21612    
+lchronicyes   0.183473   0.103176   1.778  0.07536 .  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for Negative Binomial(0.9302) family taken to be 1)
+
+    Null deviance: 3930.4  on 5189  degrees of freedom
+Residual deviance: 3029.8  on 5178  degrees of freedom
+AIC: 6423.7
+
+Number of Fisher Scoring iterations: 1
+
+              Theta:  0.9302 
+          Std. Err.:  0.0867 
+
+ 2 x log-likelihood:  -6397.6760 </code></pre>
+</div>
+</div>
+<p>Sama seperti pada Regresi Poisson, interpretasi dilakukan menggunakan <em>Incident Rate Ratio</em> (IRR) yang diperoleh dari eksponensial koefisien model. Nilai IRR menunjukkan perubahan relatif pada rata-rata jumlah kunjungan ke dokter akibat perubahan satu satuan pada variabel prediktor, dengan asumsi variabel lain tetap konstan.</p>
+<p>Pada model Regresi Negative Binomial, variabel gender, illness, reduced, health, dan freepoor berpengaruh signifikan terhadap frekuensi kunjungan ke dokter. Variabel illness (IRR = 1,239) dan reduced (IRR = 1,154) tetap menjadi faktor yang paling kuat meningkatkan jumlah kunjungan, menunjukkan bahwa kondisi kesehatan individu merupakan penentu utama pemanfaatan layanan kesehatan. Sementara itu, setelah memperhitungkan dispersi tambahan dalam model Negative Binomial, beberapa variabel yang sebelumnya signifikan pada model Poisson, seperti income, tidak lagi menunjukkan pengaruh yang signifikan (lihat Tabel 8.3 untuk selengkapnya).</p>
+<p>Tabel 8.3 Hasil interpretasi regresi negative binomial - full model</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabel</th>
+<th>Koefisien (β)</th>
+<th>IRR = exp(β)</th>
+<th>p-value</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gender (Female)</td>
+<td>0.216</td>
+<td>1.241</td>
+<td>0.0019</td>
+<td>Perempuan memiliki frekuensi kunjungan ke dokter sekitar 24,1% lebih tinggi dibandingkan laki-laki.</td>
+</tr>
+<tr class="even">
+<td>Age</td>
+<td>0.331</td>
+<td>1.393</td>
+<td>0.111</td>
+<td>Kenaikan usia cenderung meningkatkan frekuensi kunjungan ke dokter sebesar 39,3%, namun pengaruhnya tidak signifikan pada taraf 5%.</td>
+</tr>
+<tr class="odd">
+<td>Income</td>
+<td>-0.156</td>
+<td>0.855</td>
+<td>0.133</td>
+<td>Pendapatan yang lebih tinggi cenderung menurunkan frekuensi kunjungan ke dokter sebesar 14,5%, namun pengaruhnya tidak signifikan.</td>
+</tr>
+<tr class="even">
+<td>Illness</td>
+<td>0.215</td>
+<td>1.239</td>
+<td>&lt;0.001</td>
+<td>Setiap tambahan satu penyakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 23,9%.</td>
+</tr>
+<tr class="odd">
+<td>Reduced</td>
+<td>0.144</td>
+<td>1.154</td>
+<td>&lt;0.001</td>
+<td>Setiap tambahan satu hari aktivitas yang terganggu akibat sakit meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 15,4%.</td>
+</tr>
+<tr class="even">
+<td>Health</td>
+<td>0.038</td>
+<td>1.038</td>
+<td>0.0058</td>
+<td>Kondisi kesehatan yang lebih buruk meningkatkan rata-rata jumlah kunjungan ke dokter sebesar 3,8%.</td>
+</tr>
+<tr class="odd">
+<td>Private Insurance (Yes)</td>
+<td>0.116</td>
+<td>1.124</td>
+<td>0.174</td>
+<td>Individu yang memiliki asuransi kesehatan swasta cenderung memiliki frekuensi kunjungan 12,4% lebih tinggi, namun pengaruhnya tidak signifikan.</td>
+</tr>
+<tr class="even">
+<td>Freepoor (Yes)</td>
+<td>-0.497</td>
+<td>0.608</td>
+<td>0.018</td>
+<td>Individu penerima bantuan kesehatan untuk kelompok miskin memiliki frekuensi kunjungan sekitar 39,2% lebih rendah dibandingkan kelompok referensi.</td>
+</tr>
+<tr class="odd">
+<td>Freerepat (Yes)</td>
+<td>0.146</td>
+<td>1.158</td>
+<td>0.209</td>
+<td>Tidak terdapat bukti yang cukup bahwa program ini memengaruhi frekuensi kunjungan ke dokter.</td>
+</tr>
+<tr class="even">
+<td>Nchronic (Yes)</td>
+<td>0.098</td>
+<td>1.103</td>
+<td>0.216</td>
+<td>Individu dengan penyakit kronis memiliki frekuensi kunjungan sekitar 10,3% lebih tinggi, namun pengaruhnya tidak signifikan.</td>
+</tr>
+<tr class="odd">
+<td>Lchronic (Yes)</td>
+<td>0.183</td>
+<td>1.201</td>
+<td>0.075</td>
+<td>Individu dengan penyakit kronis berat memiliki frekuensi kunjungan sekitar 20,1% lebih tinggi, namun hanya signifikan pada taraf 10%.</td>
+</tr>
+<tr class="even">
+<td>Intercept</td>
+<td>-2.276</td>
+<td>0.103</td>
+<td>&lt;0.001</td>
+<td>Nilai dasar rata-rata kunjungan ketika seluruh variabel prediktor bernilai nol.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="perbandingan-model-poisson-dan-negative-binomial" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="perbandingan-model-poisson-dan-negative-binomial"><span class="header-section-number">8.6</span> Perbandingan Model Poisson dan Negative Binomial</h2>
+<p>Setelah model Poisson dan Negative Binomial dibangun, langkah selanjutnya adalah membandingkan performa kedua model untuk menentukan model yang paling sesuai. Salah satu ukuran yang umum digunakan adalah Akaike Information Criterion (AIC), di mana model dengan nilai AIC yang lebih rendah dianggap memiliki keseimbangan yang lebih baik antara kecocokan model dan kompleksitas model.</p>
+<p>Berdasarkan hasil pemodelan, nilai AIC untuk model Poisson adalah 6735,7, sedangkan model Negative Binomial menghasilkan nilai AIC sebesar 6423,7. Perbandingan kedua model disajikan pada tabel berikut.</p>
+<p>Nilai AIC yang lebih rendah pada model Regresi Negative Binomial menunjukkan bahwa model ini memberikan kecocokan yang lebih baik terhadap data dibandingkan model Poisson. Selain itu, jumlah variabel yang signifikan pada model Negative Binomial lebih sedikit dibandingkan model Poisson, yang mengindikasikan bahwa model Poisson cenderung menghasilkan standar error yang lebih kecil akibat asumsi <em>equidispersion</em>. Dengan memperhitungkan dispersi tambahan melalui parameter theta = 0,93, model Negative Binomial mampu memberikan estimasi yang lebih realistis terhadap variasi jumlah kunjungan ke dokter. Oleh karena itu, model Regresi Negative Binomial dipilih sebagai model yang lebih sesuai untuk menganalisis faktor-faktor yang memengaruhi frekuensi kunjungan ke dokter pada dataset <em>DoctorVisits</em>.</p>
+</section>
+<section id="kesimpulan" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="kesimpulan"><span class="header-section-number">8.7</span> Kesimpulan</h2>
+<p>Pada bab ini telah dibahas penggunaan Regresi Poisson dan Regresi Negative Binomial untuk menganalisis data count menggunakan dataset <em>DoctorVisits</em>. Hasil eksplorasi data menunjukkan bahwa jumlah kunjungan ke dokter memiliki karakteristik data hitungan dengan indikasi awal <em>overdispersion</em>, sehingga diperlukan evaluasi lebih lanjut melalui pemodelan statistik.</p>
+<p>Model Regresi Poisson menunjukkan bahwa beberapa faktor, seperti jenis kelamin, pendapatan, jumlah penyakit yang diderita, jumlah hari aktivitas yang terganggu akibat sakit, kondisi kesehatan, dan program bantuan kesehatan, berpengaruh terhadap frekuensi kunjungan ke dokter. Namun, setelah memperhitungkan variasi data yang lebih besar melalui Regresi Negative Binomial, hanya variabel gender, illness, reduced, health, dan freepoor yang tetap menunjukkan pengaruh signifikan.</p>
+<p>Perbandingan nilai AIC menunjukkan bahwa model Regresi Negative Binomial (AIC = 6423,7) memberikan kecocokan yang lebih baik dibandingkan model Regresi Poisson (AIC = 6735,7). Hasil ini menunjukkan bahwa Regresi Negative Binomial lebih sesuai digunakan untuk memodelkan frekuensi kunjungan ke dokter pada dataset ini. Selain itu, variabel yang berkaitan dengan kondisi kesehatan, khususnya jumlah penyakit yang diderita dan jumlah hari aktivitas yang terganggu akibat sakit, merupakan faktor yang paling dominan dalam meningkatkan frekuensi kunjungan ke dokter.</p>
+<p>Regresi Poisson dan Regresi Negative Binomial merupakan dua metode penting untuk menganalisis data count. Pemilihan model yang tepat sangat bergantung pada karakteristik data, khususnya hubungan antara rata-rata dan varians variabel respon. Pada bab berikutnya, pembaca akan mempelajari metode lain dalam kerangka <em>Generalized Linear Models</em> yang dirancang untuk menangani karakteristik data yang berbeda.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-agresti2015foundations" class="csl-entry" role="listitem">
+Agresti, Alan. 2015. <em>Foundations of Linear and Generalized Linear Models</em>. John Wiley &amp; Sons.
+</div>
+<div id="ref-cameron2013count" class="csl-entry" role="listitem">
+Cameron, A. Colin, dan Pravin K. Trivedi. 2013. <em>Regression Analysis of Count Data</em>. 2nd ed. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139013567">https://doi.org/10.1017/CBO9781139013567</a>.
+</div>
+<div id="ref-faraway2016extending" class="csl-entry" role="listitem">
+Faraway, Julian J. 2016. <em>Extending the Linear Model with R: Generalized Linear, Mixed Effects and Nonparametric Regression Models</em>. CRC Press.
+</div>
+<div id="ref-halim2013106" class="csl-entry" role="listitem">
+Halim, Siana, dan Heming Jiang. 2013. <span>“The effect of Operation 24 Hours on reducing collision in the City of Edmonton.”</span> <em>Accident Analysis &amp; Prevention</em> 58: 106–14. <a href="https://doi.org/10.1016/j.aap.2013.04.031">https://doi.org/10.1016/j.aap.2013.04.031</a>.
+</div>
+<div id="ref-hilbe2011negative" class="csl-entry" role="listitem">
+Hilbe, Joseph M. 2011. <em>Negative Binomial Regression</em>. 2nd ed. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511973420">https://doi.org/10.1017/CBO9780511973420</a>.
+</div>
+<div id="ref-hilbe2014modeling" class="csl-entry" role="listitem">
+Hilbe, Joseph M. 2014. <em>Modeling Count Data</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139236065">https://doi.org/10.1017/CBO9781139236065</a>.
+</div>
+<div id="ref-payne2018overdispersion" class="csl-entry" role="listitem">
+Payne, Elizabeth H., Mulugeta Gebregziabher, James W. Hardin, Viswanathan Ramakrishnan, dan Leonard E. Egede. 2018. <span>“An Empirical Approach to Determine a Threshold for Assessing Overdispersion in Poisson and Negative Binomial Models for Count Data.”</span> <em>Communications in Statistics - Simulation and Computation</em> 47 (6): 1722–38. <a href="https://doi.org/10.1080/03610918.2017.1323223">https://doi.org/10.1080/03610918.2017.1323223</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Disalin!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Disalin!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./07_LogisticRegression.html" class="pagination-link" aria-label="German Credit: Regresi Logistik">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./references.html" class="pagination-link" aria-label="Daftar Pustaka">
+        <span class="nav-page-text">Daftar Pustaka</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

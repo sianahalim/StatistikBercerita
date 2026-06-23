@@ -1,0 +1,651 @@
+---
+title: "High School: A Multivariate Mixed-Effect Model"
+format: html
+bibliography: my-bib.bib
+---
+
+## Pendahuluan
+
+Pada bab sebelumnya, analisis multilevel dilakukan menggunakan satu variabel respon sehingga pendekatan yang digunakan masih bersifat *univariate*. Meskipun model tersebut berhasil menjelaskan pengaruh faktor individu dan sekolah terhadap performa akademik siswa, pendekatan univariat belum mampu menangkap hubungan antar berbagai aspek kemampuan akademik yang dimiliki siswa secara simultan.
+
+Dalam dunia pendidikan, performa siswa umumnya tidak hanya diukur melalui satu indikator saja. Kemampuan matematika, membaca, sains, dan bidang akademik lainnya sering kali saling berkaitan dan berkembang secara bersama-sama. Oleh karena itu, analisis yang memodelkan setiap outcome secara terpisah dapat mengabaikan hubungan antar kemampuan akademik tersebut.
+
+Pada bab ini digunakan dataset Hsb82 @raudenbush2002hierarchical dari package mlmRev @mlmrev2024 untuk membangun *multivariate mixed-effect model*. Dataset ini berasal dari studi High School and Beyond yang dilakukan di Amerika Serikat. Dataset memiliki struktur hierarkis berupa siswa yang berada dalam sekolah serta beberapa outcome akademik yang dapat dianalisis secara simultan, seperti nilai matematika (math) dan membaca (read).
+
+## Tujuan Analisis
+
+Bab ini bertujuan untuk membangun *Multivariate Mixed-Effect Model* menggunakan dataset **Hsb82** guna menganalisis beberapa variabel respon akademik siswa secara simultan dengan mempertimbangkan struktur data bertingkat antar sekolah. Analisis difokuskan pada pengaruh karakteristik individu siswa dan faktor sekolah terhadap performa akademik pada mata pelajaran matematika (math) dan membaca (read) secara bersama-sama, sehingga hubungan antar variabel respon dapat dimodelkan secara lebih komprehensif.
+
+Selain itu, analisis dilakukan untuk mengidentifikasi variasi performa akademik antar sekolah melalui komponen *random effects*, serta mengevaluasi korelasi antar capaian akademik siswa dalam konteks multivariat. Melalui pendekatan *multivariate mixed-effect model*, diharapkan diperoleh model yang lebih realistis dan mampu menggambarkan heterogenitas data pendidikan serta hubungan antar outcome akademik secara lebih akurat.
+
+## Multivariate Mixed-Effect Model
+
+Melalui pendekatan multivariat mixed-effect model @crowther2017extended, analisis tidak hanya mengevaluasi pengaruh prediktor terhadap masing-masing outcome, tetapi juga mempertimbangkan korelasi antar outcome pada level individu maupun sekolah. Dengan demikian, model memberikan representasi yang lebih realistis terhadap dinamika performa akademik siswa dalam konteks pendidikan yang kompleks dan bertingkat.
+
+Karena dataset Hsb82 tidak memiliki outcome membaca reading_score, maka untuk keperluan pembelajaran *multivariate mixed-effect model*, kita dapat membuat variabel skor membaca sintetis yang masih memiliki hubungan realistis dengan kemampuan akademik siswa.
+
+Pendekatan ini umum digunakan dalam: simulasi statistika, pembelajaran multilevel modeling, dan demonstrasi multivariate analysis.
+
+Variabel membaca dibentuk menggunakan:
+
+$$reading-score = 0.6(mAch)+0.3(mSES)+\epsilon$$
+
+```{r warning = FALSE, message = FALSE}
+library(mlmRev)
+
+data(Hsb82)
+
+set.seed(123)
+
+Hsb82$reading_score <- 
+  0.6 * Hsb82$mAch +
+  0.3 * Hsb82$ses +
+  rnorm(nrow(Hsb82), mean = 0, sd = 5)
+
+head(Hsb82[, c(
+  "mAch",
+  "reading_score",
+  "ses",
+  "school"
+)])
+
+head(Hsb82)
+```
+
+### Explorasi Data Awal (EDA)
+
+Pada bab ini analisis akan difokuskan pada dua outcome akademik utama:
+
+mAch - skor matematika siswa
+
+reading_score - skor membaca siswa
+
+Variabel prediktor pada dataset ini adalah
+
+sx - jenis kelamin siswa, female and male
+
+ses - status sosial ekonomi
+
+school - identitas sekolah
+
+minrty - minority status: minority and others
+
+sector - a factor with levels Public and Catholic
+
+cses - a numeric vector of centered ses values where the centering is with respect to the meanses for the school.
+
+Dataset Hsb82 ini digunakan untuk:
+
+- Menganalisa outcome math dan read secara simultan
+
+- mengevaluasi pengaruh faktor individu terhadap berbagai kemampuan akademik
+
+- mempelajari korelasi antar outcome
+
+- serta memahami variasi performa akademik antar sekolah.
+
+Sebelum membangun *multivariate mixed-effect model*, langkah awal yang penting dilakukan adalah *Exploratory Data Analysis* (EDA). Tahap ini bertujuan untuk memahami karakteristik data, distribusi masing-masing outcome, hubungan antar variabel, serta struktur hierarkis dalam dataset Hsb82.
+
+Dataset memiliki dua level utama:
+
+Level 1 - Siswa - Karakteristik individu siswa: gender, status sosial ekonomi, kemampuan akademik
+
+Level 2 - Sekolah - konteks institusi pendidikan tempat siswa belajar
+
+```{r}
+summary(Hsb82[, c(
+  "mAch",
+  "reading_score"
+)])
+```
+
+Statistik deskriptif memberikan gambaran awal mengenai distribusi nilai matematika dan membaca siswa. Informasi seperti nilai minimum, maksimum, median, dan rata-rata membantu memahami karakteristik umum performa akademik siswa sebelum analisis multilevel dilakukan.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+ggplot(Hsb82,
+       aes(x = mAch)) +
+
+  geom_histogram(
+    bins = 20,
+    fill = "steelblue",
+    color = "white"
+  ) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Distribusi Academic Achievement",
+    x = "mAch",
+    y = "Frekuensi"
+  )
+```
+
+```{r}
+ggplot(Hsb82,
+       aes(x = reading_score)) +
+
+  geom_histogram(
+    bins = 20,
+    fill = "tomato",
+    color = "white"
+  ) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Distribusi Reading Score",
+    x = "Reading Score",
+    y = "Frekuensi"
+  )
+```
+
+Histogram menunjukkan pola distribusi kedua outcome akademik yang relatif mendekati distribusi normal. Visualisasi ini membantu memastikan bahwa data memiliki pola yang sesuai untuk analisis mixed-effects model.
+
+```{r}
+ggplot(Hsb82,
+       aes(x = mAch,
+           y = reading_score)) +
+
+  geom_point(alpha = 0.4,
+             color = "steelblue") +
+
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "tomato",
+    linewidth = 1
+  ) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Relationship between Academic Achievement and Reading Score",
+    x = "Academic Achievement (mAch)",
+    y = "Reading Score"
+  )
+```
+
+Scatter plot menunjukkan adanya hubungan positif antara pencapaian akademik dan skor membaca siswa. Siswa dengan pencapaian akademik yang lebih tinggi cenderung juga memiliki kemampuan membaca yang lebih baik. Temuan ini mendukung penggunaan multivariate mixed-effect model karena kedua outcome tidak bersifat independen sepenuhnya.
+
+```{r}
+cor(
+  Hsb82$mAch,
+  Hsb82$reading_score
+)
+```
+
+Nilai korelasi yang positif menunjukkan bahwa kemampuan akademik utama dan skor membaca memiliki hubungan yang cukup kuat. Hal ini mendukung penggunaan pendekatan multivariate mixed-effect model karena kedua outcome akademik tidak bersifat independen sepenuhnya.
+
+```{r}
+length(unique(Hsb82$school))
+table(Hsb82$school)
+```
+
+Dataset memiliki struktur hierarkis di mana siswa dikelompokkan dalam beberapa sekolah dengan jumlah siswa yang berbeda pada setiap sekolah. Struktur ini mendukung penggunaan multivariate mixed-effect model untuk menangkap variasi antar siswa maupun antar sekolah secara simultan.
+
+Hasil exploratory data analysis menunjukkan bahwa kedua outcome akademik memiliki hubungan yang cukup kuat dan data memiliki struktur hierarkis yang jelas. Oleh karena itu, tahap berikutnya adalah membangun multivariate mixed-effect model untuk menganalisis kedua outcome tersebut secara simultan dalam kerangka multilevel modeling.
+
+### Persiapan Data untuk Multivariate Mixed-Effect Model
+
+Sebelum membangun *multivariate mixed-effect model*, data perlu disusun ke dalam format yang sesuai untuk analisis multivariat. Pada mixed-effects multivariate modeling, data umumnya diubah dari *wide format* menjadi *long format* agar beberapa outcome dapat dianalisis secara simultan dalam satu model.
+
+Pada chapter ini, dua outcome akademik yang digunakan adalah: mAch dan reading_score. Format awal data
+
+| student | school | mAch | reading_score |
+|---------|--------|------|---------------|
+| 1       | 1224   | 12.7 | 15.2          |
+| 2       | 1224   | 10.1 | 11.9          |
+
+akan diubah menjadi
+
+| student | school | outcome       | score |
+|---------|--------|---------------|-------|
+| 1       | 1224   | mAch          | 12.7  |
+| 1       | 1224   | reading_score | 15.2  |
+| 2       | 1224   | mAch          | 10.1  |
+| 2       | 1224   | reading_score | 11.9  |
+
+```{r warning = FALSE, message = FALSE}
+library(tidyr)
+
+Hsb82_long <- pivot_longer(
+  Hsb82,
+  cols = c(mAch, reading_score),
+  names_to = "outcome",
+  values_to = "score"
+)
+head(Hsb82_long)
+```
+
+Setelah transformasi dilakukan, setiap siswa memiliki dua baris observasi yang merepresentasikan dua outcome akademik berbeda. Struktur long format ini memungkinkan model mixed-effects menganalisa kedua outcome secara simultan sekaligus mempertahankan struktur hierarki siswa dalam sekolah.
+
+**Visualisasi outcome setelah data ditransformasi**
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+ggplot(Hsb82_long,
+       aes(x = outcome,
+           y = score,
+           fill = outcome)) +
+
+  geom_boxplot(alpha = 0.7) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Distribusi Multivariate Outcomes",
+    x = "Outcome",
+    y = "Score"
+  )
+```
+
+Boxplot menunjukkan distribusi masing-masing outcome akademik setelah data diubah ke long format. Visualisasi ini membantu membandingkan pola distribusi, median, dan variasi antar outcome sebelum model multivariat dibangun.
+
+Setelah data berhasil diubah ke dalam long format, tahap berikutnya adalah membangun multivariate mixed-effect model untuk menganalisis kedua outcome akademik secara simultan. Pendekatan ini memungkinkan evaluasi pengaruh faktor individu dan sekolah terhadap berbagai aspek performa akademik siswa dalam satu kerangka analisis yang terintegrasi.
+
+### Empty Multivariate Mixed-Effect Model
+
+Setelah data disusun dalam *long format*, langkah pertama dalam analisis multivariate mixed-effects adalah membangun *empty model*. Sama seperti pada analisis univariat, *empty model* digunakan sebagai model dasar yang belum melibatkan variabel prediktor sehingga fokus utama analisis adalah memahami struktur variasi dalam data multivariat.
+
+Pada model ini, kedua outcome akademik (mAch dan reading_score) dianalisis secara simultan untuk mengevaluasi: variasi antar sekolah, variasi antar siswa, serta hubungan antar outcome akademik.
+
+Dengan demikian, *empty multivariate model* menjadi fondasi awal sebelum model dikembangkan dengan berbagai prediktor dan random effects yang lebih kompleks.
+
+**Formulasi Model**
+
+Outcome 1 - Academic Achievement
+
+$$y_{1ij} = \beta_{10} + u_{1j} + e_{1ij}$$
+
+Outcome 2 - Reading Score
+
+$$y_{3ij} = \beta_{20} + u_{2j} + e_{2ij}$$
+
+dimana $u_{1j}$ dan $u_{2j}$ merepresentasikan random effect sekolah, sedangkan $e_{1ij}$ dan $e_{2ij}$ merupakan residual individu. Karena kedua outcome dianalisis secara simultan maka random effect antar outcome dapat berkorelasi demikian juga residual antar outcome juga dapat berkorelasi.
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+
+model_mv0 <- lmer(
+  score ~ outcome + (1 | school),
+  data = Hsb82_long
+)
+summary(model_mv0)
+```
+
+Pada model ini outcome adalah data kategori yang membedakan jenis outcome akademik, score merupakan nilai gabungan dari seluruh outcome, (1\|school) menunjukkan random intercept sekolah.
+
+Model summary menunjukkan nilai REML =93985,2. Nilai ini digunakan sebagai baseline awal untuk membandingkan model-model multivariate berikutnya yang lebih kompleks.
+
+**Random Effects:**
+
+Variansi antar sekolah (=5.84) menunjukkan bahwa terdapat perbedaan performa akademik rata-rata antar sekolah. Sementara itu, residual variance (=39.37) yang lebih besar menunjukkan bahwa variasi antar siswa dalam sekolah masih menjadi sumber variasi utama pada kedua outcome akademik.
+
+ICC (Intraclass Correlation Coefficient)
+
+$$ICC = \frac{5.84}{5.84+39.37} = 0.129$$
+
+Nilai ICC sebesar sekitar 12.9% menunjukkan bahwa sebagian variasi skor akademik dijelaskan oleh perbedaan antar sekolah, sedangkan sisanya berasal dari variasi antar siswa dalam sekolah yang sama. Temuan ini menunjukkan bahwa struktur hierarkis data tetap relevan dalam analisis multivariat.
+
+**Fixed Effects:**
+
+Nilai intercept menunjukkan rata-rata outcome referensi pada model adalah 12.6543. Sedangkan Outcome reading_score memiliki rata-rata yang 5.0996 lebih rendah bila dibandingkan outcome referense (mAch). Nilai t-statistic yang sangat besar (t =-48.71) menunjukkan bahwa perbedaan rata-rata antar outcome sangat signifikan.
+
+**Correlation of Fixed Effects:**
+
+Korelasi negatif relatif kecil (-0.255) menunjukkan hubungan moderat antar estimasi parameter fixed effect dan tidak mengindikasikan masalah multikolinearitas yang serius.
+
+Hasil empty multivariate mixed-effect model menunjukkan bahwa terdapat variasi performa akademik antar sekolah pada kedua outcome yang dianalisis. Nilai ICC sebesar sekitar 12.9% menunjukkan bahwa sebagian variasi skor akademik dijelaskan oleh perbedaan antar sekolah, sedangkan sebagian besar variasi berasal dari perbedaan antar siswa dalam sekolah yang sama. Selain itu, outcome reading_score memiliki rata-rata yang secara signifikan lebih rendah dibanding outcome referensi, yang menunjukkan adanya perbedaan karakteristik antar outcome akademik yang dianalisis secara simultan dalam model multivariat.
+
+### Multivariate Random Intercept Model
+
+Setelah empty multivariate model dibangun, tahap berikutnya adalah mengembangkan model dengan memasukkan berbagai variabel prediktor individu dan sekolah. Pengembangan ini bertujuan untuk memahami bagaimana faktor-faktor tersebut memengaruhi beberapa outcome akademik secara simultan dalam struktur data bertingkat.
+
+Pendekatan ini memungkinkan evaluasi pengaruh faktor individu terhadap berbagai outcome akademik sekaligus mempertimbangkan perbedaan baseline performa antar sekolah. Dengan demikian, model tidak hanya menangkap hubungan antar outcome, tetapi juga mengakomodasi struktur hierarkis data pendidikan secara lebih realistis.
+
+Formulasi Model
+
+$$score_{ij} = \beta_0 + \beta_1 outcome_{ij} + \beta_2 sx_{ij} + \beta_3 mSES_{ij} + u_{oj} + e_{ij}$$
+
+Pada model ini:
+
+- outcome membedakan jenis outcome akademik,
+
+- sx dan meanses digunakan sebagai fixed effect,
+
+- $u_{0j}$ merupakan random intercept sekolah
+
+- dan $e_{ij}$ merupakan residual individu
+
+Model ini mengasumsikan bahwa setiap sekolah memiliki rata-rata performa yang berbeda, tetapi pengaruh prediktor dianggap sama pada seluruh sekolah.
+
+```{r}
+model_mv1 <- lmer(
+  score ~ outcome + sx + meanses +
+    (1 | school),
+  data = Hsb82_long
+)
+summary(model_mv1)
+```
+
+Nilai REML menurun dibanding empty multivariate model sebelumnya (93985.2). Hal ini menunjukkan bahwa penambahan variabel sex (sx) dan rata-rata ses (meanses) berhasil meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa.
+
+Variansi antar sekolah mengalami penurunan yang cukup besar dibanding empty model (5.84 menjadi 1.83). Hal ini menunjukkan bahwa sebagian besar variasi antar sekolah berhasil dijelaskan oleh variabel prediktor yang dimasukkan ke dalam model, khususnya meanses.
+
+ICC dihitung sebagai:
+
+$$ICC = \frac{1.828}{1.828+39.204} = 0.0445$$
+
+Nilai ICC sebesar sekitar 4.5% menunjukkan bahwa setelah variabel prediktor dimasukkan, proporsi variasi skor akademik yang dijelaskan oleh perbedaan antar sekolah menjadi jauh lebih kecil. Temuan ini mengindikasikan bahwa karakteristik sekolah yang diwakili oleh meanses mampu menjelaskan sebagian besar variasi antar sekolah.
+
+Nilai intercept menunjukkan rata-rata outcome referensi ketika seluruh prediktor berada pada kategori referensi atau bernilai nol adalah 13.226.
+
+Outcome reading_score memiliki rata-rata yang secara signifikan lebih rendah dibanding outcome referensi (mAch).
+
+Siswa perempuan cenderung memiliki skor akademik yang lebih rendah dibanding kelompok referensi dalam model ini. Nilai t-statistic menunjukkan bahwa pengaruh tersebut signifikan.
+
+Korelasi antar fixed effects relatif kecil sehingga tidak menunjukkan adanya masalah multikolinearitas yang serius dalam model.
+
+Hasil multivariate random intercept model menunjukkan bahwa penambahan variabel gender dan rata-rata status sosial ekonomi sekolah berhasil meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa. Variansi antar sekolah mengalami penurunan yang cukup besar dibanding empty model, yang menunjukkan bahwa karakteristik sekolah, khususnya meanses, mampu menjelaskan sebagian besar perbedaan performa akademik antar sekolah. Selain itu, outcome reading_score memiliki rata-rata yang secara signifikan lebih rendah dibanding outcome referensi. Variabel meanses memberikan pengaruh positif yang kuat terhadap kedua outcome akademik, yang menunjukkan pentingnya konteks sosial ekonomi sekolah dalam mendukung pencapaian akademik siswa.
+
+### Multivariate Random Slope Model
+
+Pada *multivariate random intercept model*, seluruh sekolah diasumsikan memiliki pengaruh prediktor yang sama terhadap berbagai outcome akademik. Namun dalam praktik pendidikan, pengaruh suatu faktor terhadap performa akademik siswa sering kali tidak bersifat seragam pada seluruh sekolah. Setiap sekolah dapat memiliki efektivitas yang berbeda dalam mendukung perkembangan akademik siswa.
+
+Untuk menangkap heterogenitas tersebut, model dikembangkan menjadi *multivariate random slope model*. Pada model ini, pengaruh prediktor tertentu diperbolehkan berubah antar sekolah sehingga model dapat merepresentasikan hubungan yang lebih realistis antara faktor individu, faktor sekolah, dan berbagai outcome akademik.
+
+Pada chapter ini, variabel meanses akan digunakan sebagai random slope untuk mengevaluasi apakah pengaruh rata-rata status sosial ekonomi sekolah terhadap performa akademik berbeda pada setiap sekolah.
+
+$$score_{ij} = \beta_0 + \beta_1 outcome_{ij} + \beta_2 sx_{ij} + \beta_3 meanses_{ij} + u_{oj} + u_{1j} measnses_{ij} + e_{ij}$$
+
+Pada model tersebut:
+
+$u_{0j}$ : random intercep sekolah,
+
+$u_{1j}$ : random slope untuk meanses,
+
+sehingga setiap sekolah diperbolehkan memiliki baseline performa akademik yang berbeda, serta pengaruh meanses yang berbeda.
+
+```{r}
+model_mv2 <- lmer(
+  score ~ outcome + sx + meanses +
+    (meanses | school),
+  data = Hsb82_long
+)
+summary(model_mv2)
+```
+
+Dengan memasukkan random slope ke dalam multivariate mixed-effect model, analisis tidak lagi mengasumsikan bahwa pengaruh faktor sosial ekonomi sekolah bersifat sama pada seluruh sekolah. Sebaliknya, model mulai mempertimbangkan bahwa setiap sekolah dapat memiliki pola hubungan yang berbeda antara konteks sosial ekonomi dan performa akademik siswa pada berbagai outcome yang dianalisis secara simultan.
+
+Nilai REML sedikit lebih kecil dibanding multivariate random intercept model sebelumnya (93764.3). Hal ini menunjukkan bahwa penambahan random slope memberikan sedikit peningkatan terhadap kualitas model.
+
+**Random Effects:**
+
+Variansi random slope (=0.1721) menunjukkan bahwa pengaruh meanses terhadap performa akademik berbeda antar sekolah. Dengan kata lain, efek status sosial ekonomi sekolah tidak bersifat seragam pada seluruh sekolah, residual variance (=39.2051).
+
+Korelasi negatif sempurna antara random intercept dan random slope menunjukkan adanya masalah estimasi model atau indikasi *singular fit*. Hal ini berarti model terlalu kompleks dibandingkan informasi yang tersedia dalam data.
+
+Catatan, pada output terdapat boundary(singular) fit. Warnin ini mengindikasikan bahwa random slope yang ditambahkan kemungkinan tidak didukung secara kuat oleh data. Variansi slope yang sangat kecil dan korelasi ekstrem menunjukkan bahwa struktue random slope mungkin terlalu kompleks untuk dataset ini.
+
+**Fixed Effects:**
+
+Outcome reading_score (=-5.0996) tetap memiliki rata-rata yang secara signifikan lebih rendah dibanding outcome referensi (mAch).
+
+Siswa perempuan (sxFemale = -1.0410) cenderung memiliki skor akademik lebih rendah dibanding kelompok referensi dalam model ini.
+
+Rata-rata status sosial ekonomi sekolah (meanses = 4.6086) memiliki pengaruh positif dan signifikan terhadap performa akademik siswa pada kedua outcome yang dianalisis.
+
+Hasil multivariate random slope model menunjukkan bahwa pengaruh rata-rata status sosial ekonomi sekolah terhadap performa akademik cenderung berbeda antar sekolah, meskipun variasinya relatif kecil. Nilai REML menunjukkan sedikit peningkatan dibanding random intercept model, namun munculnya singular fit mengindikasikan bahwa struktur random slope mungkin terlalu kompleks untuk data yang digunakan. Oleh karena itu, multivariate random intercept model kemungkinan memberikan representasi yang lebih stabil dan parsimonious terhadap hubungan antar outcome akademik dan konteks sekolah.
+
+### Plot Multivariate Random Slope Model
+
+Visualisasi berikut digunakan untuk memperlihatkan bagaimana pengaruh meanses terhadap skor akademik berbeda antar sekolah pada dua outcome yang dianalisis secara simultan.
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+library(dplyr)
+
+library(ggplot2)
+
+# ubah school menjadi factor
+Hsb82_long$school <- as.factor(Hsb82_long$school)
+
+# pilih beberapa sekolah saja
+sample_school <- levels(Hsb82_long$school)[1:6]
+
+plot_data <- subset(
+  Hsb82_long,
+  school %in% sample_school
+)
+
+ggplot(plot_data,
+       aes(x = meanses,
+           y = score,
+           color = school)) +
+
+  geom_point(alpha = 0.3) +
+
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    linewidth = 1.2
+  ) +
+
+  facet_wrap(~outcome) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Multivariate Random Slope Visualization",
+    x = "Mean SES (meanses)",
+    y = "Academic Score"
+  )
+```
+
+Grafik menunjukkan hubungan antara meanses (*mean socioeconomic status*) dan skor akademik pada dua outcome, yaitu mAch dan reading_score, untuk beberapa sekolah yang dipilih. Setiap warna merepresentasikan sekolah yang berbeda.
+
+Terlihat bahwa setiap sekolah memiliki pola distribusi skor akademik yang berbeda pada nilai meanses tertentu. Namun demikian, karena meanses merupakan variabel level sekolah, nilainya bersifat konstan dalam setiap sekolah sehingga titik-titik observasi membentuk pola vertikal, bukan garis regresi kontinu seperti pada predictor level individu. Meskipun demikian, grafik tetap menunjukkan adanya variasi performa akademik antar sekolah pada kedua outcome yang dianalisis.
+
+Selain itu, outcome reading_score terlihat memiliki distribusi skor yang relatif lebih rendah dibanding mAch, yang konsisten dengan hasil fixed effect sebelumnya. Variasi penyebaran titik antar sekolah juga menunjukkan bahwa pengaruh konteks sosial ekonomi sekolah terhadap performa akademik tidak sepenuhnya seragam pada seluruh sekolah. Temuan ini mendukung hasil multivariate random slope model yang menunjukkan adanya heterogenitas pengaruh meanses antar sekolah, meskipun variasi slope yang diperoleh relatif kecil dan model menunjukkan indikasi singular fit.
+
+```{r warning = FALSE, message = FALSE}
+library(lme4)
+library(ggplot2)
+
+re <- ranef(model_mv2)$school
+
+re_df <- data.frame(
+  school = rownames(re),
+  slope = re[, "meanses"]
+)
+
+ggplot(re_df,
+       aes(x = reorder(school, slope),
+           y = slope)) +
+
+  geom_point(
+    color = "tomato",
+    size = 2
+  ) +
+
+  coord_flip() +
+
+  theme_minimal() +
+
+  labs(
+    title = "Random Slope Effect per School",
+    x = "School",
+    y = "Slope Effect"
+  )
+```
+
+Grafik *Random Slope Effect per School* menunjukkan distribusi efek slope acak (random slope) untuk variabel c pada setiap sekolah dalam model multivariate mixed-effects. Setiap titik merepresentasikan satu sekolah dengan besar pengaruh meanses terhadap performa akademik siswa.
+
+Terlihat bahwa nilai slope tersebar dari sekitar −1 hingga lebih dari 1, yang menunjukkan bahwa pengaruh status sosial ekonomi sekolah terhadap performa akademik berbeda antar sekolah. Sekolah dengan slope positif yang lebih besar menunjukkan bahwa peningkatan meanses berkaitan dengan peningkatan performa akademik yang lebih kuat. Sebaliknya, sekolah dengan slope negatif menunjukkan bahwa hubungan tersebut lebih lemah atau bahkan berlawanan arah.
+
+Namun demikian, sebagian besar sekolah memiliki slope yang berada di sekitar nol, yang menunjukkan bahwa variasi pengaruh meanses antar sekolah relatif kecil. Temuan ini konsisten dengan hasil model sebelumnya yang menunjukkan variansi slope yang rendah serta adanya indikasi *singular fit*. Dengan demikian, meskipun terdapat heterogenitas pengaruh antar sekolah, random slope pada model ini tidak terlalu dominan dibandingkan efek rata-rata (fixed effect) dari meanses.
+
+## Multivariate Multivariable Mixed-Effect Model
+
+Pada model sebelumnya, analisis multivariat masih melibatkan jumlah prediktor yang terbatas sehingga hubungan antara berbagai faktor individu dan konteks sekolah terhadap multiple outcomes akademik belum sepenuhnya dievaluasi secara simultan. Dalam praktik pendidikan, performa akademik siswa umumnya dipengaruhi oleh kombinasi berbagai faktor yang saling berkaitan, baik pada level individu maupun level sekolah.
+
+Oleh karena itu, pada tahap ini model dikembangkan menjadi *multivariate multivariable mixed-effect* @goldstein2009multilevel
+
+*model* dengan memasukkan beberapa prediktor secara simultan ke dalam analisis. Pendekatan ini memungkinkan evaluasi pengaruh berbagai faktor terhadap beberapa outcome akademik sekaligus dalam satu kerangka model multilevel yang terintegrasi.
+
+Melalui model ini, analisis tidak hanya mempertimbangkan hubungan antar outcome akademik, tetapi juga mengevaluasi bagaimana kombinasi karakteristik siswa dan sekolah memengaruhi performa akademik secara simultan dalam struktur data bertingkat.
+
+$$score_{ij} = \beta_0 + \beta_1 outcome_{ij} +\beta_2 sx_{ij} + \beta_3 meanses_{ij} + \beta_4 sector_{ij} + \beta_5 minrty_{ij}+ u_{0j} + e_{ij}$$
+
+```{r}
+model_mv_full <- lmer(
+  score ~ outcome + sx + meanses + sector + minrty+
+    (1 | school),
+  data = Hsb82_long
+)
+summary(model_mv_full)
+```
+
+Nilai REML (93373.1) mengalami penurunan cukup besar dibanding model-model sebelumnya, yang menunjukkan bahwa penambahan beberapa prediktor berhasil meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa.
+
+**Random Effects**
+
+Variansi antar sekolah (1.464) kembali menurun dibanding model sebelumnya. Hal ini menunjukkan bahwa kombinasi prediktor yang dimasukkan mampu menjelaskan sebagian besar variasi performa akademik antar sekolah.
+
+Intraclass correlation coefficient
+
+$$ICC = \frac{1.464}{1.464+38.213} = 0.0369$$
+
+Nilai ICC sebesar sekitar 3.7% menunjukkan bahwa setelah seluruh prediktor dimasukkan, proporsi variasi performa akademik yang dijelaskan oleh perbedaan antar sekolah menjadi relatif kecil. Temuan ini menunjukkan bahwa sebagian besar variasi antar sekolah berhasil dijelaskan oleh faktor individu dan karakteristik sekolah dalam model.
+
+**Fixed Effects**
+
+Hasil fixed effects menunjukkan bahwa setiap koefisien pada model merepresentasikan perubahan rata-rata skor akademik yang diasosiasikan dengan perubahan suatu variabel prediktor setelah seluruh variabel lain dalam model dikontrol secara simultan. Nilai intercept sebesar 13.3632 menunjukkan rata-rata skor akademik dasar untuk kelompok referensi, yaitu siswa laki-laki, non-minoritas, pada sekolah non-Katolik dengan nilai meanses sama dengan nol pada outcome referensi (mAch). Variabel outcomereading_score menunjukkan bahwa rata-rata reading_score sekitar 5.10 poin lebih rendah dibanding outcome referensi (mAch). Siswa perempuan cenderung memiliki skor akademik sekitar 1.06 poin lebih rendah dibanding siswa laki-laki setelah faktor lain dikontrol dalam model.
+
+Selain itu, meanses menunjukkan bahwa setiap kenaikan satu unit rata-rata status sosial ekonomi sekolah diikuti peningkatan skor akademik sekitar 2.98 poin. Temuan ini menunjukkan bahwa konteks sosial ekonomi sekolah memiliki kontribusi yang cukup kuat terhadap performa akademik siswa. Siswa pada sekolah Katolik cenderung memiliki skor akademik sekitar 1.49 poin lebih tinggi dibanding sekolah non-Katolik. Sementara itu, siswa dari kelompok minoritas memiliki skor akademik sekitar 2.90 poin lebih rendah dibanding kelompok non-minoritas. Secara keseluruhan, angka-angka koefisien tersebut menggambarkan besar dan arah pengaruh masing-masing variabel terhadap perubahan rata-rata performa akademik siswa dalam model multilevel multivariat.
+
+## Visualisasi Multivariate Multivariable Mixed-Effect Model
+
+Setelah model multivariate multivariable mixed-effects berhasil diestimasi, langkah berikutnya adalah memvisualisasikan hubungan antara prediktor dan multiple outcomes akademik. Visualisasi membantu memperlihatkan bagaimana faktor individu dan konteks sekolah memengaruhi performa akademik siswa secara simultan pada berbagai outcome yang dianalisis.
+
+Pada bagian ini, visualisasi difokuskan pada hubungan antara meanses dan skor akademik untuk masing-masing outcome.
+
+### Plot Hubungan meanses dan Multiple Outcomes
+
+```{r warning = FALSE, message = FALSE}
+library(ggplot2)
+
+ggplot(Hsb82_long,
+       aes(x = meanses,
+           y = score,
+           color = outcome)) +
+
+  geom_point(alpha = 0.3) +
+
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    linewidth = 1.2
+  ) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Relationship between Mean SES and Academic Outcomes",
+    x = "Mean Socioeconomic Status (meanses)",
+    y = "Academic Score",
+    color = "Outcome"
+  )
+```
+
+Grafik menunjukkan bahwa peningkatan rata-rata status sosial ekonomi sekolah (meanses) diikuti oleh peningkatan skor akademik pada kedua outcome yang dianalisis. Garis regresi yang cenderung meningkat menunjukkan adanya hubungan positif antara konteks sosial ekonomi sekolah dan performa akademik siswa. Selain itu, outcome reading_score terlihat memiliki rata-rata skor yang lebih rendah dibanding mAch, yang konsisten dengan hasil fixed effects sebelumnya.
+
+### Visualisasi Berdasarkan Gender
+
+```{r}
+ggplot(Hsb82_long,
+       aes(x = sx,
+           y = score,
+           fill = sx)) +
+
+  geom_boxplot(alpha = 0.7) +
+
+  facet_wrap(~outcome) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Academic Outcomes by Gender",
+    x = "Gender",
+    y = "Academic Score"
+  )
+```
+
+Boxplot menunjukkan adanya perbedaan distribusi skor akademik berdasarkan gender pada kedua outcome akademik. Siswa laki-laki cenderung memiliki median skor yang lebih tinggi dibanding siswa perempuan, yang mendukung hasil fixed effect pada model multivariat.
+
+Visualisasi berdasarkan Minority Status
+
+```{r}
+ggplot(Hsb82_long,
+       aes(x = minrty,
+           y = score,
+           fill = minrty)) +
+
+  geom_boxplot(alpha = 0.7) +
+
+  facet_wrap(~outcome) +
+
+  theme_minimal() +
+
+  labs(
+    title = "Academic Outcomes by Minority Status",
+    x = "Minority Status",
+    y = "Academic Score"
+  )
+```
+
+Grafik menunjukkan bahwa kelompok minoritas cenderung memiliki distribusi skor akademik yang lebih rendah dibanding kelompok non-minoritas pada kedua outcome akademik. Temuan ini konsisten dengan hasil model yang menunjukkan pengaruh negatif minority status terhadap performa akademik siswa.
+
+Visualisasi model memperlihatkan bahwa berbagai faktor individu dan konteks sekolah memberikan pola pengaruh yang relatif konsisten terhadap multiple outcomes akademik. Setelah memahami pola hubungan antar variabel secara visual, tahap berikutnya adalah melakukan model comparison untuk mengevaluasi performa keseluruhan dari setiap pengembangan model multivariat yang telah dibangun.
+
+## Perbandingan Model
+
+Setelah seluruh model multivariate mixed-effects dibangun, langkah berikutnya adalah melakukan perbandingan model untuk mengevaluasi perkembangan kualitas model secara bertahap. Perbandingan model dilakukan untuk melihat sejauh mana penambahan prediktor dan pengembangan struktur random effects mampu meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa.
+
+Evaluasi model dilakukan dengan menggunakan beberapa indikator utama, yaitu: REML, school variance, residual variance, slope variance dan ICC
+
+Tabel 6.1 Perbandingan Model
+
+| Model | REML | School Variance | Residual Variance | Slope Variance | ICC |
+|----|----|----|----|----|----|
+| Empty Multivariate Model | 93985.2 | 5.840 | 39.370 | \- | 0.129 |
+| Multivariate Random Intercept | 93764.3 | 1.828 | 39.204 | \- | 0.045 |
+| Multivariate Random Slope | 93762.0 | 1.803 | 39.205 | 0.172 | 0.044 |
+| Multivariate Multivariable Model | 93373.1 | 1.464 | 38.213 | \- | 0.037 |
+
+Hasil perbandingan menunjukkan bahwa setiap pengembangan model menghasilkan penurunan nilai REML, school variance, dan ICC secara bertahap. Empty multivariate model memiliki nilai ICC sebesar 12.9%, yang menunjukkan bahwa sebagian variasi performa akademik berasal dari perbedaan antar sekolah. Setelah variabel prediktor dimasukkan ke dalam model, nilai ICC menurun secara cukup signifikan hingga mencapai sekitar 3.7% pada multivariate multivariable model. Hal ini menunjukkan bahwa sebagian besar variasi antar sekolah berhasil dijelaskan oleh kombinasi faktor individu dan karakteristik sekolah.
+
+Multivariate random intercept model memberikan peningkatan kualitas model yang cukup besar dibanding empty model, terutama melalui penurunan school variance dari 5.840 menjadi 1.828. Penambahan random slope pada model berikutnya menghasilkan sedikit penurunan REML, namun variansi slope yang relatif kecil serta munculnya singular fit menunjukkan bahwa heterogenitas slope antar sekolah tidak terlalu kuat pada data ini.
+
+Model terbaik diperoleh pada multivariate multivariable mixed-effect model karena memiliki nilai REML, school variance, residual variance, dan ICC paling rendah dibanding model lainnya. Temuan ini menunjukkan bahwa kombinasi beberapa prediktor individu dan sekolah mampu memberikan representasi yang lebih komprehensif terhadap performa akademik siswa pada multiple outcomes yang dianalisis secara simultan.
+
+Secara keseluruhan, hasil model comparison menunjukkan bahwa pengembangan model multivariat secara bertahap berhasil meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa, baik pada level individu maupun level sekolah.
+
+## Kesimpulan
+
+Bab ini membahas penerapan *multivariate mixed-effect model* menggunakan dataset Hsb82 untuk menganalisis beberapa outcome akademik secara simultan dalam struktur data bertingkat. Berbeda dengan pendekatan univariat pada chapter sebelumnya, analisis multivariat memungkinkan hubungan antar outcome akademik dipertimbangkan secara langsung sehingga memberikan representasi yang lebih realistis terhadap performa akademik siswa.
+
+Analisis dimulai dengan pembangunan *empty multivariate model* yang menunjukkan bahwa terdapat variasi performa akademik antar sekolah dengan nilai ICC sebesar 12.9%. Temuan ini mengindikasikan bahwa konteks sekolah memiliki kontribusi terhadap variasi multiple outcomes akademik siswa. Selain itu, outcome reading_score menunjukkan rata-rata yang lebih rendah dibanding outcome referensi (mAch), yang menunjukkan adanya perbedaan karakteristik antar outcome akademik.
+
+Pengembangan model menggunakan *multivariate random intercept model* menunjukkan bahwa variabel gender dan rata-rata status sosial ekonomi sekolah (meanses) memberikan pengaruh yang signifikan terhadap performa akademik siswa. Penurunan school variance dan ICC menunjukkan bahwa sebagian besar variasi antar sekolah berhasil dijelaskan oleh variabel prediktor yang dimasukkan ke dalam model.
+
+Pada *multivariate random slope model*, hasil analisis menunjukkan adanya variasi pengaruh meanses antar sekolah, meskipun variansi slope yang diperoleh relatif kecil dan model menunjukkan indikasi singular fit. Temuan ini menunjukkan bahwa heterogenitas pengaruh status sosial ekonomi sekolah terhadap performa akademik tidak terlalu kuat pada data yang digunakan.
+
+Model kemudian dikembangkan menjadi *multivariate multivariable mixed-effect model* dengan memasukkan beberapa prediktor secara simultan, yaitu gender, status sosial ekonomi sekolah, tipe sekolah, dan minority status. Hasil analisis menunjukkan bahwa seluruh prediktor memberikan pengaruh signifikan terhadap performa akademik siswa. Variabel meanses dan tipe sekolah Katolik memberikan pengaruh positif terhadap skor akademik, sedangkan siswa perempuan dan kelompok minoritas cenderung memiliki skor akademik yang lebih rendah dibanding kelompok referensi.
+
+Hasil model comparison menunjukkan bahwa multivariate multivariable mixed-effect model memberikan performa terbaik dengan nilai REML, school variance, residual variance, dan ICC paling rendah dibanding model lainnya. Penurunan ICC dari 12.9% menjadi sekitar 3.7% menunjukkan bahwa sebagian besar variasi antar sekolah berhasil dijelaskan oleh kombinasi faktor individu dan karakteristik sekolah.
+
+Secara keseluruhan, hasil penelitian menunjukkan bahwa performa akademik siswa merupakan hasil interaksi yang kompleks antara faktor individu, karakteristik sekolah, dan hubungan antar multiple outcomes akademik. Dengan demikian, multivariate mixed-effect model memberikan pendekatan yang lebih komprehensif dan realistis dalam memahami dinamika pendidikan yang bersifat hierarkis dan multivariat.

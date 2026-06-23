@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id-ID" xml:lang="id-ID"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Exam: A Multiple Mixed Effects Model – Statistik Bercerita</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06_HighSchoolMultivariate.html" rel="next">
+<link href="./04_Exam.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9e3e5b9121e68b3f077afb32f2c64d95.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Tidak ada hasil",
+    "search-matching-documents-text": "dokumen cocok",
+    "search-copy-link-title": "Salin tautan untuk mencari",
+    "search-hide-matches-text": "Sembunyikan kecocokan lainnya",
+    "search-more-match-text": "kecocokan lainnya di dokumen ini",
+    "search-more-matches-text": "kecocokan lainnya di dokumen ini",
+    "search-clear-button-title": "Hapus",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Batal",
+    "search-submit-button-title": "Kirim",
+    "search-label": "Mencari"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05_ExamMultiple.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Mencari" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistik Bercerita</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Mencari"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_Titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Titanic: Statistics Descriptive</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_FuelEficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_Hitters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hitters: Ridge - Lasso Regressions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_Exam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exam: A Mixed-Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_ExamMultiple.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_HighSchoolMultivariate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_LogisticRegression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_DoctorVisits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daftar Pustaka</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+  <li><a href="#pendahuluan" id="toc-pendahuluan" class="nav-link active" data-scroll-target="#pendahuluan"><span class="header-section-number">5.1</span> Pendahuluan</a></li>
+  <li><a href="#tujuan-analisis" id="toc-tujuan-analisis" class="nav-link" data-scroll-target="#tujuan-analisis"><span class="header-section-number">5.2</span> Tujuan Analisis</a></li>
+  <li><a href="#model-random-intercept-dengan-multiple-predictors" id="toc-model-random-intercept-dengan-multiple-predictors" class="nav-link" data-scroll-target="#model-random-intercept-dengan-multiple-predictors"><span class="header-section-number">5.3</span> Model Random Intercept dengan Multiple Predictors</a></li>
+  <li><a href="#model-random-slope-dengan-multiple-predictors" id="toc-model-random-slope-dengan-multiple-predictors" class="nav-link" data-scroll-target="#model-random-slope-dengan-multiple-predictors"><span class="header-section-number">5.4</span> Model Random Slope dengan Multiple Predictors</a></li>
+  <li><a href="#interaksi-cross-level" id="toc-interaksi-cross-level" class="nav-link" data-scroll-target="#interaksi-cross-level"><span class="header-section-number">5.5</span> Interaksi Cross-Level</a></li>
+  <li><a href="#formulasi-cross-level-interaction-model" id="toc-formulasi-cross-level-interaction-model" class="nav-link" data-scroll-target="#formulasi-cross-level-interaction-model"><span class="header-section-number">5.6</span> Formulasi Cross-Level Interaction Model</a></li>
+  <li><a href="#perbandingan-model" id="toc-perbandingan-model" class="nav-link" data-scroll-target="#perbandingan-model"><span class="header-section-number">5.7</span> Perbandingan Model</a></li>
+  <li><a href="#perbandingan-visual-antar-model" id="toc-perbandingan-visual-antar-model" class="nav-link" data-scroll-target="#perbandingan-visual-antar-model"><span class="header-section-number">5.8</span> Perbandingan visual antar Model</a>
+  <ul class="collapse">
+  <li><a href="#perbandingan-reml-antar-model" id="toc-perbandingan-reml-antar-model" class="nav-link" data-scroll-target="#perbandingan-reml-antar-model"><span class="header-section-number">5.8.1</span> Perbandingan REML antar Model</a></li>
+  <li><a href="#perbandingan-dekomposisi-varians" id="toc-perbandingan-dekomposisi-varians" class="nav-link" data-scroll-target="#perbandingan-dekomposisi-varians"><span class="header-section-number">5.8.2</span> Perbandingan Dekomposisi Varians</a></li>
+  <li><a href="#perbandingan-icc-antar-model" id="toc-perbandingan-icc-antar-model" class="nav-link" data-scroll-target="#perbandingan-icc-antar-model"><span class="header-section-number">5.8.3</span> Perbandingan ICC antar Model</a></li>
+  </ul></li>
+  <li><a href="#diskusi" id="toc-diskusi" class="nav-link" data-scroll-target="#diskusi"><span class="header-section-number">5.9</span> Diskusi</a></li>
+  <li><a href="#kesimpulan" id="toc-kesimpulan" class="nav-link" data-scroll-target="#kesimpulan"><span class="header-section-number">5.10</span> Kesimpulan</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="pendahuluan" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="pendahuluan"><span class="header-section-number">5.1</span> Pendahuluan</h2>
+<p>Pada pembahasan sebelumnya, analisis multilevel dilakukan dengan menggunakan satu prediktor utama, yaitu kemampuan awal siswa (standLRT). Hasil analisis menunjukkan bahwa variabel tersebut memiliki pengaruh yang signifikan terhadap nilai ujian siswa, baik pada <em>random intercept model</em> maupun <em>random slope model</em>. Selain itu, analisis juga memperlihatkan bahwa sekolah tetap memberikan kontribusi terhadap performa akademik siswa meskipun kemampuan individu telah diperhitungkan.</p>
+<p>Namun demikian, performa akademik dalam dunia nyata tidak hanya dipengaruhi oleh satu faktor saja. Proses pembelajaran merupakan fenomena yang kompleks, di mana berbagai karakteristik individu maupun konteks lingkungan dapat saling berinteraksi dalam membentuk hasil belajar siswa. Faktor seperti jenis kelamin, kemampuan verbal, intake sekolah, dan karakteristik institusi pendidikan dapat memberikan kontribusi tambahan yang tidak dapat dijelaskan hanya dengan satu prediktor.</p>
+<p>Oleh karena itu, pada bab ini analisis dikembangkan menuju <em>multiple predictors multilevel model</em>, yaitu model yang melibatkan beberapa variabel prediktor secara simultan dalam struktur data bertingkat. Pendekatan ini memungkinkan evaluasi pengaruh masing-masing variabel setelah dikontrol oleh variabel lainnya, sehingga menghasilkan pemahaman yang lebih komprehensif mengenai faktor-faktor yang memengaruhi performa akademik siswa.</p>
+<p>Selain meningkatkan kemampuan model dalam menjelaskan variasi data, penggunaan multiple predictors juga memberikan gambaran yang lebih realistis terhadap fenomena pendidikan. Dengan demikian, analisis tidak lagi hanya berfokus pada satu dimensi kemampuan siswa, tetapi mulai melihat bagaimana berbagai faktor bekerja secara bersama-sama dalam konteks sekolah yang berbeda.</p>
+</section>
+<section id="tujuan-analisis" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="tujuan-analisis"><span class="header-section-number">5.2</span> Tujuan Analisis</h2>
+<p>Bab ini bertujuan untuk membangun model multilevel yang mampu menjelaskan variasi nilai ujian siswa dengan mempertimbangkan faktor individu siswa dan faktor sekolah secara simultan <span class="citation" data-cites="gelman2007data">Gelman dan Hill (<a href="references.html#ref-gelman2007data" role="doc-biblioref">2007</a>)</span>. Analisis difokuskan pada pengaruh berbagai faktor individu, seperti kemampuan awal siswa dan jenis kelamin, serta karakteristik sekolah terhadap performa akademik siswa. Selain itu, analisis dilakukan untuk mengevaluasi apakah terdapat perbedaan pengaruh kemampuan awal siswa terhadap nilai ujian antar sekolah melalui pendekatan <em>random intercept</em>, <em>random slope</em>, dan interaksi <em>cross-level <span class="citation" data-cites="bates2015fitting">Bates dkk. (<a href="references.html#ref-bates2015fitting" role="doc-biblioref">2015</a>)</span></em>. Melalui pendekatan ini, diharapkan diperoleh model multilevel yang lebih realistis dan mampu menggambarkan heterogenitas serta struktur data pendidikan bertingkat secara lebih akurat.</p>
+</section>
+<section id="model-random-intercept-dengan-multiple-predictors" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="model-random-intercept-dengan-multiple-predictors"><span class="header-section-number">5.3</span> Model Random Intercept dengan Multiple Predictors</h2>
+<p>Pada <em>multiple predictors random intercept model</em>, nilai ujian siswa dimodelkan sebagai fungsi dari beberapa variabel prediktor individu dengan tetap mempertahankan variasi antar sekolah melalui random intercept. Model ini mengasumsikan bahwa setiap sekolah memiliki baseline performa yang berbeda, tetapi pengaruh masing-masing prediktor bersifat sama pada seluruh sekolah.</p>
+<p>Secara umum, model dapat dituliskan sebagai berikut <span class="citation" data-cites="pinheiro2006mixed">Pinheiro dan Bates (<a href="references.html#ref-pinheiro2006mixed" role="doc-biblioref">2006</a>)</span>:</p>
+<p><span class="math display">\[y_{ij} = \beta_0+\beta_1 x_{1ij}+\beta_2x_{2ij}+...+\beta_px_{pij}+u_{0j}+e_{ij}\]</span></p>
+<p>dimana</p>
+<p><span class="math inline">\(y_{ij}\)</span> : nilai ujian siswa ke-<span class="math inline">\(i\)</span> pada sekolah ke- <span class="math inline">\(j\)</span></p>
+<p><span class="math inline">\(\beta_0\)</span> : intercept rata-rata global</p>
+<p><span class="math inline">\(\beta_1, \beta_2, ... , \beta_p\)</span>: koefisien fixed effect untuk masing-masing prediktor</p>
+<p><span class="math inline">\(x_{1ij},x_{2ij}, ..., x_{pij}\)</span> : kumpulan prediktor</p>
+<p><span class="math inline">\(u_{0j}\)</span> : random intercept sekolah</p>
+<p><span class="math inline">\(e_{ij}\)</span> : residual individu</p>
+<p>Pada model ini, random intercept <span class="math inline">\(u_{0j}\)</span> digunakan untuk menangkap variasi baseline antar sekolah yang tidak dapat dijelaskan oleh variabel prediktor dalam model. Dengan demikian, setiap sekolah diperbolehkan memiliki rata-rata performa yang berbeda meskipun pengaruh masing-masing prediktor diasumsikan tetap sama.</p>
+<p>Pada model ini:</p>
+<p>stndLRT, sex, schgend, intake and vr digunakan sebagai fixed effect, sedangkan (1|school) menunjukkan bahwa setiap sekolah memiliki random intercept yang berbeda.</p>
+<p>Penggunaan multiple predictors random intercept model bertujuan untuk:</p>
+<ul>
+<li><p>mengevaluasi pengaruh simultan berbagai prediktor terhadap nilai ujian siswa,</p></li>
+<li><p>mengetahui apakah efek sekolah tetap muncul setelah seluruh prediktor diperhitungkan</p></li>
+<li><p>mengurangi unexplained variance pada level individu maupun sekolah</p></li>
+<li><p>memberikan representasi yang lebih realistis terhadap proses pembelajaran dalam struktur data bertingkat.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mlmRev)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(Exam)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>model_full <span class="ot">&lt;-</span> <span class="fu">lmer</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  normexam <span class="sc">~</span> standLRT <span class="sc">+</span> sex <span class="sc">+</span> schgend <span class="sc">+</span> intake <span class="sc">+</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    vr <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> school),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Exam</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_full)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: normexam ~ standLRT + sex + schgend + intake + vr + (1 | school)
+   Data: Exam
+
+REML criterion at convergence: 9137.3
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.6066 -0.6365  0.0372  0.6752  3.3344 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ school   (Intercept) 0.07309  0.2704  
+ Residual             0.53331  0.7303  
+Number of obs: 4059, groups:  school, 65
+
+Fixed effects:
+              Estimate Std. Error t value
+(Intercept)    0.22477    0.09264   2.426
+standLRT       0.38568    0.01678  22.991
+sexM          -0.15746    0.03319  -4.744
+schgendboys    0.18961    0.10581   1.792
+schgendgirls   0.13889    0.08361   1.661
+intakemid 50% -0.41470    0.03178 -13.050
+intaketop 25% -0.75959    0.05358 -14.176
+vrmid 50%      0.08909    0.09488   0.939
+vrtop 25%      0.25866    0.10688   2.420
+
+Correlation of Fixed Effects:
+            (Intr) stnLRT sexM   schgndb schgndg int50% int25% vrm50%
+standLRT    -0.126                                                   
+sexM        -0.191  0.032                                            
+schgendboys -0.272 -0.006 -0.150                                     
+schgendgrls -0.326  0.013  0.203  0.237                              
+intakemd50% -0.248  0.541 -0.014  0.006  -0.006                      
+intaketp25% -0.219  0.676 -0.016 -0.001   0.002   0.660              
+vrmid 50%   -0.756 -0.036  0.011  0.064   0.004  -0.003  0.013       
+vrtop 25%   -0.661 -0.066  0.015  0.065  -0.077   0.007  0.013  0.648</code></pre>
+</div>
+</div>
+<p>Model yang diestimasi adalah</p>
+<p><span class="math display">\[normexam \sim standLRT +sex + schgend + intake + vr + (1|school)\]</span></p>
+<p>Model ini menganalisis pengaruh beberapa prediktor terhadap nilai ujian siswa (normexam) dengan tetap mempertahankan perbedaan baseline antar sekolah melalui random intercept.</p>
+<p>Pada model ini didapat nilai REML = 9137,3. Nilai REML ini lebih kecil bila dibandingkan dengan model sebelumnya (REML = 9327,6). Hal ini menunjukkan bahwa model multiple predictors memberikan fit yang lebih baik terhadap data.</p>
+<p>Pada <strong>random effect</strong> diperoleh nilai variansi antar sekolah = 0,07309 sedangkan nilai residual variance = 0,53331. Hal ini menunjukkan bahwa variasi antar sekolah semakin menurun bila dibandingkan dengan model-model sebelumnya (variansi antar sekolah = 0,09212) setelah beberapa prediktor dimasukkan ke dalam model. Selain itu, sebagian perbedaan antar sekolah berhasil dijelaskan oleh variabel prediktor, tetapi efek sekolah masih tetap ada.</p>
+<p>ICC pada model ini adalah</p>
+<p><span class="math display">\[ICC = \frac{0,07309}{0,07309+0,53331} \approx 0,121\]</span></p>
+<p>Sekitar 12,1% variasi nilai ujian masih dijelaskan oleh perbedaan antar sekolah. Bila dibandingkan dengan model sebelumnya, nilai ICC terus menurun. Hal ini menunjukkan bahwa model semakin mampu menjelaskan variasi data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fixed Effects</th>
+<th>Estimate</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>standLRT</td>
+<td>0.37568*</td>
+<td>Kemampuan awal siswa memiliki pengaruh positif. Semakin tinggi kemampuan awal siswa maka semakin tinggi nilai ujian.</td>
+</tr>
+<tr class="even">
+<td>sexM</td>
+<td>-0.15746*</td>
+<td>Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan.</td>
+</tr>
+<tr class="odd">
+<td>schgendboys</td>
+<td>0.18961</td>
+<td>Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian</td>
+</tr>
+<tr class="even">
+<td>schgendgirls</td>
+<td>0.13889</td>
+<td>Pengaruh tidak signifikasn</td>
+</tr>
+<tr class="odd">
+<td>intakemd 50%</td>
+<td>-0.41470*</td>
+<td>Variabel intake memiliki pengaruh negatif terhadap nilai ujian.</td>
+</tr>
+<tr class="even">
+<td>intakeept25%</td>
+<td>-0.75599*</td>
+<td>Semakin rendah kategori intake maka performa akademik siswa cenderung turun</td>
+</tr>
+<tr class="odd">
+<td>vrmid50%</td>
+<td>0.08909</td>
+<td>Kelompok dengan kemampuan verbal tertinggi memiliki nilai ujian yang lebih tinggi dibanding kelompok referensi.</td>
+</tr>
+<tr class="even">
+<td>vrtop25%</td>
+<td>0.25866</td>
+<td>Tidak signifikan</td>
+</tr>
+</tbody>
+</table>
+<p>*Signifikan <span class="math inline">\(\alpha = 0,05\)</span>; bila <span class="math inline">\(|t| &gt; 1.96\)</span></p>
+<p>Hasil <em>Correlation of Fixed Effects</em> menunjukkan adanya hubungan antar beberapa estimasi parameter dalam model, terutama pada variabel yang memiliki karakteristik atau informasi yang saling berkaitan. Beberapa pasangan variabel menunjukkan korelasi moderat hingga cukup tinggi, seperti antara standLRT dan kategori intake, yang mengindikasikan bahwa kemampuan awal siswa memiliki keterkaitan dengan karakteristik intake sekolah dalam menjelaskan variasi nilai ujian. Selain itu, korelasi yang relatif tinggi antar kategori variabel kemampuan verbal (vr) juga menunjukkan adanya hubungan dalam proses estimasi parameter. Meskipun demikian, nilai korelasi yang diperoleh masih berada pada tingkat yang dapat diterima dan belum menunjukkan indikasi multikolinearitas yang ekstrem, sehingga estimasi fixed effect dalam model masih dapat diinterpretasikan secara stabil.</p>
+<p>Secara umum hasil multiple predictors random intercept model menunjukkan bahwa kemampuan awal siswa (standLRT) tetap menjadi prediktor paling kuat terhadap nilai ujian. Selain itu, beberapa variabel lain seperti jenis kelamin siswa, intake sekolah, dan kemampuan verbal juga memberikan pengaruh terhadap performa akademik. Variansi antar sekolah mengalami penurunan dibanding model sebelumnya, yang menunjukkan bahwa sebagian perbedaan antar sekolah dapat dijelaskan oleh kombinasi karakteristik siswa dan sekolah yang dimasukkan ke dalam model. Meskipun demikian, efek sekolah tetap muncul, sehingga mengindikasikan bahwa konteks sekolah masih memiliki kontribusi terhadap hasil belajar siswa.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># pilih beberapa sekolah</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>sample_school <span class="ot">&lt;-</span> <span class="fu">unique</span>(Exam<span class="sc">$</span>school)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> <span class="fu">subset</span>(</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  Exam,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  school <span class="sc">%in%</span> sample_school</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> standLRT,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> normexam,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> school)) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>              <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>              <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Random Intercept Model pada Beberapa Sekolah"</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Kemampuan Awal Siswa (standLRT)"</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Nilai Ujian (normexam)"</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik menunjukkan bahwa setiap sekolah memiliki garis regresi dengan kemiringan yang relatif sejajar, tetapi berada pada posisi intercept yang berbeda. Hal ini mengindikasikan bahwa setiap sekolah memiliki baseline performa akademik yang berbeda, sementara pengaruh kemampuan awal siswa terhadap nilai ujian diasumsikan sama pada seluruh sekolah. Sekolah dengan garis yang berada lebih tinggi menunjukkan rata-rata performa akademik yang lebih baik dibanding sekolah lainnya.</p>
+</section>
+<section id="model-random-slope-dengan-multiple-predictors" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="model-random-slope-dengan-multiple-predictors"><span class="header-section-number">5.4</span> Model Random Slope dengan Multiple Predictors</h2>
+<p>Pada model sebelumnya, setiap sekolah diperbolehkan memiliki baseline performa yang berbeda melalui random intercept, tetapi pengaruh masing-masing prediktor masih diasumsikan sama pada seluruh sekolah. Dalam praktiknya, pengaruh variabel seperti kemampuan awal siswa dapat berbeda antar sekolah akibat variasi kualitas pengajaran dan lingkungan belajar. Oleh karena itu, digunakan <em>multiple predictors random slope model</em> untuk memungkinkan slope beberapa prediktor berubah pada setiap sekolah, sehingga model dapat menangkap heterogenitas hubungan antara faktor individu dan performa akademik secara lebih realistis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model_full_rs <span class="ot">&lt;-</span> <span class="fu">lmer</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  normexam <span class="sc">~</span> standLRT <span class="sc">+</span> sex <span class="sc">+</span> schgend <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    intake <span class="sc">+</span> vr <span class="sc">+</span> (standLRT <span class="sc">|</span> school),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Exam</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_full_rs)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: normexam ~ standLRT + sex + schgend + intake + vr + (standLRT |  
+    school)
+   Data: Exam
+
+REML criterion at convergence: 9095.2
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.7221 -0.6217  0.0369  0.6705  3.5029 
+
+Random effects:
+ Groups   Name        Variance Std.Dev. Corr 
+ school   (Intercept) 0.07362  0.2713        
+          standLRT    0.01555  0.1247   0.42 
+ Residual             0.52061  0.7215        
+Number of obs: 4059, groups:  school, 65
+
+Fixed effects:
+              Estimate Std. Error t value
+(Intercept)    0.23900    0.08820   2.710
+standLRT       0.37922    0.02322  16.331
+sexM          -0.15835    0.03294  -4.807
+schgendboys    0.18812    0.10097   1.863
+schgendgirls   0.15740    0.08023   1.962
+intakemid 50% -0.40932    0.03179 -12.877
+intaketop 25% -0.76577    0.05335 -14.353
+vrmid 50%      0.07005    0.08878   0.789
+vrtop 25%      0.17476    0.10208   1.712
+
+Correlation of Fixed Effects:
+            (Intr) stnLRT sexM   schgndb schgndg int50% int25% vrm50%
+standLRT     0.012                                                   
+sexM        -0.203  0.022                                            
+schgendboys -0.269  0.001 -0.149                                     
+schgendgrls -0.329  0.019  0.220  0.235                              
+intakemd50% -0.252  0.383 -0.016  0.004  -0.010                      
+intaketp25% -0.229  0.486 -0.018 -0.003   0.000   0.653              
+vrmid 50%   -0.737 -0.025  0.013  0.063   0.001  -0.011  0.014       
+vrtop 25%   -0.634 -0.057  0.017  0.063  -0.082  -0.010  0.022  0.627</code></pre>
+</div>
+</div>
+<p>Model yang diestimasi</p>
+<p><span class="math display">\[normexam \sim standLRT +sex + schgend + intake + vr + (standLRT|school)\]</span></p>
+<p>Model ini mengembangkan model sebelumnya dengan menambahkan <em>random slope</em> pada variabel standLRT, sehingga pengaruh kemampuan awal siswa diperbolehkan berbeda pada setiap sekolah.</p>
+<p>Nilai REML (=9095,2) lebih kecil dibanding <em>multiple predictors random intercept model</em> sebelumnya (9137,3), yang menunjukkan bahwa penambahan random slope memberikan peningkatan kualitas model.</p>
+<p>Variansi intercept sekolah = 0,07362. Setelah seluruh prediktor dimasukkan, masih terdapat perbedaan baseline performa antar sekolah.</p>
+<p>Variansi slope standLRT = 0,01555. Hal ini menunjukkan pengaruh kemampuan awal siswa terhadap nilai ujian berbeda antar sekolah. Ada sekolah yang sangat responsif terhadap kemampuan siswa, ada sekolah yang pengaruh standLRT-nya lebih lemah.</p>
+<p>Korelasi intercept-slope = 0,42. Hal ini berarti sekolah dengan rata-rata performa lebih tinggi cenderung juga memiliki pengaruh standLRT yang lebih kuat.</p>
+<p>Residual variance = 0,52061. Variansi residual kembali menurun dibandingkan model sebelumnya. Hal ini menunjukkan bahwa random slope membantu menjelaskan variasi data dengan lebih baik.</p>
+<p>Dengan kata lain: Sekolah yang lebih baik tidak hanya memiliki rata-rata nilai lebih tinggi, tetapi juga lebih efektif dalam mengoptimalkan kemampuan siswa.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fixed Effects</th>
+<th>Estimate</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>standLRT</td>
+<td>0.37922*</td>
+<td>Kemampuan awal siswa tetap menjadi prediktor paling kuat dan signifikan terhadap nilai ujian.</td>
+</tr>
+<tr class="even">
+<td>sexM</td>
+<td>-0.15835*</td>
+<td>Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan.</td>
+</tr>
+<tr class="odd">
+<td>schgendboys</td>
+<td>0.18812</td>
+<td>Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian</td>
+</tr>
+<tr class="even">
+<td>schgendgirls</td>
+<td>0.15740</td>
+<td>Berada di sekitar batas signifikansi</td>
+</tr>
+<tr class="odd">
+<td>intakemd 50%</td>
+<td>-0.40932*</td>
+<td>Variabel intake tetap menunjukkan pengaruh negatif terhadap nilai ujian.</td>
+</tr>
+<tr class="even">
+<td>intakeept25%</td>
+<td>-0.76577*</td>
+<td>Semakin rendah kategori intake maka performa akademik siswa cenderung turun</td>
+</tr>
+<tr class="odd">
+<td>vrmid50%</td>
+<td>0.07005</td>
+<td>Pengaruh kemampuan verbal tertinggi relatif lemah setelah seluruh prediktor dan random slope dimasukkan</td>
+</tr>
+<tr class="even">
+<td>vrtop25%</td>
+<td>0.17476</td>
+<td>Tidak signifikan</td>
+</tr>
+</tbody>
+</table>
+<p>*Signifikan <span class="math inline">\(\alpha = 0,05\)</span>; bila <span class="math inline">\(|t| &gt; 1.96\)</span></p>
+<p>Hasil multiple predictors random slope model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian berbeda pada setiap sekolah. Variansi slope yang diperoleh mengindikasikan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan performa rata-rata lebih tinggi cenderung juga memiliki pengaruh kemampuan siswa yang lebih kuat. Dibanding model sebelumnya, penambahan random slope menghasilkan penurunan nilai REML dan residual variance, yang menunjukkan bahwa model memberikan representasi yang lebih baik terhadap struktur data pendidikan yang kompleks.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># pilih beberapa sekolah</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>sample_school <span class="ot">&lt;-</span> <span class="fu">unique</span>(Exam<span class="sc">$</span>school)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> <span class="fu">subset</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  Exam,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  school <span class="sc">%in%</span> sample_school</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># fitted values</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>plot_data<span class="sc">$</span>fitted <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  model_full_rs,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> plot_data</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># urutkan data</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> plot_data <span class="sc">%&gt;%</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(school, standLRT)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> standLRT,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> school)) <span class="sc">+</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> normexam),</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">y =</span> fitted),</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>            <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Random Slope Model pada Beberapa Sekolah"</span>,</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Kemampuan Awal Siswa (standLRT)"</span>,</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Nilai Ujian (normexam)"</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik menunjukkan bahwa garis regresi antar sekolah memiliki kemiringan yang berbeda. Hal ini mengindikasikan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Beberapa sekolah memiliki slope yang lebih curam, yang menunjukkan bahwa peningkatan kemampuan awal siswa diikuti oleh peningkatan nilai ujian yang lebih besar. Sebaliknya, sekolah dengan slope yang lebih landai menunjukkan hubungan yang lebih lemah antara kemampuan awal siswa dan performa akademik. Temuan ini menunjukkan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa.</p>
+</section>
+<section id="interaksi-cross-level" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="interaksi-cross-level"><span class="header-section-number">5.5</span> Interaksi Cross-Level</h2>
+<p>Pada pembahasan sebelumnya, analisis multilevel menunjukkan bahwa performa akademik siswa dipengaruhi oleh faktor individu maupun konteks sekolah secara simultan. Model random slope juga memperlihatkan bahwa pengaruh kemampuan awal siswa standLRT terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Temuan ini mengindikasikan adanya heterogenitas hubungan antar variabel pada level yang berbeda.</p>
+<p>Namun demikian, perbedaan pengaruh tersebut belum sepenuhnya menjelaskan faktor apa yang menyebabkan hubungan antar variabel berubah pada setiap sekolah. Dalam banyak kasus pendidikan, pengaruh variabel individu dapat dipengaruhi oleh karakteristik sekolah tempat siswa belajar. Dengan kata lain, hubungan pada level individu dapat berubah tergantung pada kondisi level kelompok.</p>
+<p>Untuk menangkap fenomena tersebut, digunakan <em>cross-level interaction model <span class="citation" data-cites="aguinis2013best">Aguinis dkk. (<a href="references.html#ref-aguinis2013best" role="doc-biblioref">2013</a>)</span></em> yaitu model multilevel yang menggabungkan interaksi antara variabel level individu dan variabel level kelompok. Melalui pendekatan ini, analisis tidak hanya mengevaluasi pengaruh langsung masing-masing variabel, tetapi juga bagaimana konteks sekolah memoderasi hubungan antara karakteristik siswa dan performa akademik.</p>
+<p>Pendekatan ini memberikan pemahaman yang lebih mendalam mengenai dinamika pendidikan karena mampu menjelaskan mengapa pengaruh suatu variabel individu dapat berbeda pada sekolah yang berbeda. Dengan demikian, model cross-level interaction menjadi salah satu pengembangan penting dalam multilevel modeling untuk memahami fenomena sosial dan pendidikan yang kompleks.</p>
+</section>
+<section id="formulasi-cross-level-interaction-model" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="formulasi-cross-level-interaction-model"><span class="header-section-number">5.6</span> Formulasi Cross-Level Interaction Model</h2>
+<p>Pada <em>cross-level interaction model <span class="citation" data-cites="tate1985cross">Tate (<a href="references.html#ref-tate1985cross" role="doc-biblioref">1985</a>)</span></em>, hubungan antara variabel individu dan nilai ujian diperbolehkan berubah tergantung pada karakteristik sekolah. Dengan demikian, model tidak hanya mengevaluasi pengaruh langsung masing-masing variabel, tetapi juga pengaruh moderasi antar level.</p>
+<p>Sebagai contoh, pada chapter ini akan dianalisis apakah pengaruh kemampuan awal siswa standLRT terhadap nilai ujian berubah berdasarkan karakteristik intake sekolah.</p>
+<p>Bentuk Model:</p>
+<p><span class="math display">\[y_{ij} = \beta_0 + \beta_1 standLRT_{ij} + \beta_2 intake_j + \beta_3 (stnadLRT_{ij} \times intake_j)+ u_{oj} + e_{ij}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>model_cross <span class="ot">&lt;-</span> <span class="fu">lmer</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  normexam <span class="sc">~</span> standLRT <span class="sc">*</span> intake <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    sex <span class="sc">+</span> schgend <span class="sc">+</span> vr <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span> <span class="sc">|</span> school),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Exam</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_cross)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: normexam ~ standLRT * intake + sex + schgend + vr + (1 | school)
+   Data: Exam
+
+REML criterion at convergence: 9139.8
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.5997 -0.6350  0.0387  0.6822  3.3517 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ school   (Intercept) 0.07249  0.2692  
+ Residual             0.53276  0.7299  
+Number of obs: 4059, groups:  school, 65
+
+Fixed effects:
+                       Estimate Std. Error t value
+(Intercept)             0.17691    0.09533   1.856
+standLRT                0.43795    0.03121  14.031
+intakemid 50%          -0.36732    0.03894  -9.432
+intaketop 25%          -0.81996    0.07330 -11.186
+sexM                   -0.16220    0.03323  -4.882
+schgendboys             0.18943    0.10544   1.797
+schgendgirls            0.13485    0.08333   1.618
+vrmid 50%               0.09261    0.09455   0.979
+vrtop 25%               0.26235    0.10651   2.463
+standLRT:intakemid 50% -0.05670    0.03822  -1.484
+standLRT:intaketop 25% -0.13436    0.05274  -2.548
+
+Correlation of Fixed Effects:
+            (Intr) stnLRT int50% int25% sexM   schgndb schgndg vrm50% vrt25%
+standLRT    -0.275                                                          
+intakemd50% -0.340  0.724                                                   
+intaketp25% -0.184  0.376  0.439                                            
+sexM        -0.174 -0.020 -0.038  0.005                                     
+schgendboys -0.262 -0.010  0.001 -0.007 -0.151                              
+schgendgrls -0.310 -0.010 -0.017  0.002  0.205  0.237                       
+vrmid 50%   -0.735 -0.011  0.004  0.003  0.010  0.064   0.003               
+vrtop 25%   -0.642 -0.028  0.011  0.004  0.014  0.064  -0.078   0.648       
+stndLRT:50%  0.238 -0.813 -0.544 -0.305  0.033  0.009   0.019  -0.006 -0.006
+stndLRT:25%  0.180 -0.598 -0.440  0.380  0.056 -0.001   0.018  -0.015 -0.013
+            sLRT:5
+standLRT          
+intakemd50%       
+intaketp25%       
+sexM              
+schgendboys       
+schgendgrls       
+vrmid 50%         
+vrtop 25%         
+stndLRT:50%       
+stndLRT:25%  0.496</code></pre>
+</div>
+</div>
+<p>Nilai REML(=9139,8), model memberikan fit yang cukup baik dan menunjukkan peningkatan dibandingkan model yang lebih sederhana. Penambahan interaksi antar level membantu menangkap hubungan yang lebih kompleks dalam data. Namun demikian model ini tidak lebih baik dari model multiple predictors random slope.</p>
+<p>Random Effect. Variance antar sekolah = 0,07249 dan residual variance = 0,53276. Variasi antar sekolah masih tetap muncul setelah seluruh prediktor dan interaksi dimasukkan ke dalam model. Hal ini menunjukkan bahwa konteks sekolah tetap memiliki kontribusi terhadap performa akademik siswa.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fixed Effects</th>
+<th>Estimate</th>
+<th>Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>standLRT</td>
+<td>0.43795*</td>
+<td>Kemampuan awal siswa memiliki pengaruh positif. Semakin tinggi kemampuan awal siswa maka semakin tinggi nilai ujian.</td>
+</tr>
+<tr class="even">
+<td>sexM</td>
+<td>-0.16220*</td>
+<td>Siswa laki-laki cenderung memiliki nilai ujian lebih rendah dibanding siswa perempuan.</td>
+</tr>
+<tr class="odd">
+<td>schgendboys</td>
+<td>0.18943</td>
+<td>Tipe sekolah berdasarkan gender tidak menunjukkan pengaruh yang kuat secara statistik terhadap nilai ujian</td>
+</tr>
+<tr class="even">
+<td>schgendgirls</td>
+<td>0.13485</td>
+<td>Pengaruh tidak signifikasn</td>
+</tr>
+<tr class="odd">
+<td>intakemd 50%</td>
+<td>-0.36732*</td>
+<td>Karakteristik intake sekolah memberikan pengaruh signifikan terhadap nilai ujian siswa</td>
+</tr>
+<tr class="even">
+<td>intakeept25%</td>
+<td>-0.81996*</td>
+<td>Semakin rendah kategori intake maka performa akademik siswa cenderung turun</td>
+</tr>
+<tr class="odd">
+<td>vrmid50%</td>
+<td>0.09261</td>
+<td>Kelompok dengan kemampuan verbal tertinggi memiliki nilai ujian yang lebih tinggi dibanding kelompok referensi.</td>
+</tr>
+<tr class="even">
+<td>vrtop25%</td>
+<td>0.26235</td>
+<td>Tidak signifikan</td>
+</tr>
+<tr class="odd">
+<td>standLRT:intakemid50%</td>
+<td>-0.05670</td>
+<td>Pengaruh kemampuan awal siswa pada sekolah dengan intake menengah tidak berbeda secara signifikan dibandingkan dengan kelompok referensi</td>
+</tr>
+<tr class="even">
+<td>standLRT:intaketop25%</td>
+<td>-0.13436*</td>
+<td>Hubungan antara kemampuan awal siswa dan nilai ujian menjadi lebih lemah secara signifikan (koefisien bernilai negatif) pada sekolah dengan intake tertinggi dibanding kelompok referensi.</td>
+</tr>
+</tbody>
+</table>
+<p>Hasil cross-level interaction model menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian dipengaruhi oleh karakteristik intake sekolah. Interaksi antara standLRT dan kategori intake tertinggi menunjukkan hasil yang signifikan, yang mengindikasikan bahwa hubungan antara kemampuan awal siswa dan performa akademik berubah pada sekolah dengan intake tinggi. Koefisien interaksi yang negatif menunjukkan bahwa pengaruh kemampuan awal siswa cenderung lebih lemah pada sekolah dengan intake tertinggi. Temuan ini mengindikasikan bahwa konteks sekolah berperan dalam memoderasi hubungan antara kemampuan individu dan hasil belajar siswa, sehingga performa akademik tidak hanya ditentukan oleh karakteristik individu, tetapi juga oleh lingkungan pendidikan tempat siswa belajar.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> Exam</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>plot_data<span class="sc">$</span>fitted <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  model_cross,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> plot_data</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> plot_data <span class="sc">%&gt;%</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(intake, standLRT)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> standLRT,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> fitted,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> intake)) <span class="sc">+</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Fitted Cross-Level Interaction Model"</span>,</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"standLRT"</span>,</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Predicted normexam"</span>,</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Intake"</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik fitted model memperlihatkan bahwa slope hubungan antara kemampuan awal siswa dan nilai ujian berubah pada setiap kategori intake sekolah. Perbedaan kemiringan garis menunjukkan bahwa pengaruh kemampuan awal siswa tidak bersifat seragam pada seluruh sekolah, tetapi dipengaruhi oleh karakteristik intake sekolah. Visualisasi ini mendukung hasil estimasi model yang menunjukkan adanya moderasi antar level dalam proses pembelajaran.</p>
+</section>
+<section id="perbandingan-model" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="perbandingan-model"><span class="header-section-number">5.7</span> Perbandingan Model</h2>
+<p>Setelah beberapa model multilevel dikembangkan secara bertahap, langkah berikutnya adalah melakukan <em>model comparison</em> untuk mengevaluasi peningkatan kualitas model yang diperoleh dari setiap pengembangan analisis. Perbandingan model dilakukan untuk melihat sejauh mana penambahan prediktor maupun random slope mampu meningkatkan kemampuan model dalam menjelaskan variasi performa akademik siswa.</p>
+<p>Selain itu, <em>model comparison</em> juga membantu menentukan model yang paling representatif dalam menggambarkan struktur data bertingkat pada penelitian ini. Evaluasi dilakukan berdasarkan perubahan nilai REML, variansi random effect, residual variance, serta nilai ICC pada setiap model.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>REML</th>
+<th>School Variance</th>
+<th>Residual Variance</th>
+<th>Slope Variance</th>
+<th>ICC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Empty Model</td>
+<td>11014.7</td>
+<td>0.1716</td>
+<td>0.8478</td>
+<td>-</td>
+<td>0.168</td>
+</tr>
+<tr class="even">
+<td>Single Predictor Random Intercept</td>
+<td>9368.8</td>
+<td>0.0938</td>
+<td>0.5659</td>
+<td>-</td>
+<td>0.142</td>
+</tr>
+<tr class="odd">
+<td>Single Predictor Random Slope</td>
+<td>9327.6</td>
+<td>0.0921</td>
+<td>0.5536</td>
+<td>0.0150</td>
+<td>0.143</td>
+</tr>
+<tr class="even">
+<td>Multiple Predictors Random Intercept</td>
+<td>9137.3</td>
+<td>0.0731</td>
+<td>0.5333</td>
+<td>-</td>
+<td>0.121</td>
+</tr>
+<tr class="odd">
+<td>Multiple Predictors Random Slope</td>
+<td>9095.2</td>
+<td>0.0736</td>
+<td>0.5206</td>
+<td>0.0156</td>
+<td>0.124</td>
+</tr>
+<tr class="even">
+<td>Cross-Level Interaction Model</td>
+<td>9139.8</td>
+<td>0.0725</td>
+<td>0.5328</td>
+<td>-</td>
+<td>0.1197</td>
+</tr>
+</tbody>
+</table>
+<p>Hasil perbandingan menunjukkan bahwa <em>multiple predictors random slope model</em> masih memberikan performa terbaik berdasarkan nilai REML dan residual variance yang paling rendah. Hal ini menunjukkan bahwa heterogenitas pengaruh kemampuan awal siswa antar sekolah lebih kuat dijelaskan melalui random slope dibandingkan melalui interaksi antar level saja.</p>
+<p>Meskipun demikian, model cross-level interaction tetap memberikan insight substantif yang penting. Interaksi antara standLRT dan intake menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian dipengaruhi oleh karakteristik sekolah. Dengan demikian, model ini memberikan pemahaman yang lebih mendalam mengenai bagaimana konteks sekolah memoderasi hubungan antara faktor individu dan performa akademik.</p>
+<p>Selain itu, variansi antar sekolah pada model cross-level interaction sedikit menurun dibanding model random intercept, yang menunjukkan bahwa sebagian variasi antar sekolah dapat dijelaskan melalui mekanisme moderasi antar level. Namun karena penurunan tersebut relatif kecil, dapat disimpulkan bahwa heterogenitas antar sekolah masih cukup kompleks dan tidak sepenuhnya dijelaskan oleh interaksi yang dimasukkan ke dalam model.</p>
+<p>Selain itu nilai ICC mengalami penurunan secara bertahap dari 16.8% pada <em>empty model</em> menjadi sekitar 12% pada model yang lebih kompleks. Penurunan ini menunjukkan bahwa penambahan prediktor dan pengembangan struktur model berhasil menjelaskan sebagian variasi antar sekolah yang sebelumnya belum terjelaskan. Meskipun demikian, nilai ICC tetap berada di atas nol pada seluruh model, yang mengindikasikan bahwa konteks sekolah masih memiliki kontribusi terhadap performa akademik siswa meskipun berbagai faktor individu dan interaksi antar level telah dimasukkan ke dalam analisis.</p>
+<p>Secara keseluruhan, model comparison menunjukkan bahwa: Random slope model lebih unggul dalam goodness-of-fit, sedangkan cross-level interaction model lebih unggul dalam interpretasi substantif dan pemahaman kontekstual.</p>
+<p>Dengan demikian, kedua pendekatan memberikan perspektif yang saling melengkapi dalam memahami dinamika performa akademik siswa pada struktur data bertingkat.</p>
+</section>
+<section id="perbandingan-visual-antar-model" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="perbandingan-visual-antar-model"><span class="header-section-number">5.8</span> Perbandingan visual antar Model</h2>
+<p>Selain melalui tabel numerik, perbandingan antar model multilevel juga dapat dilakukan menggunakan visualisasi. Pendekatan visual membantu memperlihatkan perubahan kualitas model secara lebih intuitif, terutama dalam melihat penurunan variansi, perubahan ICC, dan peningkatan goodness-of-fit pada setiap tahap pengembangan model.</p>
+<p>Pada bagian ini, visualisasi digunakan untuk membandingkan performa seluruh model yang telah dibangun, mulai dari <em>empty model</em> hingga <em>multiple predictors random slope model</em>.</p>
+<section id="perbandingan-reml-antar-model" class="level3" data-number="5.8.1">
+<h3 data-number="5.8.1" class="anchored" data-anchor-id="perbandingan-reml-antar-model"><span class="header-section-number">5.8.1</span> Perbandingan REML antar Model</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>model_comp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Empty"</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RI"</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RS"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RI"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RS"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Cross-Level"</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">REML =</span> <span class="fu">c</span>(</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="fl">11014.7</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="fl">9368.8</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="fl">9327.6</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="fl">9137.3</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="fl">9095.2</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="fl">9139.8</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(model_comp,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> Model,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> REML,</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">group =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"tomato"</span>) <span class="sc">+</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Perbandingan REML Antar Model"</span>,</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Model"</span>,</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"REML"</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Visualisasi menunjukkan bahwa nilai REML terus menurun pada setiap pengembangan model. Penurunan ini mengindikasikan bahwa penambahan prediktor dan random slope secara bertahap meningkatkan kemampuan model dalam merepresentasikan struktur data. Model terbaik diperoleh pada <em>multiple predictors random slope model</em> karena memiliki nilai REML paling rendah.</p>
+</section>
+<section id="perbandingan-dekomposisi-varians" class="level3" data-number="5.8.2">
+<h3 data-number="5.8.2" class="anchored" data-anchor-id="perbandingan-dekomposisi-varians"><span class="header-section-number">5.8.2</span> Perbandingan Dekomposisi Varians</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>variance_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">rep</span>(<span class="fu">c</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Empty"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RI"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RS"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RI"</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RS"</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Cross-Level"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  ), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Component =</span> <span class="fu">rep</span>(<span class="fu">c</span>(</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"School Variance"</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Residual Variance"</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  ), <span class="dv">6</span>),</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variance =</span> <span class="fu">c</span>(</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.1716</span>, <span class="fl">0.8478</span>,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0938</span>, <span class="fl">0.5659</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0921</span>, <span class="fl">0.5536</span>,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0731</span>, <span class="fl">0.5333</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0736</span>, <span class="fl">0.5206</span>,</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0725</span>, <span class="fl">0.5328</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(variance_df,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> Model,</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> Variance,</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> Component)) <span class="sc">+</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>           <span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"steelblue"</span>,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"tomato"</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Variance Decomposition Antar Model"</span>,</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Model"</span>,</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Variance"</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik menunjukkan bahwa variansi antar sekolah maupun residual variance mengalami penurunan pada setiap pengembangan model. Penurunan terbesar terjadi setelah penambahan multiple predictors, yang menunjukkan bahwa kombinasi variabel individu dan sekolah mampu menjelaskan sebagian besar variasi performa akademik siswa.</p>
+</section>
+<section id="perbandingan-icc-antar-model" class="level3" data-number="5.8.3">
+<h3 data-number="5.8.3" class="anchored" data-anchor-id="perbandingan-icc-antar-model"><span class="header-section-number">5.8.3</span> Perbandingan ICC antar Model</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>icc_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Empty"</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RI"</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Single RS"</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RI"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Multiple RS"</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Cross-Level"</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">ICC =</span> <span class="fu">c</span>(</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.168</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.142</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.143</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.121</span>,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.124</span>,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.1197</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(icc_df,</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> Model,</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> ICC,</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">group =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"darkgreen"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"orange"</span>) <span class="sc">+</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Perbandingan ICC Antar Model"</span>,</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Model"</span>,</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"ICC"</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_ExamMultiple_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Nilai ICC menunjukkan tren penurunan dari <em>empty model</em> menuju model yang lebih kompleks. Hal ini mengindikasikan bahwa penambahan prediktor berhasil menjelaskan sebagian variasi antar sekolah. Namun demikian, nilai ICC tetap berada di atas nol pada seluruh model, yang menunjukkan bahwa efek sekolah masih tetap relevan dalam menjelaskan performa akademik siswa.</p>
+<p>Secara keseluruhan, visualisasi perbandingan model menunjukkan bahwa setiap pengembangan model memberikan peningkatan kualitas estimasi. Penambahan multiple predictors berhasil mengurangi unexplained variance secara signifikan, sedangkan random slope membantu menangkap heterogenitas pengaruh kemampuan awal siswa antar sekolah. Dengan demikian, <em>multiple predictors random slope model</em> memberikan representasi paling realistis terhadap struktur data pendidikan pada penelitian ini.</p>
+</section>
+</section>
+<section id="diskusi" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="diskusi"><span class="header-section-number">5.9</span> Diskusi</h2>
+<p>Hasil analisis multilevel menunjukkan bahwa performa akademik siswa dipengaruhi oleh faktor individu maupun konteks sekolah secara simultan. Pada <em>empty model</em>, diperoleh nilai ICC sebesar 16.8%, yang menunjukkan bahwa sebagian variasi nilai ujian berasal dari perbedaan antar sekolah. Temuan ini menegaskan bahwa struktur hierarkis pada data pendidikan tidak dapat diabaikan dan penggunaan multilevel modeling menjadi lebih tepat dibandingkan regresi linear konvensional.</p>
+<p>Pengembangan model menggunakan single predictor menunjukkan bahwa kemampuan awal siswa (<code>standLRT</code>) merupakan faktor yang sangat berpengaruh terhadap nilai ujian. Penurunan variansi antar sekolah setelah variabel ini dimasukkan mengindikasikan bahwa sebagian perbedaan performa sekolah dipengaruhi oleh komposisi kemampuan siswa yang berbeda pada masing-masing sekolah. Temuan ini menunjukkan adanya <em>compositional effect</em>, di mana sekolah dengan performa tinggi cenderung memiliki siswa dengan kemampuan awal yang lebih baik.</p>
+<p>Pada tahap multiple predictors, hasil analisis menunjukkan bahwa performa akademik siswa tidak hanya dipengaruhi oleh kemampuan awal, tetapi juga oleh faktor lain seperti jenis kelamin siswa, intake sekolah, dan kemampuan verbal. Variabel intake memberikan pengaruh yang cukup kuat terhadap nilai ujian, yang menunjukkan bahwa karakteristik akademik sekolah masih memiliki kontribusi penting dalam membentuk hasil belajar siswa. Sementara itu, beberapa variabel lain menunjukkan pengaruh yang relatif lebih lemah setelah seluruh prediktor dimasukkan secara simultan ke dalam model.</p>
+<p>Penambahan random slope pada variabel <code>standLRT</code> memberikan insight yang lebih mendalam mengenai heterogenitas antar sekolah. Variansi slope yang diperoleh menunjukkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan rata-rata performa lebih tinggi cenderung juga lebih efektif dalam meningkatkan hasil belajar siswa. Temuan ini menunjukkan bahwa sekolah tidak hanya berbeda dalam baseline performa akademik, tetapi juga berbeda dalam efektivitas proses pembelajaran.</p>
+<p>Analisis cross-level interaction kemudian memperlihatkan bahwa hubungan antara kemampuan awal siswa dan nilai ujian dipengaruhi oleh karakteristik intake sekolah. Interaksi yang signifikan menunjukkan bahwa konteks sekolah dapat memperkuat atau memperlemah pengaruh kemampuan individu terhadap performa akademik. Pada sekolah dengan intake tinggi, pengaruh kemampuan awal siswa terhadap nilai ujian cenderung lebih lemah dibanding sekolah lainnya, yang mengindikasikan bahwa lingkungan akademik sekolah dapat membantu mengurangi ketergantungan performa siswa terhadap kemampuan awal mereka.</p>
+<p>Perbandingan antar model menunjukkan bahwa setiap pengembangan model menghasilkan penurunan nilai REML, school variance, residual variance, dan ICC. Penurunan ICC dari 16.8% pada <em>empty model</em> menjadi sekitar 12% pada model yang lebih kompleks menunjukkan bahwa penambahan prediktor dan pengembangan struktur model berhasil menjelaskan sebagian variasi antar sekolah yang sebelumnya belum terjelaskan. Namun demikian, nilai ICC yang tetap berada di atas nol menunjukkan bahwa konteks sekolah masih memiliki kontribusi terhadap performa akademik siswa meskipun berbagai faktor individu dan interaksi antar level telah dimasukkan ke dalam analisis.</p>
+<p>Secara keseluruhan, hasil penelitian menunjukkan bahwa performa akademik siswa merupakan hasil interaksi yang kompleks antara kemampuan individu dan lingkungan sekolah. Oleh karena itu, evaluasi pendidikan tidak cukup hanya berfokus pada karakteristik siswa, tetapi juga perlu mempertimbangkan efektivitas sekolah dalam mendukung perkembangan akademik siswanya. Dengan demikian, multilevel modeling memberikan pendekatan yang lebih komprehensif dan realistis dalam memahami fenomena pendidikan yang memiliki struktur data bertingkat dan kontekstual.</p>
+</section>
+<section id="kesimpulan" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="kesimpulan"><span class="header-section-number">5.10</span> Kesimpulan</h2>
+<p>Bab ini membahas pengembangan multilevel modeling secara bertahap menggunakan dataset <em>Exam</em> untuk memahami faktor-faktor yang memengaruhi performa akademik siswa dalam struktur data bertingkat. Hasil analisis menunjukkan bahwa pendekatan multilevel memberikan representasi yang lebih realistis dibandingkan regresi linear konvensional karena mampu mempertimbangkan pengaruh faktor individu dan konteks sekolah secara simultan.</p>
+<p>Analisis dimulai dari <em>empty model</em>, yang menunjukkan bahwa sebagian variasi nilai ujian berasal dari perbedaan antar sekolah. Nilai ICC sebesar 16.8% mengindikasikan bahwa konteks sekolah memiliki kontribusi yang cukup penting terhadap performa akademik siswa. Pengembangan model menggunakan single predictor menunjukkan bahwa kemampuan awal siswa (standLRT) merupakan faktor yang sangat berpengaruh terhadap nilai ujian dan mampu menjelaskan sebagian variasi antar sekolah.</p>
+<p>Pada tahap multiple predictors, hasil analisis menunjukkan bahwa performa akademik siswa dipengaruhi oleh kombinasi beberapa faktor, seperti kemampuan awal siswa, jenis kelamin, intake sekolah, dan kemampuan verbal. Penambahan berbagai prediktor tersebut berhasil menurunkan school variance, residual variance, dan ICC, yang menunjukkan peningkatan kemampuan model dalam menjelaskan variasi data.</p>
+<p>Penggunaan random slope model memperlihatkan bahwa pengaruh kemampuan awal siswa terhadap nilai ujian tidak bersifat seragam pada seluruh sekolah. Temuan ini menunjukkan adanya heterogenitas efektivitas sekolah dalam mendukung perkembangan akademik siswa. Selain itu, korelasi positif antara random intercept dan random slope menunjukkan bahwa sekolah dengan performa rata-rata lebih tinggi cenderung juga lebih efektif dalam mengoptimalkan kemampuan siswa.</p>
+<p>Analisis cross-level interaction kemudian menunjukkan bahwa hubungan antara kemampuan awal siswa dan nilai ujian dipengaruhi oleh karakteristik intake sekolah. Temuan ini menegaskan bahwa konteks sekolah tidak hanya memengaruhi rata-rata performa akademik, tetapi juga memoderasi hubungan antara faktor individu dan hasil belajar siswa.</p>
+<p>Secara keseluruhan, hasil penelitian menunjukkan bahwa performa akademik siswa merupakan hasil interaksi yang kompleks antara karakteristik individu dan lingkungan sekolah. Oleh karena itu, evaluasi pendidikan perlu mempertimbangkan kedua aspek tersebut secara simultan agar pemahaman terhadap proses pembelajaran menjadi lebih komprehensif dan realistis. Dengan demikian, multilevel modeling menjadi pendekatan yang sangat efektif dalam menganalisis fenomena pendidikan yang bersifat hierarkis, kontekstual, dan dinamis.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-aguinis2013best" class="csl-entry" role="listitem">
+Aguinis, Herman, Ryan K. Gottfredson, dan Steven A. Culpepper. 2013. <span>“Best-Practice Recommendations for Estimating Cross-Level Interaction Effects Using Multilevel Modeling.”</span> <em>Journal of Management</em> 39 (6). <a href="https://doi.org/10.1177/0149206313478188">https://doi.org/10.1177/0149206313478188</a>.
+</div>
+<div id="ref-bates2015fitting" class="csl-entry" role="listitem">
+Bates, Douglas, Martin Mächler, Ben Bolker, dan Steve Walker. 2015. <span>“Fitting Linear Mixed-Effects Models Using lme4.”</span> <em>Journal of Statistical Software</em> 67 (1): 1–48. <a href="https://doi.org/10.18637/jss.v067.i01">https://doi.org/10.18637/jss.v067.i01</a>.
+</div>
+<div id="ref-gelman2007data" class="csl-entry" role="listitem">
+Gelman, Andrew, dan Jennifer Hill. 2007. <em>Data Analysis Using Regression and Multilevel/Hierarchical Models</em>. Cambridge University Press.
+</div>
+<div id="ref-pinheiro2006mixed" class="csl-entry" role="listitem">
+Pinheiro, José C., dan Douglas M. Bates. 2006. <em>Mixed-Effects Models in S and S-PLUS</em>. Springer.
+</div>
+<div id="ref-tate1985cross" class="csl-entry" role="listitem">
+Tate, Richard L. 1985. <span>“Cross-Level Interaction in Multilevel Models.”</span> <em>The Journal of Applied Behavioral Science</em> 21 (2): 221–34. <a href="https://doi.org/10.1177/002188638502100213">https://doi.org/10.1177/002188638502100213</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Disalin!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Disalin!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./04_Exam.html" class="pagination-link" aria-label="Exam: A Mixed-Effects Model">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exam: A Mixed-Effects Model</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06_HighSchoolMultivariate.html" class="pagination-link" aria-label="High School: A Multivariate Mixed-Effect Model">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

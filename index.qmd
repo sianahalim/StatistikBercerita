@@ -1,0 +1,15 @@
+# Kata Pengantar {.unnumbered}
+
+Puji syukur kepada Tuhan Yang Maha Esa atas segala berkat dan penyertaan-Nya sehingga buku **Statistik Bercerita** dapat diselesaikan dengan baik. Buku ini disusun sebagai bahan pembelajaran bagi mahasiswa, peneliti, dan praktisi yang ingin mempelajari analisis data secara terapan menggunakan perangkat lunak R.
+
+Berbeda dengan buku statistik yang umumnya berfokus pada teori dan rumus, buku ini mengajak pembaca untuk memahami statistik melalui data dan studi kasus nyata. Setiap bab disusun dengan pendekatan yang sistematis, dimulai dari pemahaman data, eksplorasi data (*Exploratory Data Analysis*), pembangunan model, interpretasi hasil, hingga penarikan kesimpulan. Dengan pendekatan ini, pembaca diharapkan tidak hanya mampu menjalankan analisis, tetapi juga memahami cerita yang terkandung di balik data.
+
+Materi yang dibahas mencakup berbagai metode yang banyak digunakan dalam penelitian dan praktik analisis data saat ini, mulai dari regresi linear, seleksi variabel, regresi logistik, model efek campuran (*mixed effects models*), model multilevel, hingga regresi untuk data hitungan seperti Regresi Poisson dan Regresi Negative Binomial. Seluruh analisis dilengkapi dengan kode R yang dapat langsung dipraktikkan sehingga memudahkan pembaca untuk belajar secara mandiri.
+
+Penulis menyadari bahwa buku ini masih memiliki berbagai keterbatasan. Oleh karena itu, kritik dan saran yang membangun sangat diharapkan untuk penyempurnaan pada edisi berikutnya. Semoga buku ini dapat memberikan manfaat dan menjadi teman belajar yang membantu pembaca memahami statistik sebagai alat untuk menjawab berbagai permasalahan nyata melalui data.
+
+**"Without data, you're just another person with an opinion."** W.Edwards Deming
+
+Surabaya, 31 Januari 2028
+
+Siana Halim

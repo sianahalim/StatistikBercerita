@@ -1,0 +1,37 @@
+project:
+  type: book
+
+book:
+  title: "Statistik Bercerita"
+  author: "Siana Halim"
+  date: "1/1/2028"
+  chapters:
+    - index.qmd
+    - 01_Titanic.qmd
+    - 02_FuelEficiency.qmd
+    - 03_Hitters.qmd
+    - 04_Exam.qmd
+    - 05_ExamMultiple.qmd
+    - 06_HighSchoolMultivariate.qmd
+    - 07_LogisticRegression.qmd
+    - 08_DoctorVisits.qmd
+    - references.qmd
+
+bibliography: my-bib.bib
+
+format:
+  html:
+    page-layout: full
+    theme:
+      - cosmo
+      - brand
+  pdf:
+    documentclass: scrreprt
+    cite-method: biblatex
+
+editor: visual
+lang: id-ID
+output:
+  pdf_document:
+    latex_engine:xelatex
+    

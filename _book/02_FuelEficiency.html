@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id-ID" xml:lang="id-ID"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Fuel Efficiency: Simple Linear Regression – Statistik Bercerita</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03_Hitters.html" rel="next">
+<link href="./01_Titanic.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9e3e5b9121e68b3f077afb32f2c64d95.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Tidak ada hasil",
+    "search-matching-documents-text": "dokumen cocok",
+    "search-copy-link-title": "Salin tautan untuk mencari",
+    "search-hide-matches-text": "Sembunyikan kecocokan lainnya",
+    "search-more-match-text": "kecocokan lainnya di dokumen ini",
+    "search-more-matches-text": "kecocokan lainnya di dokumen ini",
+    "search-clear-button-title": "Hapus",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Batal",
+    "search-submit-button-title": "Kirim",
+    "search-label": "Mencari"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02_FuelEficiency.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alihkan bilah sisi" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Mencari" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistik Bercerita</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Mencari"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_Titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Titanic: Statistics Descriptive</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_FuelEficiency.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_Hitters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hitters: Ridge - Lasso Regressions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_Exam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exam: A Mixed-Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_ExamMultiple.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Exam: A Multiple Mixed Effects Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_HighSchoolMultivariate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">High School: A Multivariate Mixed-Effect Model</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_LogisticRegression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">German Credit: Regresi Logistik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_DoctorVisits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Doctor Visits: Regresi Poisson dan Negative Binomial</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daftar Pustaka</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+  <li><a href="#pendahuluan" id="toc-pendahuluan" class="nav-link active" data-scroll-target="#pendahuluan"><span class="header-section-number">2.1</span> Pendahuluan</a></li>
+  <li><a href="#tujuan-analisis" id="toc-tujuan-analisis" class="nav-link" data-scroll-target="#tujuan-analisis"><span class="header-section-number">2.2</span> Tujuan Analisis</a></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis"><span class="header-section-number">2.3</span> Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#hubungan-antara-effisiensi-bahan-bakar-mpg-dan-karakteristik-mesin" id="toc-hubungan-antara-effisiensi-bahan-bakar-mpg-dan-karakteristik-mesin" class="nav-link" data-scroll-target="#hubungan-antara-effisiensi-bahan-bakar-mpg-dan-karakteristik-mesin"><span class="header-section-number">2.3.1</span> Hubungan antara effisiensi bahan bakar (mpg) dan karakteristik mesin</a></li>
+  <li><a href="#korelasi-bukan-kausalitas" id="toc-korelasi-bukan-kausalitas" class="nav-link" data-scroll-target="#korelasi-bukan-kausalitas"><span class="header-section-number">2.3.2</span> Korelasi bukan Kausalitas</a></li>
+  </ul></li>
+  <li><a href="#regresi-linear-sederhana" id="toc-regresi-linear-sederhana" class="nav-link" data-scroll-target="#regresi-linear-sederhana"><span class="header-section-number">2.4</span> Regresi Linear Sederhana</a>
+  <ul class="collapse">
+  <li><a href="#model-1-model-dengan-satu-variabel-dan-intercept" id="toc-model-1-model-dengan-satu-variabel-dan-intercept" class="nav-link" data-scroll-target="#model-1-model-dengan-satu-variabel-dan-intercept"><span class="header-section-number">2.4.1</span> Model 1: Model dengan satu variabel dan intercept</a></li>
+  <li><a href="#model-2-regresi-dengan-dummy-variabel" id="toc-model-2-regresi-dengan-dummy-variabel" class="nav-link" data-scroll-target="#model-2-regresi-dengan-dummy-variabel"><span class="header-section-number">2.4.2</span> Model 2: Regresi dengan Dummy Variabel</a></li>
+  </ul></li>
+  <li><a href="#model-3-multivariate-regression" id="toc-model-3-multivariate-regression" class="nav-link" data-scroll-target="#model-3-multivariate-regression"><span class="header-section-number">2.5</span> Model 3: Multivariate Regression</a>
+  <ul class="collapse">
+  <li><a href="#visualisasi-partial-effect" id="toc-visualisasi-partial-effect" class="nav-link" data-scroll-target="#visualisasi-partial-effect"><span class="header-section-number">2.5.1</span> Visualisasi Partial Effect</a></li>
+  <li><a href="#pemodelan-regresi-multivariat-berdasarkan-nilai-vif-dan-p-value" id="toc-pemodelan-regresi-multivariat-berdasarkan-nilai-vif-dan-p-value" class="nav-link" data-scroll-target="#pemodelan-regresi-multivariat-berdasarkan-nilai-vif-dan-p-value"><span class="header-section-number">2.5.2</span> Pemodelan Regresi Multivariat berdasarkan nilai VIF dan P-value</a></li>
+  <li><a href="#best-subsets-regression" id="toc-best-subsets-regression" class="nav-link" data-scroll-target="#best-subsets-regression"><span class="header-section-number">2.5.3</span> Best subsets regression</a></li>
+  <li><a href="#cross-validation" id="toc-cross-validation" class="nav-link" data-scroll-target="#cross-validation"><span class="header-section-number">2.5.4</span> Cross Validation</a></li>
+  <li><a href="#konsep-dasar-cross-validation" id="toc-konsep-dasar-cross-validation" class="nav-link" data-scroll-target="#konsep-dasar-cross-validation"><span class="header-section-number">2.5.5</span> Konsep Dasar Cross Validation</a></li>
+  </ul></li>
+  <li><a href="#kesimpulan" id="toc-kesimpulan" class="nav-link" data-scroll-target="#kesimpulan"><span class="header-section-number">2.6</span> Kesimpulan</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fuel Efficiency: Simple Linear Regression</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="pendahuluan" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="pendahuluan"><span class="header-section-number">2.1</span> Pendahuluan</h2>
+<p>Efisiensi bahan bakar merupakan salah satu indikator kinerja kendaraan yang paling sering digunakan dalam evaluasi desain otomotif. Ukuran ini tidak hanya berkaitan dengan performa teknis kendaraan, tetapi juga memiliki implikasi ekonomi dan lingkungan yang signifikan. Dalam konteks analisis statistik, efisiensi bahan bakar menjadi variabel respon yang menarik untuk dikaji karena dipengaruhi oleh berbagai karakteristik struktural kendaraan.</p>
+<p>Pendekatan yang digunakan dalam analisis ini adalah statistik deskriptif, regresi linear, regresi linear dengan dummy variabel, multivariate regresi.</p>
+</section>
+<section id="tujuan-analisis" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="tujuan-analisis"><span class="header-section-number">2.2</span> Tujuan Analisis</h2>
+<p>Secara konseptual, efisiensi bahan bakar dipengaruhi oleh karakteristik mekanis dan struktural kendaraan. Secara intuitif, kendaraan dengan bobot lebih besar cenderung memerlukan energi lebih besar untuk bergerak, sehingga diperkirakan memiliki efisiensi bahan bakar yang lebih rendah. Selain itu, tipe transmisi dapat memengaruhi efisiensi melalui perbedaan mekanisme perpindahan daya antara mesin dan roda.</p>
+<p>Namun, dugaan intuitif tersebut memerlukan pembuktian empiris. Oleh karena itu, analisis dalam bab ini dilakukan secara bertahap melalui:</p>
+<ol type="1">
+<li><p>Eksplorasi hubungan antar variabel menggunakan korelasi dan visualisasi,</p></li>
+<li><p>Pemodelan regresi linear sederhana untuk mengukur pengaruh berat terhadap efisiensi bahan bakar,</p></li>
+<li><p>Penggunaan variabel dummy untuk membandingkan kelompok transmisi,</p></li>
+<li><p>Analisis interaksi untuk mengevaluasi apakah hubungan antara berat dan efisiensi berbeda antar kelompok,</p></li>
+<li><p>Pemeriksaan asumsi model melalui diagnostic check.</p></li>
+</ol>
+<p>Pendekatan ini memungkinkan pembaca memahami tidak hanya kekuatan hubungan antarvariabel, tetapi juga validitas model yang digunakan.</p>
+<p>Analisis dataset mtcars dalam bab ini memiliki dua tujuan utama. Pertama, memberikan ilustrasi empiris mengenai bagaimana regresi linear digunakan untuk menjelaskan hubungan antara variabel kuantitatif dan kategorik. Kedua, memperkenalkan konsep interaksi dalam regresi, yang memungkinkan evaluasi apakah pengaruh suatu variabel bergantung pada kategori tertentu.</p>
+<p>Dengan memasukkan variabel dummy dan interaksi, model regresi tidak hanya membandingkan rata-rata antar kelompok, tetapi juga mengevaluasi apakah struktur hubungan antarvariabel berbeda secara signifikan. Hal ini penting dalam statistika terapan karena dalam banyak kasus, efek suatu variabel tidak bersifat homogen di seluruh populasi.</p>
+</section>
+<section id="exploratory-data-analysis" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="exploratory-data-analysis"><span class="header-section-number">2.3</span> Exploratory Data Analysis</h2>
+<p>Data yang digunakan untuk menganalisa efisiensi bahan bakar adalah mtcars. Data ini tersedia dalam paket car pada perangkat lunak R.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(corrplot)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(graphics)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mtcars) </span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mtcars)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   mpg cyl disp  hp drat    wt  qsec vs am gear carb
+Mazda RX4         21.0   6  160 110 3.90 2.620 16.46  0  1    4    4
+Mazda RX4 Wag     21.0   6  160 110 3.90 2.875 17.02  0  1    4    4
+Datsun 710        22.8   4  108  93 3.85 2.320 18.61  1  1    4    1
+Hornet 4 Drive    21.4   6  258 110 3.08 3.215 19.44  1  0    3    1
+Hornet Sportabout 18.7   8  360 175 3.15 3.440 17.02  0  0    3    2
+Valiant           18.1   6  225 105 2.76 3.460 20.22  1  0    3    1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(mtcars)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "mpg"  "cyl"  "disp" "hp"   "drat" "wt"   "qsec" "vs"   "am"   "gear"
+[11] "carb"</code></pre>
+</div>
+</div>
+<p>Data mtcars terdiri dari 32 model mobil dari tahun 1973-74 dengan 11 variabel tercatat sebagai berikut: miles per gallon (mpg), jumlah silinder (cyl), displacement (dis) horsepower (hp), rear axle ratio (drat), weight (wt), 1/4 mile time (qsec), vs (0 = V-shape, 1 - straight), transmission type (am, 0 - automatic, 1 - manual), jumlah forward gears (gear), dan jumlah carburetors (carb)</p>
+<p>Korelasi digunakan untuk mengeksplorasi hubungan antar variabel, misalkan <span class="math inline">\(X\)</span> dan <span class="math inline">\(Y\)</span>. Korelasi ini dapat divisualisasikan dengan menggunakan corrplot. Pada tahap ini, kita akan belajar untuk membedakan antara:</p>
+<ul>
+<li><p>Relasi positif: Jika <span class="math inline">\(X\)</span> (input/penyebab) meningkat nilainya, maka <span class="math inline">\(Y\)</span> (output/response) meningkat juga nilainya. Sebaliknya ketika nilai <span class="math inline">\(X\)</span> meningkat, tetapi nilai <span class="math inline">\(Y\)</span> menjadi menurun, maka relasi ini disebut relasi negatif.</p></li>
+<li><p>Relasi kuat dan lemah. Nilai sebuah relasi menunjukkan kuat lemahnya hubungan antara <span class="math inline">\(X\)</span> dan <span class="math inline">\(Y\)</span>. Semakin besar nilai sebuah relasi maka semakin kuat hubungan tersebut. <span class="math inline">\(X\)</span> dan <span class="math inline">\(Y\)</span> dikatakan tidak memiliki relasi (independen) apabila nilai hubungan tersebut sama dengan nol (correlation = 0).</p></li>
+<li><p>Perlu dicatat bahwa korelasi tidak serta merta menyatakan hubungan sebab akibat (causality). Korelasi hanya menyatakan relasi antar dua variabel saja. Statistik tidak pernah langsung mengatakan “X menyebabkan Y”. Ia hanya berkata, <em>“X dan Y bergerak bersama dengan pola tertentu.”</em></p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">corrplot</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(mtcars),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"color"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">addCoef.col =</span> <span class="st">"black"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">number.cex =</span> <span class="fl">0.6</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">tl.cex =</span> <span class="fl">0.8</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">tl.srt =</span> <span class="dv">45</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Correlation plot pada Gambar korelasi menyajikan ringkasan hubungan linier antar seluruh variabel dalam data mtcars. Setiap sel pada grafik menunjukkan nilai koefisien korelasi Pearson, yang berkisar antara −1 hingga +1. Nilai positif menunjukkan hubungan searah, sedangkan nilai negatif menunjukkan hubungan berlawanan arah. Semakin besar nilai absolut korelasi, semakin kuat hubungan linier antar dua variabel tersebut.</p>
+<p>Pada tahap ini, tujuan analisis bukan untuk menyimpulkan sebab–akibat, melainkan untuk mengidentifikasi pola hubungan yang relevan dengan efisiensi bahan bakar sebagai variabel utama.</p>
+<section id="hubungan-antara-effisiensi-bahan-bakar-mpg-dan-karakteristik-mesin" class="level3" data-number="2.3.1">
+<h3 data-number="2.3.1" class="anchored" data-anchor-id="hubungan-antara-effisiensi-bahan-bakar-mpg-dan-karakteristik-mesin"><span class="header-section-number">2.3.1</span> Hubungan antara effisiensi bahan bakar (mpg) dan karakteristik mesin</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GGally)  </span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggpairs</span>(mtcars[, </span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"mpg"</span>,<span class="st">"hp"</span>,<span class="st">"wt"</span>,<span class="st">"disp"</span>,<span class="st">"drat"</span>)] )</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Variabel miles per gallon (mpg) merupakan indikator efisiensi bahan bakar dan menjadi fokus utama analisis. Miles per gallon mengukur mile meter yang dapat ditempuh oleh sebuah kendaraan per gallon. Semakin besar nilai mpg maka bahan bakar tersebut semakin efisien, demikian sebaliknya.</p>
+<section id="variabel-yang-berkorelasi-negative-dengan-mpg" class="level4" data-number="2.3.1.1">
+<h4 data-number="2.3.1.1" class="anchored" data-anchor-id="variabel-yang-berkorelasi-negative-dengan-mpg"><span class="header-section-number">2.3.1.1</span> Variabel yang berkorelasi negative dengan mpg</h4>
+<p>Correlation plot menunjukkan bahwa mpg memiliki hubungan negatif yang kuat dengan beberapa variabel desain mesin, khususnya:</p>
+<ul>
+<li><p>Jumlah silinder (cyl) dengan korelasi sekitar −0.85</p></li>
+<li><p>Displacement (disp) dengan korelasi sekitar −0.85</p></li>
+<li><p>Horsepower (hp) dengan korelasi sekitar −0.78</p></li>
+<li><p>Berat kendaraan (wt) dengan korelasi sekitar −0.87</p></li>
+</ul>
+<p>Interpretasi dari pola ini cukup intuitif namun penting: Mobil dengan mesin yang lebih besar, tenaga lebih tinggi, dan bobot lebih berat cenderung memiliki efisiensi bahan bakar yang lebih rendah. Dengan kata lain, semakin “besar dan kuat” sebuah mobil, semakin boros konsumsi bahan bakarnya.</p>
+<p>Hubungan negatif yang sangat kuat antara mpg dan berat kendaraan (wt) menunjukkan bahwa berat mobil merupakan salah satu faktor paling dominan yang berkaitan dengan efisiensi bahan bakar.</p>
+</section>
+<section id="variabel-yang-berkorelasi-positive-dengan-mpg" class="level4" data-number="2.3.1.2">
+<h4 data-number="2.3.1.2" class="anchored" data-anchor-id="variabel-yang-berkorelasi-positive-dengan-mpg"><span class="header-section-number">2.3.1.2</span> Variabel yang berkorelasi positive dengan mpg</h4>
+<p>Selain hubungan negatif, correlation plot juga menunjukkan beberapa hubungan positif antara mpg dan variabel lain, meskipun kekuatannya lebih moderat, antara lain:</p>
+<ul>
+<li><p>Rear axle ratio (drat) dengan korelasi sekitar 0.68</p></li>
+<li><p>Quarter mile time (qsec) dengan korelasi sekitar 0.42</p></li>
+<li><p>Engine shape (vs) dengan korelasi sekitar 0.66</p></li>
+<li><p>Transmission type (am) dengan korelasi sekitar 0.60</p></li>
+</ul>
+<p>Korelasi positif ini mengindikasikan bahwa mobil dengan rasio gardan tertentu, waktu akselerasi yang lebih lama (lebih lambat), mesin tipe straight, serta transmisi manual cenderung memiliki efisiensi bahan bakar yang lebih baik. Namun, karena nilai korelasinya tidak sekuat variabel berat atau jumlah silinder, variabel-variabel ini kemungkinan berperan sebagai faktor pendukung, bukan faktor utama.</p>
+</section>
+<section id="hubungan-antar-variabel-mesin-indikasi-multikolinearitas" class="level4" data-number="2.3.1.3">
+<h4 data-number="2.3.1.3" class="anchored" data-anchor-id="hubungan-antar-variabel-mesin-indikasi-multikolinearitas"><span class="header-section-number">2.3.1.3</span> Hubungan antar variabel mesin: Indikasi multikolinearitas</h4>
+<p>Correlation plot juga memperlihatkan hubungan yang sangat kuat antar variabel mesin itu sendiri. Sebagai contoh:</p>
+<ul>
+<li><p>Jumlah silinder (cyl) dan displacement (disp) memiliki korelasi sekitar 0.90</p></li>
+<li><p>Displacement (disp) dan berat kendaraan (wt) memiliki korelasi sekitar 0.89</p></li>
+<li><p>Horsepower (hp) dan jumlah karburator (carb) memiliki korelasi sekitar 0.75</p></li>
+</ul>
+<p>Hubungan-hubungan ini menunjukkan bahwa banyak variabel desain mesin tidak berdiri sendiri, melainkan saling berkaitan erat. Dalam konteks data analytics, pola seperti ini merupakan indikasi awal adanya multikolinearitas, yang perlu diperhatikan pada tahap pemodelan regresi.</p>
+<p>Bagi analis pemula, temuan ini penting karena menjelaskan mengapa memasukkan terlalu banyak variabel yang saling berkorelasi kuat ke dalam satu model regresi dapat menyebabkan interpretasi koefisien menjadi tidak stabil.</p>
+</section>
+</section>
+<section id="korelasi-bukan-kausalitas" class="level3" data-number="2.3.2">
+<h3 data-number="2.3.2" class="anchored" data-anchor-id="korelasi-bukan-kausalitas"><span class="header-section-number">2.3.2</span> Korelasi bukan Kausalitas</h3>
+<p>Meskipun correlation plot menunjukkan banyak hubungan yang kuat, perlu ditekankan kembali bahwa korelasi tidak menyatakan hubungan sebab–akibat. Statistik tidak mengatakan bahwa “berat kendaraan menyebabkan efisiensi bahan bakar menurun”, tetapi hanya menyatakan bahwa keduanya bergerak bersama dengan pola tertentu.</p>
+<p>Correlation plot berfungsi sebagai alat eksplorasi awal, yang membantu analis menentukan:</p>
+<ul>
+<li><p>variabel mana yang relevan untuk dianalisis lebih lanjut,</p></li>
+<li><p>hubungan mana yang layak dimodelkan,</p></li>
+<li><p>dan potensi masalah yang mungkin muncul pada tahap regresi.</p></li>
+</ul>
+<p>Dalam hal ini correlation plot berperan sebagai jembatan antara eksplorasi data dan pemodelan statistik. Grafik ini membantu kita memahami bahwa efisiensi bahan bakar bukanlah hasil dari satu faktor tunggal, melainkan hasil interaksi kompleks antara desain mesin, bobot kendaraan, dan karakteristik transmisi.</p>
+<p>Dengan memahami pola korelasi ini, kita dipersiapkan untuk langkah selanjutnya, yaitu membangun model regresi linear yang bertujuan tidak hanya untuk mengukur hubungan, tetapi juga untuk menjelaskan dan memprediksi efisiensi bahan bakar secara kuantitatif.</p>
+</section>
+</section>
+<section id="regresi-linear-sederhana" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="regresi-linear-sederhana"><span class="header-section-number">2.4</span> Regresi Linear Sederhana</h2>
+<p>Setelah tahap eksplorasi hubungan antarvariabel melalui correlation plot, langkah berikutnya dalam alur data analitik adalah membangun model kuantitatif yang mampu menjelaskan hubungan tersebut secara lebih formal.</p>
+<p>Secara umum model regresi linear sederhana dapat dituliskan sebagai berikut: <span class="citation" data-cites="montgomery2021introduction">Montgomery dkk. (<a href="references.html#ref-montgomery2021introduction" role="doc-biblioref">2021</a>)</span>, <span class="citation" data-cites="kutner2005applied">Kutner dkk. (<a href="references.html#ref-kutner2005applied" role="doc-biblioref">2005</a>)</span></p>
+<p><span class="math display">\[Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2+ ...+ \beta_n X_n + \epsilon\]</span></p>
+<p>Persamaan ini memodelkan hubungan <span class="math inline">\(Y\)</span> (output/dependen variabel) secara linear terhadap <span class="math inline">\(X\)</span> (input/independen variabel/regresor/prediktor)</p>
+<p>dimana</p>
+<ul>
+<li><p><span class="math inline">\(\beta_0\)</span> disebut sebagai intercept dan</p></li>
+<li><p><span class="math inline">\(\beta_1,\beta_2,...,\beta_n\)</span> adalah slope</p></li>
+<li><p><span class="math inline">\(\epsilon\)</span> ~ <span class="math inline">\(N(0, \sigma^2)\)</span>, <span class="math inline">\(\sigma^2\)</span> konstan dan bersifat Independent, Identik, Distibute, Normal (IIDN)</p></li>
+</ul>
+<p>Pada model regresi linear sederhana ini <span class="math inline">\(\epsilon\)</span> diasumsikan memiliki nilai mean nol dan varians konstan. Asumsi ini menjadi dasar untuk estimasi parameter serta uji inferensia ( <span class="citation" data-cites="wooldridge2019introductory">Wooldridge (<a href="references.html#ref-wooldridge2019introductory" role="doc-biblioref">2019</a>)</span>; <span class="citation" data-cites="greene2018econometric">Greene (<a href="references.html#ref-greene2018econometric" role="doc-biblioref">2018</a>)</span>).</p>
+<p>Dalam konteks data mtcars, hubungan antara berat kendaraan dan efisiensi bahan bahar pertama-tama akan dianalisis dengan menggunakan regresi linera sederhana. Pendekatan ini memungkinkan estimasi besarnya pengaruh berat terhadap mpg serta pengujian signifikansi statistiknya.</p>
+<section id="model-1-model-dengan-satu-variabel-dan-intercept" class="level3" data-number="2.4.1">
+<h3 data-number="2.4.1" class="anchored" data-anchor-id="model-1-model-dengan-satu-variabel-dan-intercept"><span class="header-section-number">2.4.1</span> Model 1: Model dengan satu variabel dan intercept</h3>
+<p>Pada tahap ini, analisis difokuskan pada hubungan antara efisiensi bahan bakar dan berat kendaraan, dua variabel yang sebelumnya menunjukkan korelasi negatif yang sangat kuat.</p>
+<p>Regresi linear sederhana dipilih sebagai model awal karena ia menawarkan cara paling langsung untuk menjawab pertanyaan berikut:</p>
+<blockquote class="blockquote">
+<p><em>Seberapa besar pengaruh berat kendaraan terhadap efisiensi bahan bakar sebuah mobil?</em></p>
+</blockquote>
+<p>Model regresi linear sederhana yang digunakan adalah</p>
+<p><span class="math display">\[mpg = \beta_0 wt + \epsilon\]</span></p>
+<p>dimana: mpg menyatakan efisiensi bahan bakar (miles per galon), wt menyatakan berat kendaran, <span class="math inline">\(\beta_0\)</span> adalah intercept dan <span class="math inline">\(\beta_1\)</span> adalah slope yang merepresentasikan perubahan rata-rata mpg akibat perubahan berat, dan <span class="math inline">\(\epsilon\)</span> adalah error acak.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Model1 <span class="ot">=</span> <span class="fu">lm</span>(mpg<span class="sc">~</span>wt, <span class="at">data =</span> mtcars)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>SumMod1<span class="ot">=</span> <span class="fu">summary</span>(Model1)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>SumMod1</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ wt, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.5432 -2.3647 -0.1252  1.4096  6.8727 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  37.2851     1.8776  19.858  &lt; 2e-16 ***
+wt           -5.3445     0.5591  -9.559 1.29e-10 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.046 on 30 degrees of freedom
+Multiple R-squared:  0.7528,    Adjusted R-squared:  0.7446 
+F-statistic: 91.38 on 1 and 30 DF,  p-value: 1.294e-10</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>coef1  <span class="ot">=</span> SumMod1<span class="sc">$</span>coefficients   <span class="co">#coefficients model</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>rse1   <span class="ot">=</span> SumMod1<span class="sc">$</span>sigma          <span class="co">#residual standard error</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>rsqr1  <span class="ot">=</span> SumMod1<span class="sc">$</span>r.squared      <span class="co">#r-square</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>rsqrA1 <span class="ot">=</span> SumMod1<span class="sc">$</span>adj.r.squared  <span class="co">#r-square adjusted</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>fstat  <span class="ot">=</span> SumMod1<span class="sc">$</span>fstatistic     <span class="co">#F-statistics</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>PvalueMod <span class="ot">=</span> <span class="fu">pf</span>(fstat[<span class="dv">1</span>],fstat[<span class="dv">2</span>],fstat[<span class="dv">3</span>],<span class="at">lower.tail=</span>F) <span class="co">#P-value anova</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mtcars<span class="sc">$</span>wt,mtcars<span class="sc">$</span>mpg, <span class="at">xlab =</span> <span class="st">"Weight"</span>, <span class="at">ylab =</span> <span class="st">"GPM"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(Model1, <span class="at">col =</span> <span class="st">'red'</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="hasil-estimasi-model" class="level4" data-number="2.4.1.1">
+<h4 data-number="2.4.1.1" class="anchored" data-anchor-id="hasil-estimasi-model"><span class="header-section-number">2.4.1.1</span> Hasil estimasi model</h4>
+<p>Hasil erstimasi regresi Model 1 menunjukkan persamaan berikut</p>
+<p>mpg = 37.29 -5.3445 wt</p>
+<p>Intercept sebesar 37.29 merepresentasikan nilai efisiensi bahan bakar yang diprediksi ketika berat kendaraan bernilai nol. Meskipun kondisi ini tidak realistis secara fisik, intercept tetap memiliki peran penting sebagai titik awal garis regresi.</p>
+<p>Koefisien berat kendaraan (<code>wt</code>) bernilai -5.3445 . Hal ini menunjukkan setiap penambahan 1 unit berat (wt) maka mpg akan berkurang sebesar 5.3445.Nilai negatif ini menunjukkan bahwa hubungan antara berat kendaraan dan efisiensi bahan bakar bersifat berlawanan arah. Semakin berat sebuah mobil, maka miles meter untuk setiap gallon bahan bakar yang dapat ditempuhnya semakin sedikit.</p>
+<p>Artinya, mobil yang lebih berat secara konsisten cenderung lebih boros dalam penggunaan bahan bakar. Temuan ini sejalan dengan intuisi teknis dan hasil eksplorasi sebelumnya, tetapi kini diperkuat oleh model matematis yang terukur.</p>
+</section>
+<section id="signifikansi-statistik-dan-kekuatan-model-uji-inferensia" class="level4" data-number="2.4.1.2">
+<h4 data-number="2.4.1.2" class="anchored" data-anchor-id="signifikansi-statistik-dan-kekuatan-model-uji-inferensia"><span class="header-section-number">2.4.1.2</span> Signifikansi Statistik dan Kekuatan Model (Uji Inferensia)</h4>
+<p>Pada bagian sebelumnya, kita telah membangun sebuah model regresi linear yang menggambarkan hubungan antara variabel prediktor dan variabel respon. Model tersebut menghasilkan persamaan matematis yang mampu menjelaskan pola data secara kuantitatif. Kita bahkan telah melihat bagaimana perubahan pada variabel input berkaitan dengan perubahan pada variabel output.</p>
+<p>Namun, muncul satu pertanyaan penting yang tidak bisa dijawab hanya dengan melihat persamaan:</p>
+<p>“<em>Apakah hubungan yang kita temukan benar-benar nyata atau hanya kebetulan dari sampel data yang kita miliki?</em>”</p>
+<p>Inilah titik di mana statistik inferensia mulai berperan.</p>
+<p>Jika regresi deskriptif membantu kita melihat pola, maka inferensia membantu kita memastikan apakah pola tersebut dapat dipercaya. Dalam konteks data analytics, kita tidak hanya ingin mengetahui bahwa berat kendaraan berkaitan dengan efisiensi bahan bakar, tetapi juga ingin mengetahui:</p>
+<ul>
+<li><p>Apakah pengaruh tersebut signifikan secara statistik?</p></li>
+<li><p>Seberapa yakin kita terhadap nilai koefisien yang diestimasi?</p></li>
+<li><p>Apakah model secara keseluruhan memiliki kemampuan menjelaskan data yang lebih baik dibandingkan tanpa model?</p></li>
+</ul>
+<p>Pertanyaan-pertanyaan ini tidak dapat dijawab hanya dengan grafik atau nilai koefisien. Kita membutuhkan alat untuk mengukur ketidakpastian. Statistik inferensia menyediakan alat tersebut melalui konsep seperti uji hipotesis, p-value, interval kepercayaan, dan uji signifikansi model <span class="citation" data-cites="montgomery2021introduction">Montgomery dkk. (<a href="references.html#ref-montgomery2021introduction" role="doc-biblioref">2021</a>)</span>; <span class="citation" data-cites="wooldridge2019introductory">Wooldridge (<a href="references.html#ref-wooldridge2019introductory" role="doc-biblioref">2019</a>)</span>.</p>
+<p>Dalam regregsi, uji inferensia berfokus pada dua hal utama:</p>
+<ol type="1">
+<li><p>Signifikansi koefisien (Uji individual): Untuk menilai apakah suatu variabel benar-benar memiliki pengaruh terhadap variabel respon.</p>
+<p>Uji Intercept:</p>
+<p><span class="math inline">\(H_0: \beta_0 = 0\)</span></p>
+<p><span class="math inline">\(H_1: \beta_0 \neq 0\)</span></p>
+<p>Intercept model sebesar sekitar 37.29 juga signifikan secara statistik. Walaupun secara praktis nilai efisiensi bahan bakar pada kondisi berat nol tidak memiliki makna fisik, signifikansi intercept menunjukkan bahwa garis regresi memiliki posisi yang terdefinisi dengan baik dalam model.</p>
+<p>Bagi analis pemula, penting untuk memahami bahwa signifikansi intercept tidak selalu menjadi fokus utama interpretasi, tetapi tetap merupakan bagian dari struktur model yang diperlukan.</p>
+<p>Uji Slope:</p>
+<p><span class="math inline">\(H_0: \beta_1 = 0\)</span></p>
+<p><span class="math inline">\(H_1: \beta_1 \neq 0\)</span></p>
+<p>Hasil estimasi menunjukkan bahwa koefisien variabel berat kendaraan (<code>wt</code>) bernilai sekitar −5.3445 dengan nilai <em>p-value</em> yang sangat kecil (jauh di bawah 0,05). Secara statistik, hal ini berarti hipotesis nol yang menyatakan bahwa berat kendaraan tidak berpengaruh terhadap efisiensi bahan bakar dapat ditolak.</p>
+<p>Dengan kata lain, terdapat bukti statistik yang sangat kuat bahwa berat kendaraan memang berhubungan dengan efisiensi bahan bakar.</p></li>
+<li><p>Signifikansi model secara keseluruhan (Uji serentak)</p>
+<p>Untuk menilai apakah model regresi memberikan penjelasan yang lebih baik dibandingkan dengan model tanpa prediktor.</p>
+<p><span class="math inline">\(H_0: \beta_1=\beta_2=...= \beta_n = 0\)</span></p>
+<p><span class="math inline">\(H_1: \beta_1=\beta_2=...= \beta_n \neq 0\)</span></p>
+<p>Nilai F-statistic sebesar 91.38 dengan <em>p-value</em> yang sangat kecil menunjukkan bahwa model regresi secara keseluruhan signifikan. Artinya, memasukkan variabel berat kendaraan ke dalam model memang memberikan peningkatan kemampuan penjelasan yang nyata dibandingkan tanpa variabel tersebut.</p>
+<p><em>“Model dengan berat kendaraan jauh lebih baik dalam menjelaskan efisiensi bahan bakar dibandingkan model tanpa informasi apa pun”</em></p></li>
+</ol>
+<p><strong>Ketepatan Prediksi Model</strong></p>
+<p>Nilai R-squared sebesar 0.7528 menunjukkan bahwa sekitar 75% variasi efisiensi bahan bakar dalam data dapat dijelaskan oleh variasi berat kendaraan. Untuk model dengan satu variabel prediktor, nilai ini tergolong sangat tinggi dan menunjukkan bahwa berat kendaraan merupakan faktor dominan dalam menentukan efisiensi bahan bakar.</p>
+<p>Sementara itu, nilai Residual Standard Error (sekitar 3.046) memberikan gambaran mengenai rata-rata kesalahan prediksi model. Nilai ini menunjukkan bahwa meskipun model cukup baik, masih terdapat variasi lain yang belum dijelaskan oleh berat kendaraan saja. Hal ini menjadi indikasi bahwa variabel tambahan mungkin diperlukan pada model yang lebih kompleks.</p>
+</section>
+<section id="diagnostic-check" class="level4" data-number="2.4.1.3">
+<h4 data-number="2.4.1.3" class="anchored" data-anchor-id="diagnostic-check"><span class="header-section-number">2.4.1.3</span> Diagnostic Check</h4>
+<p>Dalam statistika, sebuah model tidak hanya dinilai dari nilai koefisien, p-value, atau R-squared. Model juga harus memenuhi asumsi-asumsi dasar yang menjadi fondasi metode regresi itu sendiri. Jika asumsi tersebut tidak terpenuhi, maka hasil analisis bisa menjadi menyesatkan, meskipun secara numerik terlihat meyakinkan <span class="citation" data-cites="greene2018econometric">Greene (<a href="references.html#ref-greene2018econometric" role="doc-biblioref">2018</a>)</span> .</p>
+<p>Simple linear regression memiliki asumsi bahwa error memiliki sifat: Independen, Identik, Distribusi, Normal (IIDN). Sifat IIDN dapat diuji secara visual ataupun melalui uji statistics. Untuk menguji apakah model regresi memenuhi asumsi IIDN ini maka diperlukan Diagnostic Check.</p>
+<p>Diagnostic check membantu kita menjawab pertanyaan yang lebih mendasar:</p>
+<ul>
+<li><p>Apakah hubungan yang dimodelkan benar-benar linear?</p></li>
+<li><p>Apakah error model berperilaku acak?</p></li>
+<li><p>Apakah varians error stabil pada seluruh rentang data?</p></li>
+<li><p>Apakah terdapat pengamatan yang sangat berpengaruh terhadap model?</p></li>
+</ul>
+<p>Error pada model diestimasi dengan menggunakan nilai residual. Residual adalah selisih antara nilai aktual dan nilai prediksi model. Residual dianggap sebagai bagian data yang tidak mampu dijelaskan oleh model.</p>
+<p><span class="math display">\[e = Y- \hat{Y}\]</span></p>
+<p>Diagnostic check dapat dilakukan secara visual ataupun secara uji statistik. Jika model benar, maka residual seharusnya:</p>
+<ul>
+<li><p>tersebar secara acak,</p></li>
+<li><p>memiliki rata-rata mendekati nol,</p></li>
+<li><p>tidakmenunjukkan pola tertentu.</p></li>
+<li><p>dan memiliki varians yang relatif konstan.</p></li>
+</ul>
+<p>Secara visual maka residual plot dapat memperlihatkan ke-empat hal ini apabila residual yang dimiliki tidak terlalu banyak jumlahnya.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>op <span class="ot">=</span> <span class="fu">par</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">cex.axis =</span> <span class="fl">0.8</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">cex.lab =</span> <span class="fl">0.9</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Model1, <span class="at">id.n =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(op)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#op = par(mfrow =c(2,2))</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#plot(Model1)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#par(op)</span></span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Residuals vs Fitted: Memeriksa linearitas hubungan</strong></p>
+<p>Grafik <em>Residuals vs Fitted</em> menunjukkan bagaimana residual tersebar terhadap nilai prediksi model. Idealnya, titik-titik residual menyebar secara acak di sekitar garis nol tanpa pola tertentu.</p>
+<p>Pada grafik terlihat bahwa sebagian besar titik residual memang tersebar di sekitar garis horizontal nol, yang menunjukkan bahwa model linear secara umum cukup sesuai dengan data. Namun, terdapat sedikit pola lengkungan pada garis merah (smooth line), yang mengindikasikan kemungkinan adanya ketidaklinieran ringan pada hubungan antara berat kendaraan dan efisiensi bahan bakar.</p>
+<p>Beberapa observasi seperti <em>Chrysler Imperial</em> dan <em>Toyota Corolla</em> tampak memiliki residual yang relatif besar, namun masih berada dalam batas yang wajar.</p>
+<p>Secara keseluruhan, asumsi linearitas cukup terpenuhi, meskipun terdapat indikasi kecil bahwa model yang lebih kompleks mungkin dapat memberikan penjelasan yang lebih baik.</p>
+<p><strong>Normal Q-Q Plot: Memeriksa Normalitas Residual</strong></p>
+<p>Grafik <em>Normal Q–Q Plot</em> digunakan untuk memeriksa apakah residual mengikuti distribusi normal. Titik-titik yang berada dekat dengan garis diagonal menunjukkan kesesuaian dengan distribusi normal.</p>
+<p>Pada grafik terlihat bahwa sebagian besar titik mengikuti garis diagonal dengan cukup baik. Penyimpangan kecil terlihat pada bagian ekor distribusi, khususnya pada beberapa pengamatan ekstrem seperti <em>Fiat 128</em> dan <em>Toyota Corolla</em>. Namun, penyimpangan tersebut tidak terlalu besar.</p>
+<p>Hal ini menunjukkan bahwa asumsi normalitas residual relatif terpenuhi, terutama mengingat ukuran sampel yang tidak terlalu besar.</p>
+<p><strong>Scale-Location: Memeriksa Homoskedastisitas</strong></p>
+<p>Grafik <em>Scale–Location</em> (atau Spread–Location) bertujuan untuk memeriksa apakah varians residual konstan pada seluruh rentang nilai prediksi.</p>
+<p>Idealnya, titik-titik tersebar secara merata tanpa pola peningkatan atau penurunan tertentu. Pada grafik terlihat bahwa sebaran residual relatif stabil, meskipun terdapat sedikit kecenderungan peningkatan variasi pada nilai fitted yang lebih besar.</p>
+<p>Namun, pola tersebut tidak terlalu kuat, sehingga asumsi homoskedastisitas dapat dianggap cukup terpenuhi untuk tujuan analisis ini.</p>
+<p><strong>Residuals vs Leverage: Mendeteksi Pengamatan Berpengaruh</strong></p>
+<p>Grafik <em>Residuals vs Leverage</em> digunakan untuk mengidentifikasi observasi yang memiliki pengaruh besar terhadap model. Observasi dengan leverage tinggi dan residual besar berpotensi menjadi influential points.</p>
+<p>Pada grafik terlihat bahwa beberapa kendaraan seperti <em>Chrysler Imperial</em> memiliki leverage yang lebih tinggi dibandingkan observasi lainnya. Namun, tidak ada titik yang melampaui batas Cook’s distance secara ekstrem, yang berarti tidak ada observasi yang secara drastis mendistorsi model.</p>
+<p>Dengan demikian, model tidak terlalu dipengaruhi oleh satu atau dua pengamatan tertentu saja.</p>
+<p>Selain dengan melakukkan pengamatan pada graphics, diagnostic check juga dapat dilakukan dengan menggunakan uji statistics.</p>
+<p><strong>Uji Normalitas</strong></p>
+<p><span class="math inline">\(H_o: e \sim  N(0,\sigma^2)\)</span></p>
+<p><span class="math inline">\(H_1: e \nsim N(0,\sigma^2)\)</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">=</span> <span class="fu">resid</span>(Model1)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">=</span> <span class="fu">fitted</span>(Model1)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>op <span class="ot">=</span> <span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(res)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">qqPlot</span>(res)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Fiat 128 Toyota Corolla 
+            18             20 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(op)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">#Uji Normalitas</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>Test1 <span class="ot">=</span> <span class="fu">shapiro.test</span>(res)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>Test1</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  res
+W = 0.94508, p-value = 0.1044</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>Test2 <span class="ot">=</span> <span class="fu">ks.test</span>(res,<span class="st">'pnorm'</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>Test2</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Exact one-sample Kolmogorov-Smirnov test
+
+data:  res
+D = 0.3139, p-value = 0.002665
+alternative hypothesis: two-sided</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Pada shapiro test diperoleh p-value = 0.1043878 Jika alpha yang digunakan = 0.05, maka residual dapat dianggap berdistribusi normal (gagal tolak Ho).</p></li>
+<li><p>Pada KS.test diperoleh p-value = 0.0026649. Residual tidak berdistribusi normal.</p></li>
+</ul>
+<p>Ada banyak uji normalitas yang dapat digunakan. Tetapi KS. Test adalah uji normalitas yang sangat rentan terhadap “outlier”. Pada uji di atas terlihat bahwa residual berdistribusi normal berdasarkan Shapiro.wilk test, tetapi tidak berdistribusi normal jika diuji menggunakan KS. Test.</p>
+<p><strong>Uji Identik (Homogenitas)</strong></p>
+<p>Uji yang dapat digunakan untuk menguji homogenitas (identik) dari residual adalah</p>
+<ul>
+<li>Breusch–Pagan Test <span class="citation" data-cites="breusch1979simple">Breusch dan Pagan (<a href="references.html#ref-breusch1979simple" role="doc-biblioref">1979</a>)</span>, apabila model harus memiliki intercept. Breusch–Pagan test bekerja dengan menguji apakah varians residual berkaitan secara sistematis dengan variabel prediktor dalam model. Secara konsep, uji ini memeriksa apakah error model menjadi lebih besar atau lebih kecil seiring perubahan nilai variabel independen.</li>
+</ul>
+<p><span class="math inline">\(H_0:\sigma_e^2 = C\)</span> (varians residual konstan, homoskedastisitas)</p>
+<p><span class="math inline">\(H_1: \sigma_e^2 \neq C\)</span> (varians residual tidak konstan, heteroskedastisitas)</p>
+<ul>
+<li><p>Goldfeld–Quandt Test <span class="citation" data-cites="goldfeld1965some">Goldfeld dan Quandt (<a href="references.html#ref-goldfeld1965some" role="doc-biblioref">1965</a>)</span>, model tidak harus memiliki intercept. Berbeda dengan Breusch–Pagan, Goldfeld–Quandt test menggunakan pendekatan yang lebih spesifik. Data diurutkan berdasarkan variabel prediktor (atau nilai fitted), kemudian dibagi menjadi dua kelompok. Varians residual kedua kelompok tersebut dibandingkan untuk melihat apakah terdapat perbedaan yang signifikan.</p>
+<p><span class="math inline">\(H_0: \sigma_1^2 = \sigma_2^2\)</span> (varians kedua kelompok sama)</p>
+<p><span class="math inline">\(H_1: \sigma_1^2 \neq \sigma_2^2\)</span> (varians kedua kelompok tidak sama)</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages(lmtest)</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(res,fit, <span class="at">main =</span> <span class="st">"residual vs fitted value plot"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Breusch–Pagan Test: model harus memiliki intercept</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>Test3 <span class="ot">=</span> <span class="fu">bptest</span>(Model1) </span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>Test3 </span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    studentized Breusch-Pagan test
+
+data:  Model1
+BP = 0.040438, df = 1, p-value = 0.8406</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#The Goldfeld–Quandt Test model tidak harus memiliki intercept</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>Test3 <span class="ot">=</span> <span class="fu">gqtest</span>(Model1)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>Test3</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Goldfeld-Quandt test
+
+data:  Model1
+GQ = 3.8655, df1 = 14, df2 = 14, p-value = 0.008189
+alternative hypothesis: variance increases from segment 1 to 2</code></pre>
+</div>
+</div>
+<p>Hasil dari BP test menunjukkan nilai <em>p-value</em> sebesar 0.8406, yang jauh lebih besar dari tingkat signifikansi 0.05. Dengan demikian, tidak terdapat bukti yang cukup untuk menolak hipotesis nol. Menurut BP-test, syarat homogenitas terpenuhi. Model tidak menunjukkan indikasi heteroskedastisitas yang kuat.</p>
+<p>Namun demikian, pada GC-test diperoleh nilai <em>p-value</em> sebesar 0.008189, yang lebih kecil dari 0.05. Artinya, hipotesis nol ditolak, sehingga terdapat indikasi bahwa varians residual meningkat dari satu segmen data ke segmen lainnya.</p>
+<p>Hasil kedua uji ini bertolak belakang. Kedua metode ini menggunakan cara yang berbeda dalam mendeteksi homogenitas pada residual. Hal ini dapat terjadi diantaranya karena:</p>
+<ol type="1">
+<li>Sensitivitas terhadap pola yang berbeda.</li>
+</ol>
+<ul>
+<li><p>BP mendeteksi hubungan varians secara global terhadap prediktor</p></li>
+<li><p>GQ fokus pada perubahan varians antara dua bagian data.</p>
+<p>Jika heteroskedastisitas hanya terjadi pada bagian tertentu dari data, GQ bisa mendeteksi sedangkan BP tidak.</p></li>
+</ul>
+<ol start="2" type="1">
+<li>Ukuran sampel relatif kecil. Akibatnya kekuatan uji statistik terbatas, dan hasil antar metode bisa lebih mudah berbeda.</li>
+<li>Bentuk heteroskedastisitas tidak linear. BP mengasumsikan hubungan tertentu antar varians dan prediktor. Jika pola varians tidak mengikuti bentuk tersebut, BP bisa saja gagal mendeksi heteroskedastisitas. Sedangkan GQ hanya berdasarkan pada pembagian kelompok yang masih dapat menangkap perbedaan varians.</li>
+<li>Variasi lokal vs global. Pada Model 1 secara umum varians residual cukup stabil (hasil dari BP), tetapi terdapat peningkatan varians pada bagian tertentu dari data (Hasil GQ).</li>
+</ol>
+<p>Dalam praktik statistika terapan, perbedaan hasil seperti ini cukup umum terjadi. Oleh karena itu, interpretasi tidak boleh hanya bergantung pada satu uji statistik saja, tetapi juga mempertimbangkan: grafik residual, konteks data, tujuan analisis, serta tingkat pelanggaran asumsi.</p>
+<p><strong>Uji Independent</strong></p>
+<p><span class="math inline">\(H_o: \rho_e = 0\)</span> (residual independent)</p>
+<p><span class="math inline">\(H_1: \rho_e \neq 0\)</span> (residual dependent)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(res, <span class="at">type=</span><span class="st">'l'</span>, <span class="at">main=</span><span class="st">"residual vs order"</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>Test4 <span class="ot">=</span> <span class="fu">durbinWatsonTest</span>(Model1)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>Test4</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> lag Autocorrelation D-W Statistic p-value
+   1       0.3628798      1.251727   0.016
+ Alternative hypothesis: rho != 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(res)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Dari Durbin Watson Test diperoleh p-value = (tolak Ho). Residual dependent. Sedangkan dari ACF plot, nilai semua acf berada di dalam garis s.e, sehingga residual dapat dikatakan independen.</p>
+<p><strong>Kesimpulan Model 1:</strong></p>
+<p>Secara umum, hasil diagnostic check menunjukkan bahwa Model 1 berada dalam kondisi yang cukup baik dan layak digunakan sebagai model penjelas hubungan antara berat kendaraan dan efisiensi bahan bakar.</p>
+<p>Dari sudut pandang statistik, Model 1 memenuhi asumsi regresi linear dengan tingkat pelanggaran yang minimal. Dari sudut pandang praktis, model ini mampu menjelaskan sekitar 75% variasi efisiensi bahan bakar hanya dengan satu variabel prediktor, yaitu berat kendaraan.</p>
+<p>Hal ini menunjukkan bahwa Model 1 tidak hanya signifikan secara inferensial, tetapi juga stabil secara struktural.</p>
+<p>Namun, diagnostic check juga mengingatkan bahwa model ini masih sederhana. Terdapat indikasi kecil bahwa hubungan mungkin tidak sepenuhnya linear atau bahwa varians error mungkin meningkat pada nilai prediktor tertentu. Artinya, model ini kuat sebagai fondasi, tetapi masih bisa dikembangkan lebih lanjut.</p>
+</section>
+</section>
+<section id="model-2-regresi-dengan-dummy-variabel" class="level3" data-number="2.4.2">
+<h3 data-number="2.4.2" class="anchored" data-anchor-id="model-2-regresi-dengan-dummy-variabel"><span class="header-section-number">2.4.2</span> Model 2: Regresi dengan Dummy Variabel</h3>
+<p>Selain variabel numerik, analisis regresi sering kali melibatkan variabel kategorik. Variabel dummy digunakan untuk merepresentasikan kategori dalam model regresi sehingga memungkinkan perbandingan antar kelompok <span class="citation" data-cites="gujarati2009basic">Gujarati dan Porter (<a href="references.html#ref-gujarati2009basic" role="doc-biblioref">2009</a>)</span>; <span class="citation" data-cites="kutner2005applied">Kutner dkk. (<a href="references.html#ref-kutner2005applied" role="doc-biblioref">2005</a>)</span> .</p>
+<p>Pada model ini kita akan menggunakan am (tipe transmisi ) sebagai dummy variabel. Model ini mengembangkan Model1 dengan menambahkan am sebagai dummy variabel. Penggunaan dummy variabel memungkinkan model:</p>
+<ol type="1">
+<li>Membandingkan perbedaan rata-rata antar kelompok (dummy in intercept),</li>
+<li>Menguji perbedaan pengaruh variabel numerik antar kelompok melalui interaksi (dummy in slope)</li>
+</ol>
+<p>Konsep interaksi dalam regresi penting karena efek suatu variabel dapat bergantung pada kategori tertentu <span class="citation" data-cites="aiken1991multiple">Aiken dan West (<a href="references.html#ref-aiken1991multiple" role="doc-biblioref">1991</a>)</span>. Dengan memasukkan interaksi antara wt dan am, analisis dapat mengevaluasi apakah hubungan antara berat dan efisiensi bahan bahar berbeda secara signifikan antara mobil manual dan automatic.</p>
+<section id="dummy-in-intecept" class="level4" data-number="2.4.2.1">
+<h4 data-number="2.4.2.1" class="anchored" data-anchor-id="dummy-in-intecept"><span class="header-section-number">2.4.2.1</span> Dummy in intecept</h4>
+<p>Model yang dibangun adalah:</p>
+<p><span class="math display">\[ mpg = \beta_0 + \beta_1 wt + \beta_2 am + \epsilon \]</span></p>
+<p>am adalah variabel dummy, dimana am = 0 (bila tipe transmisi adalah automatic); am = 1 (bila tipe transmisi adalah manual).</p>
+<p>Model ini sebenarnya terdiri dari dua persamaan garis regresi paralel:</p>
+<p>Untuk mobil automatic (am = 0)</p>
+<p><span class="math display">\[ mpg = \beta_0 + \beta_1 wt \]</span></p>
+<p>Untuk mobil manual (am = 1)</p>
+<p><span class="math display">\[mpg = (\beta_0 + \beta_2) + \beta_1 wt\]</span></p>
+<p>Kedua tipe mobil ini memiliki kemiringan (slope) yang sama, tetapi interceptnya berbeda. Dengan kata lain, transmisi tidak mengubah bagaimana berat mempengaruhi <span class="math inline">\(mpg\)</span>, tetapi hanya menggeser level efisiensi secara keseluruhan.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Ubah am menjadi factor agar label lebih jelas</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>mtcars<span class="sc">$</span>am <span class="ot">&lt;-</span> <span class="fu">factor</span>(mtcars<span class="sc">$</span>am, </span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Automatic"</span>,<span class="st">"Manual"</span>))</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>Model2A <span class="ot">=</span> <span class="fu">lm</span>(mpg<span class="sc">~</span>wt<span class="sc">+</span>am, <span class="at">data =</span> mtcars)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>SumMod2A<span class="ot">=</span> <span class="fu">summary</span>(Model2A)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>SumMod2A</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ wt + am, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.5295 -2.3619 -0.1317  1.4025  6.8782 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 37.32155    3.05464  12.218 5.84e-13 ***
+wt          -5.35281    0.78824  -6.791 1.87e-07 ***
+amManual    -0.02362    1.54565  -0.015    0.988    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.098 on 29 degrees of freedom
+Multiple R-squared:  0.7528,    Adjusted R-squared:  0.7358 
+F-statistic: 44.17 on 2 and 29 DF,  p-value: 1.579e-09</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>coef2A  <span class="ot">=</span> SumMod2A<span class="sc">$</span>coefficients   <span class="co">#coefficients model</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Buat data prediksi</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>newdata <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">wt =</span> <span class="fu">seq</span>(<span class="fu">min</span>(mtcars<span class="sc">$</span>wt), <span class="fu">max</span>(mtcars<span class="sc">$</span>wt), <span class="at">length =</span> <span class="dv">100</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">am =</span> <span class="fu">levels</span>(mtcars<span class="sc">$</span>am)</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>newdata<span class="sc">$</span>mpg_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(Model2A, newdata)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Observed data</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> mtcars,</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg, <span class="at">color =</span> <span class="st">"Observed Data"</span>),</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Regression lines</span></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> newdata,</span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg_pred, <span class="at">color =</span> am),</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Observed Data"</span> <span class="ot">=</span> <span class="st">"gray"</span>,</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Automatic"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Manual"</span> <span class="ot">=</span> <span class="st">"blue"</span>),</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>                     <span class="at">name =</span> <span class="st">""</span>) <span class="sc">+</span></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dummy in Intercept Model"</span>,</span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Parallel Lines (Same Slope, Different Intercepts)"</span>,</span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Weight (wt)"</span>,</span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Miles per Gallon (mpg)"</span>) <span class="sc">+</span></span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretasi koefisien:</strong></p>
+<p>Jika am = 0 diperoleh:</p>
+<p>mpg = 37.3216 -5.3528 wt</p>
+<p>Jika am = 1 diperoleh:</p>
+<p>mpg = 37.298 -5.3528 wt</p>
+<p>Karena intercept pada am = 1 lebih kecil bila dibandingkan dengan intercept pada am=0, maka dapat disimpulkan mobil dengan engine dengan transmisi manual lebih hemat. Namun demikian penghematan penggunaan bahan bakar ini tidak signifikan. Hal ini ditunjukkan dengan nilai p-value pada intercept amManual ( 0.9879) yang tidak signifikan. Pada plot terlihat bahwa kedua garis linear untuk mobil dengan tipe transmisi automatic atau manual berimpit.</p>
+</section>
+<section id="dummy-in-slope" class="level4" data-number="2.4.2.2">
+<h4 data-number="2.4.2.2" class="anchored" data-anchor-id="dummy-in-slope"><span class="header-section-number">2.4.2.2</span> Dummy in Slope</h4>
+<p>Model yang digunakan adalah:</p>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 wt + \beta_2 (wt  \times am) + \epsilon\]</span></p>
+<p>Pada model ini intercept untuk kedua kelompok dipaksa sama. Model ini menghasilkan dua persamaan:</p>
+<p>Untuk mobil dengan tipe transmisi automatic (am = 0)</p>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 wt\]</span></p>
+<p>Untuk mobil dengan tipe transmisi manual (am = 1)</p>
+<p><span class="math display">\[mpg = \beta_0 + (\beta_1 + \beta_2) wt\]</span></p>
+<p>Kedua tipe mobil memiliki intercept yang sama, tetapi memiliki kemiringan (slope) yang berbeda. Secara visual, kedua garis akan bertemu pada intercept yang sama, lalu menyebar dengan kemiringan yang berbeda</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>Model2B <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> wt <span class="sc">+</span> wt<span class="sc">:</span>am, <span class="at">data =</span> mtcars)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>SumMod2B <span class="ot">=</span> <span class="fu">summary</span>(Model2B)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>SumMod2B</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ wt + wt:am, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.2682 -1.8640 -0.1977  1.4196  7.1255 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  38.8798     2.5094  15.494 1.45e-15 ***
+wt           -5.6895     0.6654  -8.551 2.03e-09 ***
+wt:amManual  -0.4947     0.5156  -0.960    0.345    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.05 on 29 degrees of freedom
+Multiple R-squared:  0.7604,    Adjusted R-squared:  0.7439 
+F-statistic: 46.03 on 2 and 29 DF,  p-value: 1.004e-09</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>coef2B  <span class="ot">=</span> SumMod2B<span class="sc">$</span>coefficients   <span class="co">#coefficients model</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Pastikan am adalah factor</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>mtcars<span class="sc">$</span>am <span class="ot">&lt;-</span> <span class="fu">factor</span>(mtcars<span class="sc">$</span>am,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Automatic"</span>,<span class="st">"Manual"</span>))</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Buat grid prediksi</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>newdata <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">wt =</span> <span class="fu">seq</span>(<span class="fu">min</span>(mtcars<span class="sc">$</span>wt), <span class="fu">max</span>(mtcars<span class="sc">$</span>wt), <span class="at">length =</span> <span class="dv">100</span>),</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">am =</span> <span class="fu">levels</span>(mtcars<span class="sc">$</span>am)</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Prediksi</span></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>newdata<span class="sc">$</span>mpg_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(Model2B, newdata)</span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Observed data</span></span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> mtcars,</span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg, <span class="at">shape =</span> <span class="st">"Observed Data"</span>),</span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>             <span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"gray"</span>) <span class="sc">+</span></span>
+<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Regression lines</span></span>
+<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> newdata,</span>
+<span id="cb32-26"><a href="#cb32-26" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg_pred, <span class="at">color =</span> am),</span>
+<span id="cb32-27"><a href="#cb32-27" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb32-28"><a href="#cb32-28" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb32-29"><a href="#cb32-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">name =</span> <span class="st">""</span>,</span>
+<span id="cb32-30"><a href="#cb32-30" aria-hidden="true" tabindex="-1"></a>                     <span class="at">values =</span> <span class="dv">16</span>) <span class="sc">+</span></span>
+<span id="cb32-31"><a href="#cb32-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb32-32"><a href="#cb32-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dummy in Slope Model"</span>,</span>
+<span id="cb32-33"><a href="#cb32-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Same Intercept, Different Slopes"</span>,</span>
+<span id="cb32-34"><a href="#cb32-34" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Weight (wt)"</span>,</span>
+<span id="cb32-35"><a href="#cb32-35" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Miles per Gallon (mpg)"</span>,</span>
+<span id="cb32-36"><a href="#cb32-36" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Transmission"</span>) <span class="sc">+</span></span>
+<span id="cb32-37"><a href="#cb32-37" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb32-38"><a href="#cb32-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretasi koefisien:</strong></p>
+<p>Jika am = 0 diperoleh:</p>
+<p>mpg = 38.8798 -5.6895 wt</p>
+<p>Jika am = 1 diperoleh:</p>
+<p>mpg = 38.8798 -6.1842wt</p>
+<p>Dapat disimpulkan bahwa, pada tipe transisi automatic (am=0) setiap penambahan berat mobil (WT) sebesar 1 unit, maka mpg menurun sebesar -5.6895.</p>
+<p>Pada mobil dengan tipe transmisi manual (am = 1), setiap penambahan berat mobil (wt) sebesar 1 unit, maka mpg hanya berkurang sebesar -6.1842.</p>
+</section>
+<section id="dummy-in-intercept-and-slope" class="level4" data-number="2.4.2.3">
+<h4 data-number="2.4.2.3" class="anchored" data-anchor-id="dummy-in-intercept-and-slope"><span class="header-section-number">2.4.2.3</span> Dummy in intercept and slope</h4>
+<p>Model ini memungkinkan pengujian tiga hal sekaligus:</p>
+<ol type="1">
+<li>Apakah berat kendaraan mempengaruhi efisiensi bahan bakar</li>
+<li>Apakah terdapat perbedaan efisiensi antara mobil manual dan automatic</li>
+<li>Apakah pengaruh berat terhadap efisiensi berbeda antara kedua tipe transmisi.</li>
+</ol>
+<p>Jika koefisien interaksi signifikan, maka mobil tanpa interaksi (model dummy in intercept saja) tidak cukup untuk menggambarkan hubungan dalam data.</p>
+<p>Model regresi ini dapat dituliskan sebagai berikut:</p>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 wt + \beta_2 am + \beta_3 (wt \times am) + \epsilon\]</span></p>
+<p>Model ini sebenarnya terdiri dari dua persamaan garis regresi paralel:</p>
+<p>Untuk mobil automatic (am = 0)</p>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 wt + \epsilon\]</span></p>
+<p>Untuk mobil manual (am = 1)</p>
+<p><span class="math display">\[mpg = (\beta_0+\beta_2) + (\beta_1 + \beta_3) wt + \epsilon\]</span></p>
+<p>Kedua tipe mobil memiliki intercept dan kemiringan (slope) yang berbeda.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mtcars)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>mtcars<span class="sc">$</span>am <span class="ot">&lt;-</span> <span class="fu">factor</span>(mtcars<span class="sc">$</span>am,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>),</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Automatic"</span>,<span class="st">"Manual"</span>))</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>Model2C <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> wt <span class="sc">*</span> am, <span class="at">data =</span> mtcars)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>SumMod2C <span class="ot">=</span> <span class="fu">summary</span>(Model2C)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>SumMod2C</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ wt * am, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.6004 -1.5446 -0.5325  0.9012  6.0909 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  31.4161     3.0201  10.402 4.00e-11 ***
+wt           -3.7859     0.7856  -4.819 4.55e-05 ***
+amManual     14.8784     4.2640   3.489  0.00162 ** 
+wt:amManual  -5.2984     1.4447  -3.667  0.00102 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.591 on 28 degrees of freedom
+Multiple R-squared:  0.833, Adjusted R-squared:  0.8151 
+F-statistic: 46.57 on 3 and 28 DF,  p-value: 5.209e-11</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>coef2C  <span class="ot">=</span> SumMod2C<span class="sc">$</span>coefficients   <span class="co">#coefficients model</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>newdata <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">wt =</span> <span class="fu">seq</span>(<span class="fu">min</span>(mtcars<span class="sc">$</span>wt), <span class="fu">max</span>(mtcars<span class="sc">$</span>wt), <span class="at">length =</span> <span class="dv">100</span>),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">am =</span> <span class="fu">levels</span>(mtcars<span class="sc">$</span>am)</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>newdata<span class="sc">$</span>mpg_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(Model2C, newdata)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> mtcars,</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg, <span class="at">color =</span> <span class="st">"Observed Data"</span>),</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>             <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> newdata,</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg_pred, <span class="at">color =</span> am),</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Observed Data"</span> <span class="ot">=</span> <span class="st">"gray"</span>,</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Automatic"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Manual"</span> <span class="ot">=</span> <span class="st">"blue"</span>),</span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>                     <span class="at">name =</span> <span class="st">""</span>) <span class="sc">+</span></span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dummy in Intercept and Slope Model"</span>,</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Different Intercepts and Slopes"</span>,</span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Weight (wt)"</span>,</span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Miles per Gallon (mpg)"</span>) <span class="sc">+</span></span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb35-29"><a href="#cb35-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretasi Koefisien</strong></p>
+<p>Jika am = 0 diperoleh:</p>
+<p>mpg = 31.4161 -3.7859 wt</p>
+<p>Jika am = 1 diperoleh:</p>
+<p>mpg = 26.1177- 11.0925 wt</p>
+<p>Secara praktis, model ini menunjukkan bahwa tipe transmisi tidak hanya memengaruhi tingkat efisiensi bahan bakar, tetapi juga memengaruhi bagaimana berat kendaraan memengaruhi efisiensi tersebut.</p>
+<p>Selain itu dapat dilihat bahwa:</p>
+<ul>
+<li><p>Berat kendaraan merupakan faktor penting yang mempengaruhi efisiensi bahan bakar.</p></li>
+<li><p>Tipe transmisi dapat menyebabkan perbedaan rata-rata efisiensi bahan bakar</p></li>
+<li><p>Hubungan antara berat kendaraan dan efisiensi bahan bakar dapat berbeda antara mobil manual dan automatic.</p></li>
+</ul>
+<p>Dengan demikian, model ini memberikan gambaran yang lebih fleksibel dan realistis dibandingkan model tanpa interaksi, karena memungkinkan adanya perbedaan baik pada tingkat dasar efisiensi maupun pada sensitivitas terhadap perubahan berat.</p>
+</section>
+</section>
+</section>
+<section id="model-3-multivariate-regression" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="model-3-multivariate-regression"><span class="header-section-number">2.5</span> Model 3: Multivariate Regression</h2>
+<p>Pada bagian sebelumnya, analisis regresi difokuskan pada hubungan antara efisiensi bahan bakar (<em>fuel efficiency</em>) dan satu variabel penjelas utama, yaitu berat kendaraan (wt). Model regresi sederhana tersebut memberikan gambaran awal mengenai bagaimana perubahan berat kendaraan berkaitan dengan perubahan efisiensi bahan bakar. Namun dalam praktiknya, efisiensi bahan bakar tidak hanya dipengaruhi oleh satu faktor saja.</p>
+<p>Desain kendaraan melibatkan berbagai karakteristik teknis yang saling berkaitan, seperti ukuran mesin, jumlah silinder, tenaga mesin, serta tipe transmisi. Setiap faktor tersebut berpotensi memengaruhi konsumsi bahan bakar secara simultan. Oleh karena itu, analisis yang hanya mempertimbangkan satu variabel penjelas sering kali belum mampu menggambarkan hubungan yang lebih kompleks dalam data.</p>
+<p>Untuk mengatasi keterbatasan tersebut, digunakan model regresi multivariat (multiple regression). Model ini memungkinkan beberapa variabel independen dimasukkan secara bersamaan ke dalam model sehingga pengaruh masing-masing variabel dapat dianalisis dengan mengendalikan variabel lainnya.</p>
+<p>Secara umum, model regresi multivariat dapat dituliskan sebagai:</p>
+<p><span class="math display">\[Y = \beta_0 + \beta_1 X_1+ \beta_2 X_2+ ... + \beta_k X_k + \epsilon\]</span></p>
+<p>dimana <span class="math inline">\(Y\)</span> adalah variabel respon, <span class="math inline">\(X_1, X_2, ..., X_k\)</span> adalah variabel independen atau prediktor, dan <span class="math inline">\(\epsilon\)</span> adalah random error. Parameter <span class="math inline">\(\beta_1, \beta_2,..., \beta_k\)</span> mengukur perubahan rata-rata pada varibel respon akibat perubahan satu unit pada masing-masing variabel independen dengan asumsi variabel lainnya tetap konstan.</p>
+<p>Dalam konteks data mtcars, model regresi multivariat memungkinkan analisis yang lebih komprehensif terhadap efisiensi bahan bakar dengan mempertimbangkan beberapa faktor sekaligus, seperti berat kendaraan (wt), tenaga mesin (hp), jumlah silinder (cyl), dan tipe transmisi (am). Dengan memasukkan beberapa variabel penjelas secara simultan, model ini dapat memberikan estimasi pengaruh yang lebih akurat serta membantu mengidentifikasi faktor mana yang paling berkontribusi terhadap variasi efisiensi bahan bakar.</p>
+<p>Selain memberikan pemahaman yang lebih lengkap mengenai hubungan antarvariabel, model regresi multivariat juga memungkinkan evaluasi yang lebih baik terhadap kualitas model melalui pengujian signifikansi parameter, koefisien determinasi, serta pemeriksaan asumsi model. Oleh karena itu, pendekatan ini merupakan salah satu metode yang paling banyak digunakan dalam statistika terapan untuk menjelaskan fenomena yang dipengaruhi oleh banyak faktor secara bersamaan.</p>
+<section id="visualisasi-partial-effect" class="level3" data-number="2.5.1">
+<h3 data-number="2.5.1" class="anchored" data-anchor-id="visualisasi-partial-effect"><span class="header-section-number">2.5.1</span> Visualisasi Partial Effect</h3>
+<p>Dalam regresi multivariat, pengaruh suatu variabel harus diinterpretasikan dengan mengontrol variabel lain. Salah satu cara visualisasi yang umum digunakan adalah partial effect plot.</p>
+<p>Plot ini menunjukkan hubungan antara satu variabel independen dan variable respons setelah efek variabel lain dikendalikan.</p>
+<section id="model-yang-digunakan" class="level4" data-number="2.5.1.1">
+<h4 data-number="2.5.1.1" class="anchored" data-anchor-id="model-yang-digunakan"><span class="header-section-number">2.5.1.1</span> Model yang digunakan</h4>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 wt + \beta_2 hp + \beta_3 am + \epsilon\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(effects)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>model_multi <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> wt <span class="sc">+</span> hp <span class="sc">+</span> am, <span class="at">data =</span> mtcars)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">allEffects</span>(model_multi))</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Interpretasi Plot:<br>
+Efek berat kendaraan (wt): Plot menunjukkan tren menurun. Hal ini menunjukkan bahwa semakin berat kendaraan, efisiensi bahan bakar menurun, bahkan setelah mempertimbangan tenaga mesin (hp) dan tipe transmisi (am)</p>
+<p>Efek Horsepower (hp): Efek horsepower juga negatif, namun lebih lemah dibandingkan berat kendaraan. Hal ini menandakan bahwa mesin dengan tenaga lebih besar cenderungn mengkonsumsi lebih banyak bahan bakar.</p>
+<p>Efek Transmisi (am): Plot menunjukkan bahwa mobil dengan transmisi manual memiliki efisiensi bahan bakar lebih tinggi dibandingkan dengan mobil automatic setelah mengontrol berat kendaraan dan horsepower.</p>
+</section>
+<section id="visualisasi-partial-regression-plot" class="level4" data-number="2.5.1.2">
+<h4 data-number="2.5.1.2" class="anchored" data-anchor-id="visualisasi-partial-regression-plot"><span class="header-section-number">2.5.1.2</span> Visualisasi Partial Regression Plot</h4>
+<p>Alternatif visualisasi lain adalah partial regression plot. Plot ini menunjukkan hubungan antara residual dari dua regresi:</p>
+<ol type="1">
+<li>residual mpg terhadap variable lain</li>
+<li>residual variabel independen terhadap variabel lain</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">crPlots</span>(model_multi)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Interpretasi:</p>
+<p>Partial regression plot membantu melihat:</p>
+<ul>
+<li><p>Apakah hubungan variabel tetap linear setelah mengontrol variabel lain</p></li>
+<li><p>Apakah terdapat outlier yang mempengaruhi model.</p></li>
+</ul>
+<p>Visualisasi dengan menggunakan partial regression plot menunjukkan hasil yang senada dengan plot dari partial effect.</p>
+</section>
+</section>
+<section id="pemodelan-regresi-multivariat-berdasarkan-nilai-vif-dan-p-value" class="level3" data-number="2.5.2">
+<h3 data-number="2.5.2" class="anchored" data-anchor-id="pemodelan-regresi-multivariat-berdasarkan-nilai-vif-dan-p-value"><span class="header-section-number">2.5.2</span> Pemodelan Regresi Multivariat berdasarkan nilai VIF dan P-value</h3>
+<p>Setelah model regresi multivariat awal dibangun, langkah selanjutnya adalah melakukan evaluasi terhadap variabel-variabel yang dimasukkan dalam model. Tujuan dari evaluasi ini adalah untuk memastikan bahwa model yang dihasilkan tidak hanya memiliki kemampuan prediksi yang baik, tetapi juga memenuhi prinsip parsimonious model, yaitu model yang sederhana namun tetap mampu menjelaskan variasi data secara memadai.</p>
+<p>Dalam analisis regresi multivariat, dua kriteria yang sering digunakan dalam proses pemilihan variabel adalah</p>
+<ul>
+<li><p>Signifikansi statistik koefisien regresi (p-value). Nilai p-value digunakan untuk menguji apakah suatu variabel independen memiliki pengaruh yang signifikan terhadap variabel respons. Jika nilai p-value suatu variabel lebih besar dari tingkat signifikansi yang ditentukan (misalnya 5%), maka variabel tersebut dianggap tidak memberikan kontribusi yang signifikan dalam model.</p></li>
+<li><p>Tingkat multikolinearitas antar variabel independen yang diukur dengan menggunakan Variance Inflation Factor (VIF). Prediktor(<span class="math inline">\(X\)</span>) adalah independen variables. Setiap variabel <span class="math inline">\(X\)</span> harus saling independen terhadap variable <span class="math inline">\(X\)</span> yang lain. Jika terdapat salah satu dari variable <span class="math inline">\(X\)</span> ini yang dependen terhadap variable <span class="math inline">\(X\)</span> yang lain, maka akan timbul masalah yang disebut Multikolinear. Multikolinearitas dapat menyebabkan estimasi koefisien regresi menjadi tidak stabil dan sulit diinterpretasikan. Secara umum nilai VIF yang lebih besar dari 10 menunjukkan adanya multikolinearitas yang serius. Jika VIF berada antara 5 hingga 10, maka kondisi tersebut biasanya dianggap sebagai indikasi multikolinearitas moderat, sedangkan nilai di bawah 5 umumnya masih dapat diterima (Montgomery et al., 2021).</p></li>
+</ul>
+<p>Pada pemodelan ini variable dengan VIF tertinggi dibuang satu persatu.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>model_finalA <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> ., <span class="at">data =</span> mtcars)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_finalA)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ ., data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.4506 -1.6044 -0.1196  1.2193  4.6271 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)  
+(Intercept) 12.30337   18.71788   0.657   0.5181  
+cyl         -0.11144    1.04502  -0.107   0.9161  
+disp         0.01334    0.01786   0.747   0.4635  
+hp          -0.02148    0.02177  -0.987   0.3350  
+drat         0.78711    1.63537   0.481   0.6353  
+wt          -3.71530    1.89441  -1.961   0.0633 .
+qsec         0.82104    0.73084   1.123   0.2739  
+vs           0.31776    2.10451   0.151   0.8814  
+amManual     2.52023    2.05665   1.225   0.2340  
+gear         0.65541    1.49326   0.439   0.6652  
+carb        -0.19942    0.82875  -0.241   0.8122  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.65 on 21 degrees of freedom
+Multiple R-squared:  0.869, Adjusted R-squared:  0.8066 
+F-statistic: 13.93 on 10 and 21 DF,  p-value: 3.793e-07</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_finalA)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      cyl      disp        hp      drat        wt      qsec        vs        am 
+15.373833 21.620241  9.832037  3.374620 15.164887  7.527958  4.965873  4.648487 
+     gear      carb 
+ 5.357452  7.908747 </code></pre>
+</div>
+</div>
+<p>Pada model_finalA ini vif tertinggi pada variabel disp, maka variabel ini akan kita buang dari model</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>model_finalB <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> . <span class="sc">-</span> disp, <span class="at">data =</span> mtcars)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_finalB)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ . - disp, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.7863 -1.4055 -0.2635  1.2029  4.4753 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)  
+(Intercept) 12.55052   18.52585   0.677   0.5052  
+cyl          0.09627    0.99715   0.097   0.9240  
+hp          -0.01295    0.01834  -0.706   0.4876  
+drat         0.92864    1.60794   0.578   0.5694  
+wt          -2.62694    1.19800  -2.193   0.0392 *
+qsec         0.66523    0.69335   0.959   0.3478  
+vs           0.16035    2.07277   0.077   0.9390  
+amManual     2.47882    2.03513   1.218   0.2361  
+gear         0.74300    1.47360   0.504   0.6191  
+carb        -0.61686    0.60566  -1.018   0.3195  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.623 on 22 degrees of freedom
+Multiple R-squared:  0.8655,    Adjusted R-squared:  0.8105 
+F-statistic: 15.73 on 9 and 22 DF,  p-value: 1.183e-07</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_finalB)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      cyl        hp      drat        wt      qsec        vs        am      gear 
+14.284737  7.123361  3.329298  6.189050  6.914423  4.916053  4.645108  5.324402 
+     carb 
+ 4.310597 </code></pre>
+</div>
+</div>
+<p>Pada model_finalB vif tertinggi terdapat pada variabel cyl, variabel ini juga kita buang dari model_final</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>model_finalc <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> . <span class="sc">-</span> disp <span class="sc">-</span> cyl, <span class="at">data =</span> mtcars)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_finalc)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ . - disp - cyl, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.8187 -1.3903 -0.3045  1.2269  4.5183 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)  
+(Intercept) 13.80810   12.88582   1.072   0.2950  
+hp          -0.01225    0.01649  -0.743   0.4650  
+drat         0.88894    1.52061   0.585   0.5645  
+wt          -2.60968    1.15878  -2.252   0.0342 *
+qsec         0.63983    0.62752   1.020   0.3185  
+vs           0.08786    1.88992   0.046   0.9633  
+amManual     2.42418    1.91227   1.268   0.2176  
+gear         0.69390    1.35294   0.513   0.6129  
+carb        -0.61286    0.59109  -1.037   0.3106  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.566 on 23 degrees of freedom
+Multiple R-squared:  0.8655,    Adjusted R-squared:  0.8187 
+F-statistic:  18.5 on 8 and 23 DF,  p-value: 2.627e-08</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_finalc)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      hp     drat       wt     qsec       vs       am     gear     carb 
+6.015788 3.111501 6.051127 5.918682 4.270956 4.285815 4.690187 4.290468 </code></pre>
+</div>
+</div>
+<p>VIF pada model_finalC sudah berada di bawah 5, dan ada dua variabel yang memiliki VIF dikisaran 6, moderat. Untuk itu, kita akan melihat pada nilai p-value dari setiap variabel. Nilai p-value tertinggi terdapat pada variabel vs, variabel ini akan kita buang dari model_finalc.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>model_finald <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> . <span class="sc">-</span> disp <span class="sc">-</span> cyl<span class="sc">-</span>vs, <span class="at">data =</span> mtcars)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_finald)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ . - disp - cyl - vs, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.7967 -1.4077 -0.2955  1.2099  4.5072 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)  
+(Intercept) 13.49215   10.71794   1.259   0.2202  
+hp          -0.01215    0.01599  -0.760   0.4549  
+drat         0.89764    1.47732   0.608   0.5491  
+wt          -2.62772    1.06891  -2.458   0.0216 *
+qsec         0.65845    0.47292   1.392   0.1766  
+amManual     2.41351    1.85858   1.299   0.2064  
+gear         0.70547    1.30189   0.542   0.5929  
+carb        -0.61460    0.57750  -1.064   0.2978  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.512 on 24 degrees of freedom
+Multiple R-squared:  0.8655,    Adjusted R-squared:  0.8262 
+F-statistic: 22.06 on 7 and 24 DF,  p-value: 5.308e-09</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_finald)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      hp     drat       wt     qsec       am     gear     carb 
+5.904319 3.064279 5.372258 3.507375 4.224134 4.531307 4.273211 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>model_finale <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> . <span class="sc">-</span> disp <span class="sc">-</span> cyl<span class="sc">-</span>vs<span class="sc">-</span>gear, <span class="at">data =</span> mtcars)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_finale)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ . - disp - cyl - vs - gear, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.7903 -1.3426 -0.1935  1.1624  4.2998 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)   
+(Intercept) 14.55110   10.38833   1.401  0.17359   
+hp          -0.01174    0.01575  -0.746  0.46292   
+drat         1.07285    1.42100   0.755  0.45731   
+wt          -2.82895    0.98807  -2.863  0.00837 **
+qsec         0.70712    0.45770   1.545  0.13493   
+amManual     2.85861    1.64350   1.739  0.09427 . 
+carb        -0.45445    0.48908  -0.929  0.36168   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.477 on 25 degrees of freedom
+Multiple R-squared:  0.8638,    Adjusted R-squared:  0.8311 
+F-statistic: 26.43 on 6 and 25 DF,  p-value: 1.122e-09</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_finale)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      hp     drat       wt     qsec       am     carb 
+5.891246 2.917502 4.723845 3.380871 3.399085 3.153965 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>model_final1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> carb<span class="sc">+</span>wt<span class="sc">+</span>am , <span class="at">data =</span> mtcars)</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_final1)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ carb + wt + am, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.5856 -2.1105  0.1393  1.5248  5.1851 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  34.0163     2.9713  11.448 4.49e-12 ***
+carb         -1.1593     0.4063  -2.853 0.008046 ** 
+wt           -3.6340     0.9281  -3.915 0.000527 ***
+amManual      2.5263     1.6479   1.533 0.136490    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.775 on 28 degrees of freedom
+Multiple R-squared:  0.8085,    Adjusted R-squared:  0.788 
+F-statistic: 39.41 on 3 and 28 DF,  p-value: 3.5e-10</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_final1)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    carb       wt       am 
+1.733565 3.319868 2.721851 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>model_final2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> hp<span class="sc">+</span>wt<span class="sc">+</span>am , <span class="at">data =</span> mtcars)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_final2)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = mpg ~ hp + wt + am, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.4221 -1.7924 -0.3788  1.2249  5.5317 
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 34.002875   2.642659  12.867 2.82e-13 ***
+hp          -0.037479   0.009605  -3.902 0.000546 ***
+wt          -2.878575   0.904971  -3.181 0.003574 ** 
+amManual     2.083710   1.376420   1.514 0.141268    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.538 on 28 degrees of freedom
+Multiple R-squared:  0.8399,    Adjusted R-squared:  0.8227 
+F-statistic: 48.96 on 3 and 28 DF,  p-value: 2.908e-11</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_final2)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      hp       wt       am 
+2.088124 3.774838 2.271082 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(model_final1, model_final2)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             df      AIC
+model_final1  5 161.8613
+model_final2  5 156.1348</code></pre>
+</div>
+</div>
+<p>Setelah melakukan pengurangan variabel berdasarkan nilai vif dan p-value. Terdapat dua kemungkinan model-final yang dapat digunakan yaitu:</p>
+<p><span class="math display">\[mpg = \beta_0 + \beta_1 carb + \beta_2 wt + \beta_3 am + \epsilon\]</span></p>
+<p>atau</p>
+<p><span class="math display">\[ mpg = \beta_0 + \beta_1 hp + \beta_2 wt + \beta_3 am + \epsilon \]</span></p>
+<p>Untuk menentukan model mana yang terbaik, kita dapat melihat nilai r-square ataupun r-square adjusted.</p>
+<p>model_final1 memiliki r-square = 0.8085 sedangkan model_final2 memiliki nilai r-square = 0.8399. model_final2 mengukur total variasi data yang dapat diwakili oleh model bila dibandingkan dengan model_final1.</p>
+<p>Efisiensi bahan bakar dapat dimodel lebih baik dengan menggunakan model_final2.</p>
+<p>Seleksi model yang lain adalah dengan menggunakan Akaike Information Criterion (AIC). AIC menyeimbangkan dua hal: goodness of fit dan kompleksitas model. Model dengan AIC lebih kecil dianggap lebih baik.</p>
+<p>Pada kasus efisiensi bahan bakar model_final1 memiliki AIC sebesar 161.8613, sedangkan model_final2 memiliki AIC sebesar 156.1348. Berdasarkan AIC, model_final2 adalah model yang dianggap lebih baik.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(Model1, model_final2)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Variance Table
+
+Model 1: mpg ~ wt
+Model 2: mpg ~ hp + wt + am
+  Res.Df    RSS Df Sum of Sq      F   Pr(&gt;F)   
+1     30 278.32                                
+2     28 180.29  2    98.031 7.6123 0.002291 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>Untuk melihat apakah model_final2 lebih baik dari model awal (Model1) dapat digunakan anova. Dari hasil anova terlihat bahwa model_final2 memberikan hasil yang berbeda dari model awal, dan dari nilai R-sq dapat dikatakan bahwa model_final2 (R-sq = 0.8399) lebih baik dari Model1 ( R-sq = 0.7528).</p>
+</section>
+<section id="best-subsets-regression" class="level3" data-number="2.5.3">
+<h3 data-number="2.5.3" class="anchored" data-anchor-id="best-subsets-regression"><span class="header-section-number">2.5.3</span> Best subsets regression</h3>
+<p>Dalam analisis regresi multivariat, sering kali tersedia banyak variabel independen yang berpotensi memengaruhi variabel respon. Meskipun memasukkan semua variabel ke dalam model mungkin memberikan nilai koefisien determinasi yang tinggi, model yang terlalu kompleks dapat menimbulkan beberapa masalah, seperti multikolinearitas, interpretasi yang sulit, serta risiko <em>overfitting</em>. Oleh karena itu, salah satu tahap penting dalam pemodelan regresi adalah pemilihan variabel (variable selection) untuk memperoleh model yang lebih sederhana namun tetap memiliki kemampuan penjelasan yang baik.</p>
+<p>Salah satu pendekatan yang umum digunakan dalam pemilihan variabel adalah best subsets regression. Metode ini mengevaluasi semua kemungkinan kombinasi variabel independen yang dapat dibentuk dari sekumpulan kandidat variabel. Untuk setiap kombinasi variabel, model regresi diestimasi dan kemudian dibandingkan menggunakan beberapa kriteria statistik.</p>
+<p>Secara umum, jika terdapat <span class="math inline">\(k\)</span> variabel independen, maka jumlah model yang mungkin dibentuk adalah <span class="math inline">\(2^k\)</span> Setiap model tersebut kemudian dievaluasi menggunakan ukuran kinerja tertentu, seperti koefisien determinasi (<span class="math inline">\(R^2\)</span>) , adjusted (<span class="math inline">\(R^2\)</span>), <em>Mallow’s</em> <span class="math inline">\(C_p\)</span>​, atau <em>Bayesian Information Criterion (BIC)</em>. Model yang dipilih adalah model yang memberikan keseimbangan terbaik antara kemampuan menjelaskan variasi data dan kompleksitas model.</p>
+<p>Pendekatan best subsets regression memiliki keunggulan karena mempertimbangkan seluruh kemungkinan model sehingga peluang menemukan kombinasi variabel terbaik menjadi lebih besar dibandingkan metode seleksi bertahap seperti <em>forward selection</em> atau <em>backward elimination</em>. Namun demikian, metode ini juga memiliki keterbatasan, terutama ketika jumlah variabel kandidat sangat besar, karena jumlah model yang harus dievaluasi meningkat secara eksponensial.</p>
+<p>Dalam konteks analisis efisiensi bahan bakar menggunakan data mtcars, metode best subsets regression dapat digunakan untuk menentukan kombinasi variabel kendaraan yang paling efektif dalam menjelaskan variasi nilai <em>miles per gallon (mpg)</em>. Variabel seperti berat kendaraan, tenaga mesin, jumlah silinder, dan tipe transmisi dapat dipertimbangkan sebagai kandidat variabel dalam proses seleksi model. Dengan pendekatan ini, model regresi yang diperoleh diharapkan tidak hanya memiliki kemampuan prediksi yang baik tetapi juga tetap sederhana dan mudah diinterpretasikan.</p>
+<p>Pada bagian berikutnya, metode best subsets regression akan diterapkan untuk mengidentifikasi model terbaik yang menjelaskan efisiensi bahan bakar berdasarkan variabel-variabel yang tersedia dalam dataset <em>mtcars</em>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(leaps)</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>best_model <span class="ot">&lt;-</span> <span class="fu">regsubsets</span>(mpg <span class="sc">~</span> wt <span class="sc">+</span> hp <span class="sc">+</span> cyl <span class="sc">+</span> disp <span class="sc">+</span> am,</span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>                         <span class="at">data =</span> mtcars,<span class="at">nvmax =</span> <span class="dv">5</span>)</span>
+<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-9"><a href="#cb70-9" aria-hidden="true" tabindex="-1"></a>best_summary <span class="ot">&lt;-</span> <span class="fu">summary</span>(best_model)</span>
+<span id="cb70-10"><a href="#cb70-10" aria-hidden="true" tabindex="-1"></a>out     <span class="ot">=</span> <span class="fu">summary</span>(best_model)</span>
+<span id="cb70-11"><a href="#cb70-11" aria-hidden="true" tabindex="-1"></a>tab     <span class="ot">=</span> <span class="fu">cbind</span>(out<span class="sc">$</span>which,out<span class="sc">$</span>rsq,out<span class="sc">$</span>adjr2)</span>
+<span id="cb70-12"><a href="#cb70-12" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  (Intercept) wt hp cyl disp amManual                    
+1           1  1  0   0    0        0 0.7528328 0.7445939
+2           1  1  0   1    0        0 0.8302274 0.8185189
+3           1  1  1   1    0        0 0.8431500 0.8263446
+4           1  1  1   1    0        1 0.8490314 0.8266657
+5           1  1  1   1    1        1 0.8551394 0.8272816</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>model_size <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span></span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variables =</span> model_size,</span>
+<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Adj_R2 =</span> best_summary<span class="sc">$</span>adjr2,</span>
+<span id="cb72-6"><a href="#cb72-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cp =</span> best_summary<span class="sc">$</span>cp,</span>
+<span id="cb72-7"><a href="#cb72-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">BIC =</span> best_summary<span class="sc">$</span>bic</span>
+<span id="cb72-8"><a href="#cb72-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="plot-adjusted-r2" class="level4" data-number="2.5.3.1">
+<h4 data-number="2.5.3.1" class="anchored" data-anchor-id="plot-adjusted-r2"><span class="header-section-number">2.5.3.1</span> Plot Adjusted <span class="math inline">\(R^2\)</span></h4>
+<p><span class="math inline">\(R^2\)</span> menunjukkan proposi variasi pada <span class="math inline">\(mpg\)</span> yang dapat dijelaskan oleh model. Semakin besar nilai <span class="math inline">\(R^2\)</span> semakin baik model menjelaskan data. Namun <span class="math inline">\(R^2\)</span> selalu meningkat ketika variabel ditambahkan sehingga tidak selalu menjadi indikator yang terbaik. Untuk itu digunakan adjusted <span class="math inline">\(R^2\)</span> yang mempertimbangkan jumlah variabel dalam model dan jumlah data. Adjusted <span class="math inline">\(R^2\)</span> lebih cocok digunakan untuk membandingkan model dengan kompleksitas yang berbeda. Model terbaik biasanya memiliki Adjusted <span class="math inline">\(R^2\)</span> terbesar.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Adjusted R2</span></span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> Variables, <span class="at">y =</span> Adj_R2)) <span class="sc">+</span></span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Adjusted R² vs Number of Variables"</span>,</span>
+<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Number of Predictors"</span>,</span>
+<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Adjusted R²"</span>) <span class="sc">+</span></span>
+<span id="cb73-8"><a href="#cb73-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Pada kasus ini model dengan dua prediktor merupakan model terbaik. Plot Adjusted <span class="math inline">\(R^2\)</span> menunjukkan nilai tertinggi, ketika efisiensi bahan bakara dimodelkan dengan menggunakan dua variabel.</p>
+</section>
+<section id="plot-mallows-c_p" class="level4" data-number="2.5.3.2">
+<h4 data-number="2.5.3.2" class="anchored" data-anchor-id="plot-mallows-c_p"><span class="header-section-number">2.5.3.2</span> Plot Mallows <span class="math inline">\(C_p\)</span></h4>
+<p>Mallows <span class="math inline">\(C_p\)</span> digunakan untuk mengevaluasi keseimbangan antara bias dan varians pada model. Model yang baik biasanya memiliki nilai <span class="math inline">\(C_p\)</span> yang mendekati jumlah paramater (<span class="math inline">\(p\)</span>)</p>
+<p><span class="math display">\[C_p \approx p\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot Mallows CP</span></span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> Variables, <span class="at">y =</span> Cp)) <span class="sc">+</span></span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Mallows Cp vs Number of Variables"</span>,</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Number of Predictors"</span>,</span>
+<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Cp"</span>) <span class="sc">+</span></span>
+<span id="cb74-9"><a href="#cb74-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Model yang baik memiliki <span class="math inline">\(C_p\)</span> mendekati jumlah parameter dalam model.</p>
+</section>
+<section id="plot-bic" class="level4" data-number="2.5.3.3">
+<h4 data-number="2.5.3.3" class="anchored" data-anchor-id="plot-bic"><span class="header-section-number">2.5.3.3</span> Plot BIC</h4>
+<p>BIC memberikan penalti yang lebih besar terhadap model yang terlalu kompleks. Model terbaik biasanya memiliki nilai BIC yang paling kecil.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot BIC</span></span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> Variables, <span class="at">y =</span> BIC)) <span class="sc">+</span></span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"BIC vs Number of Variables"</span>,</span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Number of Predictors"</span>,</span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"BIC"</span>) <span class="sc">+</span></span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Pada kasus ini, BIC terkecil ketika model memiliki dua variabel prediktor.</p>
+</section>
+<section id="plot-best-subset-matrix" class="level4" data-number="2.5.3.4">
+<h4 data-number="2.5.3.4" class="anchored" data-anchor-id="plot-best-subset-matrix"><span class="header-section-number">2.5.3.4</span> Plot Best Subset Matrix</h4>
+<p>Plot best subsets regression menunjukkan kombinasi variabel yang dipilih pada model terbaik untuk setiap jumlah prediktor. Kotak berwarna menunjukkan bahwa variabel tersebut termasuk dalam model yang dipilih. Dengan membandingkan pola pada grafik ini, peneliti dapat mengidentifikasi variabel yang paling sering muncul pada model terbaik serta menentukan jumlah prediktor optimal.</p>
+<p>Plot ini membantu kita untuk melihat proses pemilihan model secara visual.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">coef</span>(best_model,<span class="dv">1</span>))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>model_matrix <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(best_summary<span class="sc">$</span>which)</span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>model_matrix<span class="sc">$</span>Variables <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(model_matrix)</span>
+<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>model_long <span class="ot">&lt;-</span> model_matrix <span class="sc">%&gt;%</span></span>
+<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="sc">-</span>Variables,</span>
+<span id="cb76-9"><a href="#cb76-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="st">"Predictor"</span>,</span>
+<span id="cb76-10"><a href="#cb76-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">values_to =</span> <span class="st">"Included"</span>)</span>
+<span id="cb76-11"><a href="#cb76-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-12"><a href="#cb76-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(model_long,</span>
+<span id="cb76-13"><a href="#cb76-13" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> Variables,</span>
+<span id="cb76-14"><a href="#cb76-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> Predictor,</span>
+<span id="cb76-15"><a href="#cb76-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> Included)) <span class="sc">+</span></span>
+<span id="cb76-16"><a href="#cb76-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-17"><a href="#cb76-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb76-18"><a href="#cb76-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-19"><a href="#cb76-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"white"</span>,<span class="st">"steelblue"</span>),</span>
+<span id="cb76-20"><a href="#cb76-20" aria-hidden="true" tabindex="-1"></a>                    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not Included"</span>,<span class="st">"Included"</span>),</span>
+<span id="cb76-21"><a href="#cb76-21" aria-hidden="true" tabindex="-1"></a>                    <span class="at">name =</span> <span class="st">""</span>) <span class="sc">+</span></span>
+<span id="cb76-22"><a href="#cb76-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-23"><a href="#cb76-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Best Subsets Regression"</span>,</span>
+<span id="cb76-24"><a href="#cb76-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Model Selection Matrix"</span>,</span>
+<span id="cb76-25"><a href="#cb76-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Number of Predictors in Model"</span>,</span>
+<span id="cb76-26"><a href="#cb76-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Predictor Variables"</span>) <span class="sc">+</span></span>
+<span id="cb76-27"><a href="#cb76-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-28"><a href="#cb76-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02_FuelEficiency_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Pada grafik ini dapat kita lihat bahwa:</p>
+<ul>
+<li><p>Model dengan 1 variabel terbaik hanya dengan menggunakan wt</p></li>
+<li><p>Model dengan 2-3 variabel sering memberikan peningkatan performa terbesar</p></li>
+<li><p>Variabel wt hampir selalu muncul pada model terbaik</p></li>
+<li><p>Variabel lain mungkin hanya muncul pada model dengan kompleksitas yang lebih tinggi.</p></li>
+</ul>
+</section>
+</section>
+<section id="cross-validation" class="level3" data-number="2.5.4">
+<h3 data-number="2.5.4" class="anchored" data-anchor-id="cross-validation"><span class="header-section-number">2.5.4</span> Cross Validation</h3>
+<p>Dalam proses pemodelan statistik dan pembelajaran mesin (<em>machine learning</em>), tujuan utama dari suatu model tidak hanya menjelaskan data yang tersedia, tetapi juga menghasilkan prediksi yang akurat pada data baru yang belum pernah diamati sebelumnya. Oleh karena itu, penting untuk mengevaluasi kemampuan generalisasi suatu model sebelum model tersebut digunakan dalam praktik.</p>
+<p>Salah satu metode yang umum digunakan untuk mengevaluasi kinerja model adalah cross validation. Cross validation merupakan teknik evaluasi model yang dilakukan dengan membagi data menjadi beberapa bagian, kemudian secara bergantian menggunakan sebagian data untuk melatih model dan sebagian lainnya untuk menguji kinerja model tersebut.</p>
+<p>Pendekatan ini membantu mengurangi risiko overfitting, yaitu kondisi di mana model terlalu menyesuaikan diri dengan data pelatihan sehingga kinerjanya menurun ketika diterapkan pada data baru.</p>
+</section>
+<section id="konsep-dasar-cross-validation" class="level3" data-number="2.5.5">
+<h3 data-number="2.5.5" class="anchored" data-anchor-id="konsep-dasar-cross-validation"><span class="header-section-number">2.5.5</span> Konsep Dasar Cross Validation</h3>
+<p>Secara umum, prosedur cross validation dilakukan dengan membagi dataset menjadi dua bagian utama:</p>
+<ol type="1">
+<li><p>Training set, yaitu bagian data yang digunakan untuk membangun model.</p></li>
+<li><p>Testing set, yaitu bagian data yang digunakan untuk mengevaluasi kinerja model.</p></li>
+</ol>
+<p>Model pertama-tama dilatih menggunakan training set, kemudian digunakan untuk memprediksi nilai pada testing set. Selanjutnya, performa model diukur menggunakan ukuran kesalahan tertentu, seperti <em>Mean Squared Error (MSE)</em> atau <em>Root Mean Squared Error (RMSE)</em>.</p>
+<p>Mean Squared Error (MSE) merupakan ukuran rata-rata kuadrat selisih antara nilai aktual dan nilai prediksi yang dihasilkan model</p>
+<p><span class="math display">\[MSE = \frac{1}{n} \sum {(y_i-\hat{y_i})^2}\]</span></p>
+<p>Sedangkan Root Mean Square Error (RMSE) adalah akar dari MSE</p>
+<p><span class="math display">\[RMSE = \sqrt {MSE}\]</span></p>
+<p>Dengan cara ini, evaluasi model tidak hanya didasarkan pada kemampuan model dalam menyesuaikan data pelatihan, tetapi juga pada kemampuannya memprediksi data yang tidak digunakan dalam proses pelatihan.</p>
+<p>Cross-validation pada kasus efisiensi ini dapat dilakukan dengan cara sebagai berikut:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>n        <span class="ot">=</span> <span class="fu">length</span>(mtcars<span class="sc">$</span>mpg)</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>diff     <span class="ot">=</span> <span class="fu">c</span>()</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>percdiff <span class="ot">=</span> <span class="fu">c</span>()</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n)</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>{ train1 <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span>n</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>  train  <span class="ot">=</span> train1[train1 <span class="sc">!=</span> k]</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>  Model  <span class="ot">=</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> wt <span class="sc">+</span> hp <span class="sc">+</span> cyl <span class="sc">+</span> disp <span class="sc">+</span> am,<span class="at">data =</span> mtcars[train,])</span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a>  pred   <span class="ot">=</span> <span class="fu">predict</span>(Model, <span class="at">newdata=</span> mtcars[<span class="sc">-</span>train,])</span>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>  obs    <span class="ot">=</span> mtcars<span class="sc">$</span>mpg[<span class="sc">-</span>train]</span>
+<span id="cb77-11"><a href="#cb77-11" aria-hidden="true" tabindex="-1"></a>  diff[k]<span class="ot">=</span> obs <span class="sc">-</span> pred</span>
+<span id="cb77-12"><a href="#cb77-12" aria-hidden="true" tabindex="-1"></a>  percdiff[k] <span class="ot">=</span> <span class="fu">abs</span>(diff[k])<span class="sc">/</span>obs</span>
+<span id="cb77-13"><a href="#cb77-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb77-14"><a href="#cb77-14" aria-hidden="true" tabindex="-1"></a>me <span class="ot">=</span> <span class="fu">mean</span>(diff)            <span class="co"># mean</span></span>
+<span id="cb77-15"><a href="#cb77-15" aria-hidden="true" tabindex="-1"></a>mse<span class="ot">=</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(diff<span class="sc">**</span><span class="dv">2</span>))   <span class="co"># mean square error</span></span>
+<span id="cb77-16"><a href="#cb77-16" aria-hidden="true" tabindex="-1"></a>mape <span class="ot">=</span> <span class="dv">100</span><span class="sc">*</span><span class="fu">mean</span>(percdiff)  <span class="co"># mean absolute percentage error</span></span>
+<span id="cb77-17"><a href="#cb77-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-18"><a href="#cb77-18" aria-hidden="true" tabindex="-1"></a>me</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.01954963</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>mse</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.750685</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>mape</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 11.73055</code></pre>
+</div>
+</div>
+<p>Hasil cross-validasi ini menunjukkan nilai mean square error (mse) sebesar 2.75. MSE mengukur rata-rata kuadrat selisih antara nilai akutaul dan nilai prediksi. Selain itu diperoleh nilai mean absolute percentage error (MAPE) sebesar 11.73. MAPE mengukur rata-rata persentase kesalahan prediksi terhadap nilai aktual. Pada kasus ini nilai MAPE dapat diartikan bahwa rata-rata kesalahan prediksi sekitar 11.73% dari nilai aktual.</p>
+</section>
+</section>
+<section id="kesimpulan" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="kesimpulan"><span class="header-section-number">2.6</span> Kesimpulan</h2>
+<p>Model regresi yang dihasilkan menunjukkan bahwa efisiensi bahan bakar kendaraan dipengaruhi secara signifikan oleh berat kendaraan, tenaga mesin, dan tipe transmisi. Variabel berat kendaraan umumnya memiliki pengaruh negatif terhadap efisiensi bahan bakar, yang berarti kendaraan yang lebih berat cenderung mengonsumsi bahan bakar lebih banyak. Selain itu, kendaraan dengan tenaga mesin yang lebih besar juga cenderung memiliki efisiensi bahan bakar yang lebih rendah. Sementara itu, tipe transmisi dapat memberikan perbedaan efisiensi antara kendaraan manual dan automatic.</p>
+<p>Dengan mempertimbangkan nilai p-value dan VIF, model yang diperoleh tidak hanya signifikan secara statistik tetapi juga relatif bebas dari masalah multikolinearitas, sehingga hasil estimasi dapat diinterpretasikan dengan lebih reliabel.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-aiken1991multiple" class="csl-entry" role="listitem">
+Aiken, Leona S., dan Stephen G. West. 1991. <em>Multiple Regression: Testing and Interpreting Interactions</em>. Sage Publications.
+</div>
+<div id="ref-breusch1979simple" class="csl-entry" role="listitem">
+Breusch, Trevor S., dan Adrian R. Pagan. 1979. <span>“A Simple Test for Heteroscedasticity and Random Coefficient Variation.”</span> <em>Econometrica</em> 47 (5): 1287–94. <a href="https://doi.org/10.2307/1911963">https://doi.org/10.2307/1911963</a>.
+</div>
+<div id="ref-goldfeld1965some" class="csl-entry" role="listitem">
+Goldfeld, Stephen M., dan Richard E. Quandt. 1965. <span>“Some Tests for Homoscedasticity.”</span> <em>Journal of the American Statistical Association</em> 60 (310): 539–47. <a href="https://doi.org/10.1080/01621459.1965.10480811">https://doi.org/10.1080/01621459.1965.10480811</a>.
+</div>
+<div id="ref-greene2018econometric" class="csl-entry" role="listitem">
+Greene, William H. 2018. <em>Econometric Analysis</em>. 8 ed. Pearson.
+</div>
+<div id="ref-gujarati2009basic" class="csl-entry" role="listitem">
+Gujarati, Damodar N., dan Dawn C. Porter. 2009. <em>Basic Econometrics</em>. 5 ed. McGraw-Hill.
+</div>
+<div id="ref-kutner2005applied" class="csl-entry" role="listitem">
+Kutner, Michael H., Christopher J. Nachtsheim, John Neter, dan William Li. 2005. <em>Applied Linear Statistical Models</em>. 5 ed. McGraw-Hill.
+</div>
+<div id="ref-montgomery2021introduction" class="csl-entry" role="listitem">
+Montgomery, Douglas C., Elizabeth A. Peck, dan G. Geoffrey Vining. 2021. <em>Introduction to Linear Regression Analysis</em>. 6 ed. Wiley.
+</div>
+<div id="ref-wooldridge2019introductory" class="csl-entry" role="listitem">
+Wooldridge, Jeffrey M. 2019. <em>Introductory Econometrics: A Modern Approach</em>. 7 ed. Cengage Learning.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Disalin!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Disalin!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./01_Titanic.html" class="pagination-link" aria-label="Titanic: Statistics Descriptive">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Titanic: Statistics Descriptive</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03_Hitters.html" class="pagination-link" aria-label="Hitters: Ridge - Lasso Regressions">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hitters: Ridge - Lasso Regressions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
